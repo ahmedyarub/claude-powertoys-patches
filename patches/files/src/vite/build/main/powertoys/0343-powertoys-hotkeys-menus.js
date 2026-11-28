@@ -63,6 +63,128 @@ function powertoysRecentFolders(max) {
   }
   return folders;
 }
+/**
+ * The folders "/cd " offers for what is typed after it: [{ path, name }], best first.
+ * A path (it has a separator, or starts with a drive, "~" or "."): the folders inside its last complete
+ * part whose names start with the rest, then those that contain it; a relative one is read from the
+ * session's folder. Anything else: the projects' folders (unarchived sessions' folders, most recently
+ * active first) whose name is it, then starts with it, contains it, or whose path contains it; then the
+ * folders of the session's own folder that start with it. Nothing for a session on another machine.
+ */
+async function powertoysCdComplete(typed, sessionId) {
+  const MAX = 60;
+  let view = sessionId ? powertoysSessionViews.get(sessionId) : null;
+  if (view?.remoteTarget || view?.sshConfig) {
+    return [];
+  }
+  let here = (view?.cwd || view?.originCwd || "").replace(/[\\/]+$/, "");
+  let folders = async (dir, leaf) => {
+    let wanted = leaf.toLowerCase();
+    let entries = await powertoysFs.promises.readdir(dir, { withFileTypes: true }).catch(() => []);
+    let names = entries
+      .filter((entry) => entry.isDirectory() || entry.isSymbolicLink())
+      .map((entry) => entry.name)
+      // Hidden and system folders (.git, $RECYCLE.BIN) only when asked for by their first character.
+      .filter((name) => !/^[.$]/.test(name) || name[0] === leaf[0])
+      .sort((left, right) => left.localeCompare(right, undefined, { sensitivity: "base", numeric: true }));
+    let starts = names.filter((name) => name.toLowerCase().startsWith(wanted));
+    let contains = wanted ? names.filter((name) => !name.toLowerCase().startsWith(wanted) && name.toLowerCase().includes(wanted)) : [];
+    return [...starts, ...contains].map((name) => ({ path: powertoysPath.join(dir, name), name }));
+  };
+  if (/[\\/]/.test(typed) || /^(?:[A-Za-z]:|[~.])/.test(typed)) {
+    // "e:", "~" and ".." name a folder whose contents are wanted, as "e:\" does.
+    let text = /[\\/]/.test(typed) ? typed : `${typed}\\`;
+    let cut = Math.max(text.lastIndexOf("\\"), text.lastIndexOf("/")) + 1;
+    let dir = text.slice(0, cut).replace(/^~(?=[\\/])/, () => powertoysOs.homedir());
+    if (!/^(?:[A-Za-z]:[\\/]|[\\/]{2})/.test(dir)) {
+      if (!here) {
+        return [];
+      }
+      dir = powertoysPath.resolve(here, dir);
+    }
+    return (await folders(powertoysPath.resolve(dir), text.slice(cut))).slice(0, MAX);
+  }
+  let wanted = typed.toLowerCase();
+  let projects = powertoysRecentFolders(500)
+    .filter((folder) => folder.toLowerCase() !== here.toLowerCase())
+    .map((folder) => ({ path: powertoysWindowsPath(folder), name: powertoysPath.basename(folder) || folder }));
+  let rank = (project) => {
+    let name = project.name.toLowerCase();
+    return name === wanted ? 0 : name.startsWith(wanted) ? 1 : name.includes(wanted) ? 2 : project.path.toLowerCase().includes(wanted) ? 3 : 4;
+  };
+  let found = [0, 1, 2, 3].flatMap((wantedRank) => projects.filter((project) => rank(project) === wantedRank));
+  if (wanted && here) {
+    let listed = new Set(found.map((project) => project.path.toLowerCase()));
+    found.push(...(await folders(here, typed)).filter((folder) => folder.name.toLowerCase().startsWith(wanted) && !listed.has(folder.path.toLowerCase())));
+  }
+  return found.slice(0, MAX);
+}
+/**
+ * The values a command's argument hint spells out for its first argument: "[on|off]" gives on and off,
+ * "<red|blue|default>" its colors, "[reconnect|enable|disable [<server>|all]]" the three verbs,
+ * "[auto|<tokens>]" auto, "[--force]" the flag. None for a hint that only names what to type
+ * ("[name]", "<level>", "key=value").
+ */
+function powertoysHintChoices(hint) {
+  let text = String(hint ?? "").trim();
+  let group = text.split(/\s/)[0];
+  if (text[0] === "[" || text[0] === "<") {
+    let depth = 0;
+    let end = [...text].findIndex((character) => (/[[<]/.test(character) ? ++depth : /[\]>]/.test(character) ? --depth : depth) === 0);
+    if (end < 0) {
+      return [];
+    }
+    group = text.slice(1, end);
+  }
+  let parts = [""];
+  let depth = 0;
+  for (let character of group) {
+    depth += /[[<]/.test(character) ? 1 : /[\]>]/.test(character) ? -1 : 0;
+    if (character === "|" && depth === 0) {
+      parts.push("");
+    } else {
+      parts[parts.length - 1] += character;
+    }
+  }
+  let words = parts.map((part) => /^\s*(--?[A-Za-z][\w-]*|[A-Za-z0-9][\w.-]*)(?=\s|$)/.exec(part)?.[1]).filter(Boolean);
+  return parts.length >= 2 || /^--/.test(words[0] ?? "") ? [...new Set(words)] : [];
+}
+/**
+ * The slash commands of a session whose argument gets a list while it is typed, aliases included:
+ * { [name]: { folders: true } | { choices: [value, …] } }. /cd and /add-dir take folders
+ * (powertoysCdComplete); /effort, /output-style and /model their known values; any other command (a
+ * skill's too) the values its argument hint spells out. /rename is left alone.
+ */
+async function powertoysCommandArgs(sessionId) {
+  let manager = powertoysSessionManager();
+  let commands = (await manager?.getSupportedCommands(sessionId ? { sessionId } : {}).catch((caught) => {
+    powertoysWarn(`command lists: no command list (${caught?.message ?? caught})`);
+    return null;
+  })) ?? [];
+  let lists = {};
+  for (let command of commands) {
+    let choices = powertoysHintChoices(command.argumentHint);
+    if (choices.length) {
+      for (let name of [command.name, ...(command.aliases ?? [])]) {
+        lists[name] = { choices };
+      }
+    }
+  }
+  let styles = await manager?.listGlobalOutputStyles().catch(() => null);
+  if (styles) {
+    lists["output-style"] = { choices: [...new Set([...styles.builtIns, ...styles.customs])] };
+  }
+  let models = manager?.getAvailableCodeModels() ?? [];
+  if (models.length) {
+    lists.model = { choices: [...models] };
+  }
+  lists.effort = { choices: [...modelEffortLevels] };
+  lists.cd = { folders: true };
+  lists["add-dir"] = { folders: true };
+  delete lists.rename;
+  delete lists.name;
+  return lists;
+}
 function powertoysNewSessionLink(folder) {
   return `claude://code/new?source=desktop_action${folder ? `&folder=${encodeURIComponent(folder)}` : ""}`;
 }

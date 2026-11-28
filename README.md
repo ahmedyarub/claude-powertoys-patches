@@ -173,6 +173,13 @@ pastes). Every feature has a switch in the Powertoys settings window (tray menu 
 - **Keys and pickers:**
   - Snippets with Ctrl+Shift+Space, per project.
   - Alt+Up shows earlier prompts.
+  - A list for a slash command's argument while it is typed (a setting, on by default): folders after `/cd ` and
+    `/add-dir ` (your projects' folders first, most recent first; a name filters them, a path lists the folders
+    inside it), and the values after `/model `, `/effort `, `/output-style ` and any command whose hint names
+    them (`/focus [on|off]`, `/color`, `/mcp`, a skill's). Up/Down choose, Tab completes, Enter fills in the
+    choice and sends, Esc closes the list. `/rename` is left alone.
+  - An icon on each row of the slash menu (a setting, on by default): one per command, and their kind's for
+    skills, plugins and MCP servers.
   - Ctrl+Up/Down jumps between prompts, and Ctrl+Home/End goes to the start or end of the conversation.
   - Ctrl+Up in the prompt box takes the queued (unsent) message back to edit, when there is one (a setting, on
     by default).

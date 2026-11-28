@@ -104,11 +104,17 @@ function powertoysPageMain() {
     return [...pane.root.querySelectorAll("button")].find((button) => button.textContent.trim() === label) ?? null;
   }
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  /** Presses Load earlier / later once and waits for the entry list to grow; false when there is nothing more. */
+  // A load past what the page holds is read from the transcript file on disk, a window at a time (the
+  // reader's own deadline is 30 s): on a transcript of 100 MB and more it can take well over 4 s.
+  const LOAD_WAIT_MS = 30000;
+  /**
+   * Presses Load earlier / later once and waits for the entry list to change. "none" when there is no
+   * such button (nothing more that way), "timeout" when it was pressed and nothing loaded in time.
+   */
   async function loadMore(pane, which) {
     let button = loadButton(pane, which);
     if (!button) {
-      return false;
+      return "none";
     }
     // The page keeps a sliding window of entries: loading earlier ones can drop later ones, so
     // the window's ends tell that something loaded, not its length.
@@ -117,15 +123,23 @@ function powertoysPageMain() {
       return `${entries.length}:${entries[0]?.id}:${entries.at(-1)?.id}`;
     };
     let before = ends();
+    let started = Date.now();
     button.click();
-    for (let waited = 0; waited < 4000; waited += 100) {
+    while (Date.now() - started < LOAD_WAIT_MS) {
       await sleep(100);
       if (ends() !== before) {
-        return true;
+        let took = Date.now() - started;
+        if (took > 2000) {
+          log(`load ${which}: loaded in ${(took / 1000).toFixed(1)} s`);
+        }
+        return "loaded";
       }
     }
-    log(`load ${which}: nothing loaded within 4 s`);
-    return false;
+    let now = loadButton(pane, which);
+    log(
+      `load ${which}: nothing loaded within ${LOAD_WAIT_MS / 1000} s (entries ${before}; button ${now ? `"${now.textContent.trim()}"${now.disabled ? " disabled" : ""}${now === button ? "" : " (re-rendered)"}` : "gone"}; later button ${loadButton(pane, "later") ? "present" : "absent"})`,
+    );
+    return "timeout";
   }
   /** Scrolls the pane to an entry, loading earlier / later messages until it is in the list. */
   async function revealEntry(pane, keys, { direction = "earlier", maxLoads = 40 } = {}) {
@@ -136,14 +150,28 @@ function powertoysPageMain() {
       if (key) {
         return !!mainWorld("scrollTo", pane.transcript, key) || scrollRowIntoView(pane, key);
       }
-      if (!(await loadMore(pane, direction))) {
-        if (direction === "earlier" && loadButton(pane, "later")) {
-          direction = "later";
-          continue;
-        }
-        return false;
+      if (loads === maxLoads) {
+        break;
       }
+      if (loads === 1) {
+        // The first load was quick and the entry is still not in; say that it is being looked for.
+        let rect = pane.transcript.getBoundingClientRect();
+        flash(`Loading ${direction} messages…`, rect.left + rect.width / 2 - 90, rect.top + 40);
+      }
+      let outcome = await loadMore(pane, direction);
+      if (outcome === "loaded") {
+        continue;
+      }
+      // Only turn to later messages when there is nothing earlier: after a load that timed out the
+      // entry may still be further back, and loading later ones would move the window away from it.
+      if (outcome === "none" && direction === "earlier" && loadButton(pane, "later")) {
+        direction = "later";
+        continue;
+      }
+      log(`reveal: gave up after ${loads} load(s) ${direction} (${outcome})`);
+      return false;
     }
+    log(`reveal: not found after ${maxLoads} load(s)`);
     return false;
   }
   function scrollRowIntoView(pane, key) {
@@ -2914,6 +2942,300 @@ function powertoysPageMain() {
         historyPicker = null;
       }
     };
+  }
+
+  // --- A list for a slash command's argument while it is typed (main: powertoysCommandArgs) -----
+  // "/cd " and "/add-dir " list folders (main: powertoysCdComplete); "/effort ", "/output-style " and
+  // the commands whose argument hint spells out values ("/focus [on|off]") list those values.
+  let argList = null; // { state } while the list is open
+  let argAsked = 0; // the latest request for a list: an older one's answer is dropped
+  let argDismissed = null; // the prompt text the list was closed at (Esc, Enter): closed until it changes
+  const commandLists = new Map(); // sessionId ("" for none) -> { at, lists: Promise<{ [command]: { folders } | { choices } }> }
+  /** The commands of a session that get a list, asked for again after a minute (skills come and go). */
+  function commandListsOf(sessionId) {
+    let known = commandLists.get(sessionId ?? "");
+    if (!known || Date.now() - known.at > 60000) {
+      known = {
+        at: Date.now(),
+        lists: call("commandArgs", sessionId).catch((caught) => {
+          log(`command lists failed: ${caught.message}`);
+          commandLists.delete(sessionId ?? "");
+          return {};
+        }),
+      };
+      commandLists.set(sessionId ?? "", known);
+    }
+    return known.lists;
+  }
+  /** { name, arg } of a one-line "/name arg" prompt (arg "" for nothing typed yet), null for anything else. */
+  function commandArg(text) {
+    let match = /^\/([A-Za-z][\w:.-]*)\s+(.*)$/.exec(text);
+    return match ? { name: match[1].toLowerCase(), arg: match[2] } : null;
+  }
+  function closeArgList() {
+    if (argList && popup === argList.state) {
+      closePopup();
+    }
+    argList = null;
+  }
+  /** Replaces the last `count` typed characters of a prompt box (its argument hint is not typed text). */
+  function replacePromptTail(editor, count, text) {
+    let nodes = [];
+    let walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.parentElement?.closest("[data-skill-arg-hint], [data-skill-arg-hint-sr]")) {
+        nodes.push(node);
+      }
+    }
+    let last = nodes.at(-1);
+    if (!last) {
+      return false;
+    }
+    let from = nodes.reduce((sum, node) => sum + node.data.length, 0) - count;
+    let range = document.createRange();
+    range.setEnd(last, last.data.length);
+    for (let node of nodes) {
+      if (from <= node.data.length) {
+        range.setStart(node, from);
+        break;
+      }
+      from -= node.data.length;
+    }
+    editor.focus();
+    let selection = getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    document.execCommand("insertText", false, text);
+    return true;
+  }
+  /** Runs after each change of a prompt box's text: shows, updates or closes the argument list. */
+  async function refreshArgList() {
+    let editor = settings?.commandArgLists && inPromptBox() ? deepActiveElement().closest('.ProseMirror[contenteditable="true"]') : null;
+    let text = editor && editor.textContent.startsWith("/") && editor.querySelectorAll("p").length <= 1 ? typedPromptText(editor) : "";
+    let command = commandArg(text);
+    let asked = ++argAsked;
+    if (!command) {
+      argDismissed = null;
+      closeArgList();
+      return;
+    }
+    if (text === argDismissed) {
+      return;
+    }
+    argDismissed = null;
+    let sessionId = paneSessionId(paneOf(editor) ?? activePane());
+    let list = (await commandListsOf(sessionId))[command.name];
+    let items = [];
+    if (list?.folders) {
+      items = await call("cdComplete", command.arg, sessionId).catch((caught) => {
+        log(`/${command.name} list failed: ${caught.message}`);
+        return [];
+      });
+    } else if (list?.choices && !/\s/.test(command.arg)) {
+      // The first argument only. Values that start with what is typed, then those that contain it.
+      let wanted = command.arg.toLowerCase();
+      let starts = list.choices.filter((value) => value.toLowerCase().startsWith(wanted));
+      items = [...starts, ...list.choices.filter((value) => !starts.includes(value) && value.toLowerCase().includes(wanted))].map((value) => ({ path: value, name: value }));
+    }
+    if (asked === argAsked) {
+      showArgList(editor, command, items, !!list?.folders);
+    }
+  }
+  function showArgList(editor, { name, arg: typed }, items, folders) {
+    closeArgList();
+    if (items.length === 0) {
+      return;
+    }
+    // Nothing typed, or a path that ends at a separator, is complete as it is: Enter sends it, and
+    // only the arrow keys or Tab choose from the list. Otherwise the first row is the choice.
+    let selected = typed === "" || (folders && /[\\/]$/.test(typed)) ? -1 : 0;
+    let panel = element("div", "panel");
+    panel.style.width = `${Math.min(folders ? 680 : 360, innerWidth - 32)}px`;
+    panel.appendChild(element("div", "title", `/${name}  ·  Tab completes  ·  Enter sends`));
+    let list = element("div", "list");
+    panel.appendChild(list);
+    let rect = editor.closest('[data-cds="ChatComposerEditor"]')?.getBoundingClientRect() ?? editor.getBoundingClientRect();
+    list.style.maxHeight = `${Math.max(120, Math.min(innerHeight * 0.6, rect.top - 60))}px`;
+    let draw = () =>
+      [...list.children].forEach((row, index) => {
+        row.classList.toggle("sel", index === selected);
+        index === selected && row.scrollIntoView({ block: "nearest" });
+      });
+    // A folder completed with Tab or a click ends in a separator, so the next level is listed.
+    let fill = (index, more) => replacePromptTail(editor, typed.length, folders ? `${items[index].path.replace(/[\\/]+$/, "")}${more ? "\\" : ""}` : items[index].path);
+    items.forEach((item, index) => {
+      let row = element("div", "row");
+      row.appendChild(element("span", "main", item.name));
+      if (folders) {
+        row.appendChild(element("span", "dim", item.path));
+      }
+      row.addEventListener("mousedown", (event) => {
+        event.preventDefault();
+        fill(index, true);
+      });
+      list.appendChild(row);
+    });
+    let current = { state: null };
+    current.state = openPopup(panel, {
+      onKey(event) {
+        if (event.type !== "keydown" || event.ctrlKey || event.altKey || event.metaKey) {
+          return false;
+        }
+        if (event.code === "Escape") {
+          argDismissed = typedPromptText(editor);
+          closeArgList();
+          return true;
+        }
+        if (event.code === "ArrowDown" || event.code === "ArrowUp") {
+          let step = event.code === "ArrowDown" ? 1 : -1;
+          selected = selected < 0 ? (step > 0 ? 0 : items.length - 1) : (selected + step + items.length) % items.length;
+          draw();
+          return true;
+        }
+        if (event.code === "Tab" && !event.shiftKey) {
+          fill(Math.max(0, selected), true);
+          return true;
+        }
+        if ((event.code === "Enter" || event.code === "NumpadEnter") && !event.shiftKey) {
+          // Not swallowed: the same key press sends the command, now with the chosen value in it.
+          closeArgList();
+          if (selected >= 0 && items[selected].path.toLowerCase() !== (folders ? typed.replace(/[\\/]+$/, "") : typed).toLowerCase()) {
+            fill(selected, false);
+          }
+          argDismissed = typedPromptText(editor);
+        }
+        return false;
+      },
+    });
+    argList = current;
+    placeAbove(rect)(panel);
+    draw();
+  }
+
+  // --- Icons in the slash menu ------------------------------------------------------------------
+  // The menu is the page's own: a div[role="menu"][data-positioning] in a wrapper the page appends to
+  // the body, each row a div[role="menuitem"] whose span.truncate holds the command's name (no "/").
+  // A row only gets an attribute; the icon is drawn by CSS (::before), so nothing is added to what
+  // the page renders. A row the page gives an icon itself (div.size-icon first) is left as it is.
+  const iconCircle = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+  /** 16×16 outlines: the path data of each icon. */
+  const SLASH_ICONS = {
+    folder: "M2 4.5h4l1.5 1.5H14v6.5H2z",
+    chip: "M5 5h6v6H5zM7 2.5V5M9 2.5V5M7 11v2.5M9 11v2.5M2.5 7H5M2.5 9H5M11 7h2.5M11 9h2.5",
+    gauge: "M2.5 11.5a5.5 5.5 0 1 1 11 0M8 11.5l2.6-3.8",
+    trash: "M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5",
+    compress: "M2.5 2.5l4 4M6.5 3.5v3h-3M13.5 13.5l-4-4M9.5 12.5v-3h3",
+    pencil: "M3 13l.7-2.8 6.8-6.7 2 2-6.8 6.8z",
+    clock: `${iconCircle(8, 8, 5.5)}M8 5v3l2 1.5`,
+    branch: `${iconCircle(5, 3.5, 1.3)}${iconCircle(5, 12.5, 1.3)}${iconCircle(11, 5, 1.3)}M5 4.8v6.4M11 6.3c0 2.7-6 1.7-6 4.4`,
+    sliders: `M2.5 5h6M11.5 5h2M2.5 11h2M7.5 11h6${iconCircle(10, 5, 1.5)}${iconCircle(6, 11, 1.5)}`,
+    plug: "M6 2v3M10 2v3M4.5 5h7v2.5a3.5 3.5 0 0 1-7 0zM8 11v3",
+    bars: "M3 13V8M6.5 13V4M10 13V9.5M13.5 13V6",
+    magnifier: `${iconCircle(7, 7, 4)}M10 10l3.5 3.5`,
+    export: "M8 10V2.5M5 5.5l3-3 3 3M3 10v3h10v-3",
+    bubble: "M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z",
+    list: "M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01",
+    loop: "M3 7.5a5 5 0 0 1 8.6-3L13 6M13 3v3h-3M13 8.5a5 5 0 0 1-8.6 3L3 10M3 13v-3h3",
+    help: `${iconCircle(8, 8, 5.5)}M6.3 6.4a1.8 1.8 0 1 1 2.6 1.6c-.6.4-.9.8-.9 1.5M8 11.5h.01`,
+    book: "M2.5 3h4.3c.7 0 1.2.5 1.2 1.2V13c0-.6-.5-1-1.2-1H2.5zM13.5 3H9.2C8.5 3 8 3.5 8 4.2V13c0-.6.5-1 1.2-1h4.3z",
+    terminal: "M2.5 3.5h11v9h-11zM5 6.5l2 1.5-2 1.5M8.5 10H11",
+    sparkle: "M7.5 2l1.4 3.6L12.5 7 8.9 8.4 7.5 12 6.1 8.4 2.5 7l3.6-1.4zM12.5 10.5v3M11 12h3",
+    puzzle: "M3 6h2.3a1.5 1.5 0 1 1 2.4 0H10v2.3a1.5 1.5 0 1 1 0 2.4V13H3z",
+    phone: "M5 2.5h6v11H5zM7.5 11.5h1",
+    eye: `M1.5 8s2.4-4.2 6.5-4.2S14.5 8 14.5 8s-2.4 4.2-6.5 4.2S1.5 8 1.5 8z${iconCircle(8, 8, 1.8)}`,
+    key: `${iconCircle(5.5, 10.5, 2.5)}M7.3 8.7L13 3M11 5l1.5 1.5M9.3 6.7l1.2 1.2`,
+    droplet: "M8 2.5c2.2 2.6 3.8 4.6 3.8 6.6a3.8 3.8 0 0 1-7.6 0c0-2 1.6-4 3.8-6.6z",
+  };
+  /** The icon of each command the app or Claude Code brings; anything else is a skill, a plugin's or an MCP server's. */
+  const SLASH_ICON_OF = Object.fromEntries(
+    Object.entries({
+      folder: "cd add-dir",
+      chip: "model advisor",
+      gauge: "effort fast",
+      trash: "clear reset new",
+      compress: "compact autocompact",
+      pencil: "rename name",
+      clock: "resume continue rewind recap",
+      branch: "fork subtask batch create-pr",
+      sliders: "config settings permissions update-config hooks statusline output-style mode keybindings-help fewer-permission-prompts",
+      plug: "mcp plugin plugins marketplace reload-plugins connectors",
+      bars: "usage stats cost context insights",
+      magnifier: "code-review review security-review ultrareview simplify verify",
+      export: "export",
+      bubble: "feedback bug share btw",
+      list: "plan tasks todos goal list-agents peers agents",
+      loop: "loop proactive schedule",
+      help: "help doctor checkup debug status",
+      book: "skills memory init reload-skills team-onboarding claude-api",
+      terminal: "run logs bash terminal environment",
+      phone: "remote-control rc mobile",
+      eye: "focus",
+      key: "login logout",
+      droplet: "color theme",
+    }).flatMap(([icon, names]) => names.split(" ").map((name) => [name, icon])),
+  );
+  function slashIconFor(name) {
+    return SLASH_ICON_OF[name] ?? (/^mcp__|\(mcp\)$/.test(name) ? "plug" : name.includes(":") ? "puzzle" : "sparkle");
+  }
+  let slashIconFrame = 0;
+  let slashIconObserver = null;
+  function decorateSlashMenus() {
+    slashIconFrame = 0;
+    if (!document.getElementById("powertoys-slash-icons")) {
+      let style = document.createElement("style");
+      style.id = "powertoys-slash-icons";
+      let svg = (d) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="#000" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`)}")`;
+      style.textContent = [
+        '[data-powertoys-icon]::before { content: ""; display: inline-block; flex: none; width: var(--cds-icon, 16px); height: var(--cds-icon, 16px); vertical-align: middle; background: currentColor; opacity: 0.6; -webkit-mask: var(--powertoys-icon) center / contain no-repeat; mask: var(--powertoys-icon) center / contain no-repeat; }',
+        "[data-powertoys-icon][data-powertoys-icon-space]::before { margin-inline-end: 8px; }",
+        ...Object.entries(SLASH_ICONS).map(([name, d]) => `[data-powertoys-icon="${name}"] { --powertoys-icon: ${svg(d)}; }`),
+      ].join("\n");
+      document.head.append(style);
+    }
+    let editor = settings?.slashMenuIcons && inPromptBox() ? deepActiveElement().closest('.ProseMirror[contenteditable="true"]') : null;
+    let slash = !!editor && editor.textContent.startsWith("/");
+    for (let menu of document.querySelectorAll('[role="menu"][data-positioning]:not([data-slash-menu-nested])')) {
+      for (let row of menu.querySelectorAll('[role="menuitem"], [role="menuitemcheckbox"]')) {
+        let name = slash && !row.firstElementChild?.matches("div[aria-hidden].size-icon") ? (row.querySelector("span.truncate")?.textContent.trim().toLowerCase() ?? "") : "";
+        let icon = name ? slashIconFor(name) : null;
+        if (row.getAttribute("data-powertoys-icon") !== icon) {
+          if (icon) {
+            row.setAttribute("data-powertoys-icon", icon);
+            // A row that spaces its parts itself (a flex gap) needs no margin after the icon.
+            row.toggleAttribute("data-powertoys-icon-space", !(parseFloat(getComputedStyle(row).columnGap) > 0));
+          } else {
+            row.removeAttribute("data-powertoys-icon");
+          }
+        }
+      }
+    }
+  }
+  /**
+   * Runs on each change of a prompt box's text. From the first "/" on, what the page adds to the body
+   * (the menu's wrapper is one such element) is watched, so rows drawn later (filtering, scrolling a
+   * long list) get their icons too.
+   */
+  function watchSlashMenu() {
+    if (!settings?.slashMenuIcons || !inPromptBox() || !deepActiveElement().closest('.ProseMirror[contenteditable="true"]')?.textContent.startsWith("/")) {
+      return;
+    }
+    let schedule = () => (slashIconFrame ||= requestAnimationFrame(decorateSlashMenus));
+    if (!slashIconObserver) {
+      slashIconObserver = new MutationObserver((records) => {
+        for (let record of records) {
+          for (let node of record.target === document.body ? record.addedNodes : []) {
+            if (node.nodeType === Node.ELEMENT_NODE) {
+              slashIconObserver.observe(node, { childList: true, subtree: true, characterData: true });
+            }
+          }
+        }
+        schedule();
+      });
+      slashIconObserver.observe(document.body, { childList: true });
+    }
+    // Now, and once more for a menu the page draws a moment after its wrapper.
+    schedule();
+    setTimeout(schedule, 150);
   }
 
   // --- Search (Ctrl+Shift+S) -----------------------------------------------------------------
@@ -7578,6 +7900,17 @@ function powertoysPageMain() {
   }
   window.addEventListener("keydown", onKey, true);
   window.addEventListener("keyup", onKey, true);
+  // After the listener that changed the text has finished (a key handler may fill in a folder and
+  // then say that the list stays closed).
+  window.addEventListener(
+    "input",
+    () =>
+      queueMicrotask(() => {
+        refreshArgList();
+        watchSlashMenu();
+      }),
+    true,
+  );
   window.addEventListener(
     "pointermove",
     (event) => {

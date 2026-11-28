@@ -5509,7 +5509,7 @@
   {
    "path": "src/vite/build/main/powertoys/0340-powertoys-store.js",
    "kind": "add",
-   "sha256": "a41ffaf184960311f40f399ad643976ba44706ed38178ac84d84767bd12b031a"
+   "sha256": "0868c50ebcadef837b42309b4b870d5cb93355d9f000702c27a8ac78918052ec"
   },
   {
    "path": "src/vite/build/main/powertoys/0341-powertoys-transcripts.js",
@@ -5524,12 +5524,12 @@
   {
    "path": "src/vite/build/main/powertoys/0343-powertoys-hotkeys-menus.js",
    "kind": "add",
-   "sha256": "5453235b033127e462247e35d2da45b0a47fecb8af5ab122c15fa2620703a956"
+   "sha256": "6ce33b5a9a364f6d196637a1d475ffa00cba5922bdd7c77834efdc244fb7ddf4"
   },
   {
    "path": "src/vite/build/main/powertoys/0344-powertoys-ipc.js",
    "kind": "add",
-   "sha256": "f6b6adde7c5a22b068b1499eb83edfbb0808ea926363be8ac96a740bca7681a1"
+   "sha256": "0042d1e0128ee22e0c1a0efcb2767619fafad55748a1c943060d81a3e01345d4"
   },
   {
    "path": "src/vite/build/main/powertoys/0345-powertoys-system.js",
@@ -5865,7 +5865,7 @@
   {
    "path": "src/vite/build/mainView/0003-powertoys-page.js",
    "kind": "add",
-   "sha256": "79e8127155504fd1798a3fc8bf52acd44ce579cc57d471dc3d951664d1f606ae"
+   "sha256": "e06492cdeb29409e54bef1e7ca6ee2572b89d71602a5af18777c5d82e0376200"
   },
   {
    "path": "src/vite/build/mainView/0007-window-manager-vm-bridges.js",

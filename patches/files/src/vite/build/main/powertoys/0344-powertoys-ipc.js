@@ -205,6 +205,8 @@ function powertoysRegisterIpc() {
     });
   });
   powertoysHandle("promptHistory", () => powertoysTranscripts("history", { days: 30, max: 300 }));
+  powertoysHandle("cdComplete", (event, typed, sessionId) => powertoysCdComplete(String(typed ?? ""), typeof sessionId === "string" ? sessionId : null));
+  powertoysHandle("commandArgs", (event, sessionId) => powertoysCommandArgs(typeof sessionId === "string" ? sessionId : null));
   powertoysHandle("search", async (event, query) => {
     let manager = powertoysSessionManager();
     if (!manager) {
