@@ -540,23 +540,22 @@ var powertoysLastBadgeCount = -1;
 function powertoysRenderBadge() {
   let count = powertoysSetting("waitingBadge") ? powertoysStatusSnapshot.waiting.length : 0;
   let trayIconPath = powertoysPath.join(getResourcesPath(), trayIconFileName(false));
-  // The tray reads its image and tooltip from this controller (also after a theme change).
-  trayIconController = {
-    image: count > 0 ? powertoysBadgedTrayImage(trayIconPath, count) : electron.nativeImage.createFromPath(trayIconPath),
-    tooltip: powertoysTooltip(),
-    onClick: powertoysTrayClicked,
-  };
   if (trayIcon && !trayIcon.isDestroyed()) {
     if (count !== powertoysLastBadgeCount || currentTrayIconPath !== trayIconPath) {
-      trayIcon.setImage(trayIconController.image);
+      trayIcon.setImage(count > 0 ? powertoysBadgedTrayImage(trayIconPath, count) : electron.nativeImage.createFromPath(trayIconPath));
       currentTrayIconPath = trayIconPath;
     }
-    trayIcon.setToolTip(trayIconController.tooltip);
+    trayIcon.setToolTip(powertoysTooltip());
   }
   if (count !== powertoysLastBadgeCount && mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.setOverlayIcon(count > 0 ? powertoysOverlayImage(count) : null, count > 0 ? `${count} sessions waiting for you` : "");
   }
   powertoysLastBadgeCount = count;
+}
+/** The app drew the tray icon afresh (a new tray, a theme change): the badge and tooltip go back on it. */
+function powertoysRefreshTray() {
+  powertoysLastBadgeCount = -1;
+  powertoysRenderBadge();
 }
 /** Left click on the tray: the first waiting session, else what the app normally does. */
 /** A session is being deleted (LocalSessions.delete): the page closes its tab first and goes to another one. */
@@ -576,5 +575,5 @@ function powertoysTrayClicked() {
     showAndFocusWindow2();
     return;
   }
-  activateQuickEntryOrShowMainWindow();
+  activateQuickEntryOrShowMainWindow("tray_click");
 }

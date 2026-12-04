@@ -1,11 +1,11 @@
 {
- "app": "Claude Desktop 6.28899.6 for Windows",
+ "app": "Claude Desktop 18.35363.0 for Windows",
  "files": [
   {
    "path": "package-lock.json",
    "kind": "edit",
    "baseSha256": "595b3ae7b9481c4159fdb6ee3a45eb4b464f2b8d39e4af734eeb8cb646285db8",
-   "resultSha256": "7aff25b6eda81701c86b0e17e0d6d56268794e27356521df2e761d5e0d1b60ab",
+   "resultSha256": "d478301f90a6b2afda76d3107ced6a98af538f28738116b37b9630edcf1fc6e2",
    "hunks": [
     {
      "at": 19,
@@ -18,7 +18,7 @@
         0,
         22
        ],
-       "5.3.3\",\n"
+       "5.4.1\",\n"
       ]
      ]
     },
@@ -33,7 +33,7 @@
         0,
         19
        ],
-       "5.3.3\",\n"
+       "5.4.1\",\n"
       ],
       [
        [
@@ -41,12 +41,7 @@
         0,
         67
        ],
-       "5.3",
-       [
-        882,
-        70,
-        79
-       ]
+       "5.4.1.tgz\",\n"
       ],
       [
        [
@@ -54,7 +49,7 @@
         0,
         27
        ],
-       "YS01j/AMWGbPAfbXijkLOUJGFhmrIg6pf9An8+LzY1PIc5sjwqEcSMsEBXgUQiWw1lSfPCP7RpxbvkN1JQRD8A==\",\n"
+       "DjsJ/eQhovkjf1vYFFyh5GB8NMx+L5bdYaonvGOlWselg3DQ0fwIF0N/+2hrPsoS4whmmNswh21ym/8dgt1y5Q==\",\n"
       ]
      ]
     }
@@ -64,7 +59,7 @@
    "path": "package.json",
    "kind": "edit",
    "baseSha256": "df12d093646242387cd992bb826a45d16cc0b3fc0c0cca630e0707010ff072e0",
-   "resultSha256": "85bb224d0f9e1c406a38644a3099bf9c84834e6e0fa7d213cbde81df1df15e8a",
+   "resultSha256": "1d0d473617cf814cc1f6ebb3b8a2804a5702abacb5cd96e1d18adfe2c7c40130",
    "hunks": [
     {
      "at": 27,
@@ -77,7 +72,7 @@
         0,
         18
        ],
-       "5.3.3\",\n"
+       "5.4.1\",\n"
       ]
      ]
     }
@@ -159,6 +154,31 @@
    "sha256": "ef6cd6d4b51778c39b50bb5cba6583c18234cef30fa40be403f140551075f8d4"
   },
   {
+   "path": "scripts/free-names.mjs",
+   "kind": "edit",
+   "baseSha256": "357b46f4ba6d5ff6e000faa017b358d68c48febe8a1220600801fc2e2442ed70",
+   "resultSha256": "5dd43395c7436caa2a6ff3143c3405402baa576dd2303e16919aacd9498666e0",
+   "hunks": [
+    {
+     "at": 36,
+     "remove": 0,
+     "add": [
+      [
+       "  // An unsplit chunk is one file, not a folder of fragments.\n"
+      ],
+      [
+       "  if (git('ls-tree', '--name-only', ref, `src/vite/build/${rel}`).trim()) return git('show', `${ref}:src/vite/build/${rel}`);\n"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "path": "scripts/names/applied/release-18.35363.0/missed-18.35363.0.json",
+   "kind": "delete",
+   "baseSha256": "f3328fbaa3ad0b0103eb5899de8af34501c657c879cb34992dfda932487f42f2"
+  },
+  {
    "path": "scripts/powertoys-command.mjs",
    "kind": "add",
    "sha256": "5680dc89ecd7e72948e310f91a59100d6d817b81f9cb4ef6afcc7f89b310c0fb"
@@ -174,13 +194,13 @@
    "sha256": "afa1cbeaa1902f136023d234143e0ba0d7b6456075cbfe6237a6afc8bd18ea57"
   },
   {
-   "path": "src/vite/build/ccd-local-session-manager/0014-ccd.js",
+   "path": "src/vite/build/ccd-local-session-manager/0010-ccd.js",
    "kind": "edit",
-   "baseSha256": "acde995ec1bbf35e527c07ad46da51dd978be17ed05bb321f67cb5ae74ac1069",
-   "resultSha256": "6e55329e0798f15318fdd5365d5c549df5ea79b3828557bcc5a1e00396826322",
+   "baseSha256": "fdcc42925405e31b4f3612c6f0ed53f6c9084461bd458b34a42e62e3bfd0b7cd",
+   "resultSha256": "431c8a752d3a3ad9fdb56a0d34b04481ff7075096934ac79e1cce5c2ced9c087",
    "hunks": [
     {
-     "at": 270,
+     "at": 335,
      "remove": 0,
      "add": [
       [
@@ -194,13 +214,13 @@
    ]
   },
   {
-   "path": "src/vite/build/ccd-local-session-manager/0016-ccd.js",
+   "path": "src/vite/build/ccd-local-session-manager/0012-ccd.js",
    "kind": "edit",
-   "baseSha256": "eabb1353b787db7be93b923d3f6052dfbc024df498fc15c7e85886cd5d1276a9",
-   "resultSha256": "603d26cd1fa888be11462b751efb11a2f87b1bebbe0b3658cc5bd22fc260fce3",
+   "baseSha256": "e63a34079ea20917b093590388ad2ade31875183113f6b9b82fd2e926041c859",
+   "resultSha256": "f16ed21808248f37844c8fb530373bcce706334b7099b906598199a6bb79be44",
    "hunks": [
     {
-     "at": 977,
+     "at": 1273,
      "remove": 0,
      "add": [
       [
@@ -214,13 +234,13 @@
    ]
   },
   {
-   "path": "src/vite/build/ccd-local-session-manager/0028-ccd.js",
+   "path": "src/vite/build/ccd-local-session-manager/0027-ccd.js",
    "kind": "edit",
-   "baseSha256": "21572c92a664c1b5123ea29942d40f6d3463b866b97e8537c0a7d2731701f0dc",
-   "resultSha256": "646a56997cd57cee9467a6659a47db9a5ae29ef925161748615de41bf6ebaaf5",
+   "baseSha256": "7c60be1e98d910ed055d3b2778ed884ccc6d94f8e47d0eeea51874fc44d16d2e",
+   "resultSha256": "7ae586fad7e388f53c2d050634386aa7e20a0bd4f12628de968186eed2297913",
    "hunks": [
     {
-     "at": 33,
+     "at": 82,
      "remove": 1,
      "removeSha256": "5a6c2c92c6b34ab745cf92c14cd3541182e151c9a274de17037dc86dab55c887",
      "add": [
@@ -235,7 +255,7 @@
       ],
       [
        [
-        33,
+        82,
         0,
         36
        ],
@@ -248,11 +268,11 @@
   {
    "path": "src/vite/build/ccd-local-session-manager/0031-ccd.js",
    "kind": "edit",
-   "baseSha256": "cdc70e84fb5f9ec1b27c4b8b0340b2d8734d7a7cf1779a06465fa7c57cb17092",
-   "resultSha256": "2bba20686c80511cf646f0229c333045370f2d2a77b91353f4f22649fb4d1b3f",
+   "baseSha256": "8c8e280f70d1e4da35bf3b664c59a045fb0477d3ae14dc172850b278ee94c5a0",
+   "resultSha256": "9a56027e53a554873f2f8aeff46932ba3de8d4d70b35dad751f6074b15b5f705",
    "hunks": [
     {
-     "at": 671,
+     "at": 709,
      "remove": 0,
      "add": [
       [
@@ -262,7 +282,7 @@
        "        if (a.compactUuid) {\n"
       ],
       [
-       "          mainChunk.powertoysCompactEnded?.(sessionId, a.compactUuid, `not delivered (${outcome.reason ?? \"no reason\"})`);\n"
+       "          mainChunk.powertoysCompactEnded?.(sessionId, a.compactUuid, `not delivered (${t.reason ?? \"no reason\"})`);\n"
       ],
       [
        "        }\n"
@@ -270,7 +290,7 @@
      ]
     },
     {
-     "at": 675,
+     "at": 713,
      "remove": 0,
      "add": [
       [
@@ -285,7 +305,7 @@
      ]
     },
     {
-     "at": 1014,
+     "at": 1099,
      "remove": 0,
      "add": [
       [
@@ -309,7 +329,7 @@
       [
        "      ",
        [
-        923,
+        1006,
         4,
         18
        ],
@@ -327,7 +347,7 @@
       [
        "        ",
        [
-        616,
+        619,
         8,
         25
        ],
@@ -345,9 +365,9 @@
      ]
     },
     {
-     "at": 1016,
-     "remove": 1,
-     "removeSha256": "3a1729fa45868f334624f1bcb9bf3815b325864b3b3be8f719922b69affbfbf2",
+     "at": 1101,
+     "remove": 3,
+     "removeSha256": "fc0f318cdcb7defeba22c2392b8e7ac1429e5793ed75adbbce710b9006fadb81",
      "add": [
       [
        "      // Local change: the page shows a message sent while the session works as queued until the\n"
@@ -366,7 +386,7 @@
       ],
       [
        [
-        1016,
+        1101,
         0,
         10
        ],
@@ -374,7 +394,7 @@
       ],
       [
        [
-        1016,
+        1101,
         0,
         16
        ],
@@ -386,9 +406,26 @@
       [
        "       ",
        [
-        1016,
+        1101,
         9,
-        97
+        98
+       ]
+      ],
+      [
+       "          ",
+       [
+        1102,
+        8,
+        26
+       ],
+       "\n"
+      ],
+      [
+       "  ",
+       [
+        1103,
+        0,
+        10
        ]
       ],
       [
@@ -397,49 +434,79 @@
       [
        "  ",
        [
-        1016,
+        1101,
         0,
         10
        ],
        "echoUuid = session.commandEchoUuid;\n"
       ],
       [
-       "        if (echoUuid) {\n"
+       [
+        1102,
+        0,
+        8
+       ],
+       "if (echoUuid) {\n"
       ],
       [
        "         ",
        [
-        1016,
+        1101,
         24,
         35
        ],
        "emitSyntheticUserMessage",
        [
-        1016,
+        1101,
         86,
-        94
+        96
        ],
-       ", trimmed);\n"
+       "trimmed);\n"
       ],
       [
-       "          // Local change: the page files an echo that comes during a turn as queued until the CLI takes the\n"
+       [
+        1102,
+        0,
+        8
+       ],
+       "  // Local change: the page files an echo that comes during a turn as queued until the CLI takes the\n"
       ],
       [
-       "          // message, which this one never reaches; so it still showed as queued (seen 2026-11-04). It is\n"
+       [
+        1102,
+        0,
+        8
+       ],
+       "  // message, which this one never reaches; so it still showed as queued (seen 2026-11-04). It is\n"
       ],
       [
-       "          // withdrawn from the page's queue at once. Not only when a turn was running here: on 2026-11-06\n"
+       [
+        1102,
+        0,
+        8
+       ],
+       "  // withdrawn from the page's queue at once. Not only when a turn was running here: on 2026-11-06\n"
       ],
       [
-       "          // two /remote-control sent while the network was down stayed queued and could not be removed, so\n"
+       [
+        1102,
+        0,
+        8
+       ],
+       "  // two /remote-control sent while the network was down stayed queued and could not be removed, so\n"
       ],
       [
-       "          // it is withdrawn every time, and its uuid is kept so the page's Remove / Clear all can take it.\n"
+       [
+        1102,
+        0,
+        8
+       ],
+       "  // it is withdrawn every time, and its uuid is kept so the page's Remove / Clear all can take it.\n"
       ],
       [
        "         ",
        [
-        1016,
+        1101,
         24,
         35
        ],
@@ -448,32 +515,52 @@
       [
        "          ",
        [
-        1016,
+        1101,
         86,
         94
        ],
        ".selfHandledCommandUuids ??= new Set()).add(echoUuid);\n"
       ],
       [
-       "        }\n"
+       [
+        1102,
+        0,
+        8
+       ],
+       "}\n"
       ],
       [
        "        ",
        [
-        677,
-        8,
-        30
+        460,
+        4,
+        26
        ],
        "\n"
       ],
       [
-       "          `[CCD] ${session.sessionId}: ${trimmed.split(/s/, 1)[0]} handled by the app (uuid ${echoUuid ?? \"none\"}, during a turn: ${duringTurn}, ok: ${result?.ok ?? \"threw\"}); withdrawn from the page's queue`,\n"
+       [
+        1102,
+        0,
+        8
+       ],
+       "  `[CCD] ${session.sessionId}: ${trimmed.split(/s/, 1)[0]} handled by the app (uuid ${echoUuid ?? \"none\"}, during a turn: ${duringTurn}, ok: ${result?.ok ?? \"threw\"}); withdrawn from the page's queue`,\n"
       ],
       [
-       "        );\n"
+       [
+        1102,
+        0,
+        8
+       ],
+       ");\n"
       ],
       [
-       "        session.commandEchoUuid = undefined;\n"
+       [
+        1102,
+        0,
+        8
+       ],
+       "session.commandEchoUuid = undefined;\n"
       ],
       [
        "      }\n"
@@ -481,7 +568,7 @@
      ]
     },
     {
-     "at": 2238,
+     "at": 2560,
      "remove": 0,
      "add": [
       [
@@ -506,11 +593,11 @@
   {
    "path": "src/vite/build/ccd-local-session-manager/0032-local-session-manager.js",
    "kind": "edit",
-   "baseSha256": "881ffc6a8d7a9ef466096098586f847b2993b188df12392373ad97028e115285",
-   "resultSha256": "50a85e573dec3f326ff19ac014f7a726c4f1269a8e0ee408a541cf556ec5eb42",
+   "baseSha256": "e3687cb7051544ac80974a3b58085d3458f82650f3c918dff084b2df4ad9ef3d",
+   "resultSha256": "c3a5ecbe41fe16710a7e41ddc97996de2945da8835bef9dab19ddb132a127c2d",
    "hunks": [
     {
-     "at": 664,
+     "at": 671,
      "remove": 0,
      "add": [
       [
@@ -534,7 +621,7 @@
       [
        "      ",
        [
-        679,
+        686,
         6,
         18
        ],
@@ -548,13 +635,13 @@
    ]
   },
   {
-   "path": "src/vite/build/ccd-local-session-manager/0061-local-session-manager.js",
+   "path": "src/vite/build/ccd-local-session-manager/0072-local-session-manager.js",
    "kind": "edit",
-   "baseSha256": "323867ea34e20fb108eeba903146c40d1f6c1252c7529f2303d5b2d16db896e8",
-   "resultSha256": "bf18aadf3f0b59337b6829f7469c3336d06a4d403b79b6a3ef31c1847d4e936a",
+   "baseSha256": "9d73c419f54c3f30ab594edbd8a5d019dccaf0ada799a15ed79f6171b1905b34",
+   "resultSha256": "32b53e915e51b090d5187bb8acbb61595c87aef66c8933fa9ee6e97fdf7e738d",
    "hunks": [
     {
-     "at": 6230,
+     "at": 6611,
      "remove": 0,
      "add": [
       [
@@ -566,7 +653,7 @@
      ]
     },
     {
-     "at": 9962,
+     "at": 10392,
      "remove": 0,
      "add": [
       [
@@ -578,7 +665,7 @@
       [
        "      ",
        [
-        9957,
+        10387,
         6,
         30
        ],
@@ -590,7 +677,7 @@
      ]
     },
     {
-     "at": 14505,
+     "at": 15119,
      "remove": 0,
      "add": [
       [
@@ -605,7 +692,7 @@
       [
        "    ",
        [
-        7651,
+        8006,
         8,
         42
        ],
@@ -614,7 +701,7 @@
      ]
     },
     {
-     "at": 18889,
+     "at": 19276,
      "remove": 0,
      "add": [
       [
@@ -632,14 +719,14 @@
      ]
     },
     {
-     "at": 18891,
+     "at": 19278,
      "remove": 1,
      "removeSha256": "582b2de25f9c8c9bdc88e4a222a1a00f3f23edb516be22d1fd88c2a18abf23e5",
      "add": [
       [
        "      uuid: echoUuid ??",
        [
-        18891,
+        19278,
         11,
         44
        ]
@@ -647,7 +734,7 @@
      ]
     },
     {
-     "at": 23988,
+     "at": 23977,
      "remove": 0,
      "add": [
       [
@@ -661,25 +748,25 @@
    ]
   },
   {
-   "path": "src/vite/build/ccd-local-sessions-api/0002-ccd.js",
+   "path": "src/vite/build/ccd-local-sessions-api/0002-local-sessions-api-core.js",
    "kind": "edit",
-   "baseSha256": "ab7389cc73764c705e72f167b84ce3d95f3947d599a9d9da6069f11e79b2f0dc",
-   "resultSha256": "585948b487bb93ce8acf86a0b24e282aca75efc0e4210373f33684bd5ae4901e",
+   "baseSha256": "81dd976ac646fee5f6558119d17c0a9ba6f44bb01d77d964e3736abc485b6a47",
+   "resultSha256": "f85464e03ef24382c94db1ae11aab01bc5e6bd76039951dd4308da4e1ca2b83e",
    "hunks": [
     {
-     "at": 832,
+     "at": 2433,
      "remove": 0,
      "add": [
       [
        "      // Local change: Powertoys keeps the page's last start request, to start sessions for other programs.\n"
       ],
       [
-       "      mainChunk.powertoysNoteStartRequest?.(request, (next) => this.start(next));\n"
+       "      mainChunk.powertoysNoteStartRequest?.(n, (next) => this.start(next));\n"
       ]
      ]
     },
     {
-     "at": 872,
+     "at": 2463,
      "remove": 0,
      "add": [
       [
@@ -689,13 +776,13 @@
        "        // person starts.\n"
       ],
       [
-       "        if (!request.scheduledTaskId) {\n"
+       "        if (!n.scheduledTaskId) {\n"
       ],
       [
-       "          mainChunk.powertoysApplyProjectDefaults?.(startOptions);\n"
+       "          mainChunk.powertoysApplyProjectDefaults?.(h);\n"
       ],
       [
-       "          mainChunk.powertoysApplyTaskList?.(startOptions);\n"
+       "          mainChunk.powertoysApplyTaskList?.(h);\n"
       ],
       [
        "        }\n"
@@ -703,7 +790,7 @@
      ]
     },
     {
-     "at": 1514,
+     "at": 3201,
      "remove": 0,
      "add": [
       [
@@ -715,19 +802,19 @@
      ]
     },
     {
-     "at": 1994,
+     "at": 3760,
      "remove": 1,
      "removeSha256": "8c148094bc0b9d88fe0b8687235e78d76d1c15ce78b0fa29ff1ce8a104a3a833",
      "add": [
       [
        [
-        1994,
+        3760,
         0,
         12
        ],
        "// Local change: a file outside the",
        [
-        1994,
+        3760,
         39,
         47
        ],
@@ -735,7 +822,7 @@
       ],
       [
        [
-        1994,
+        3760,
         0,
         114
        ],
@@ -743,7 +830,7 @@
       ],
       [
        [
-        1994,
+        3760,
         0,
         12
        ],
@@ -751,7 +838,7 @@
       ],
       [
        [
-        1994,
+        3760,
         0,
         12
        ],
@@ -760,80 +847,80 @@
      ]
     },
     {
-     "at": 2027,
+     "at": 3796,
      "remove": 1,
-     "removeSha256": "fbf47810eb1a46ec007cee2ae50357ed883aee819a559d9d52b368fe162780c7",
+     "removeSha256": "7a0a00c1b5e9a4cd6d8a0ffc7cdd8e03124ec24a8e9c22061c2711d6d4382058",
      "add": []
     },
     {
-     "at": 2052,
+     "at": 3822,
      "remove": 1,
-     "removeSha256": "19daa550805c5e269070e1e8088c35e668b2347796fdb8926621843fa57a097f",
+     "removeSha256": "8c148094bc0b9d88fe0b8687235e78d76d1c15ce78b0fa29ff1ce8a104a3a833",
      "add": [
       [
        [
-        2052,
+        3822,
         0,
-        10
+        12
        ],
        "// Local change: the person can open a file from anywhere, not only the",
        [
-        2052,
-        37,
-        45
+        3822,
+        39,
+        47
        ],
        "'s folders.\n"
       ],
       [
        [
-        2052,
+        3822,
         0,
-        112
+        114
        ],
        ", {\n"
       ],
       [
        [
-        2052,
+        3822,
         0,
-        10
+        12
        ],
        "  powertoysView: true,\n"
       ],
       [
        [
-        2052,
+        3822,
         0,
-        10
+        12
        ],
        "});\n"
       ]
      ]
     },
     {
-     "at": 2073,
+     "at": 3843,
      "remove": 6,
-     "removeSha256": "8bf5472293554e2db18a718fc85e862a70a7bbfeac401c78f09e1317b5a43d63",
+     "removeSha256": "9a81370a25813e00087470f826a4c1c9891e517811e0cc3bc0bb7915ed70fe90",
      "add": []
     },
     {
-     "at": 2117,
-     "remove": 10,
-     "removeSha256": "de5b37a331db303104e32e3b59fc72eaf894667c4d0d204b1e0cae92ced18076",
+     "at": 3892,
+     "remove": 18,
+     "removeSha256": "7d4dcf7a69b8de8be0fdfd8ae5f92156799093394268d28b24cf3e0670f74671",
      "add": [
       [
        [
-        2117,
+        3892,
         0,
-        8
+        10
        ],
        "// Local change: no \"Allow Claude to open this file?\" dialog. Only the page calls this, on the\n"
       ],
       [
        [
-        2117,
+        3892,
         0,
-        8
+        10
        ],
        "// person's click; executable types, links and unsafe names above are still refused.\n"
       ]
@@ -844,11 +931,11 @@
   {
    "path": "src/vite/build/ccd-start-errors-turn-plan.js",
    "kind": "edit",
-   "baseSha256": "a3f8afbb7eb5dafe6d5b5666b843c3f0dc1532ea5ee209b8b3266918b0fa687f",
-   "resultSha256": "70d25a79bbabe7ae147019c47bc9e5e775c14b8edc986743f570248a643e0091",
+   "baseSha256": "0394d708dae4d3d72c246f10f600de926b2a162cf7ac82fbae00af6e53d71071",
+   "resultSha256": "37599dcc4f9ab496fbebf2bdd156be6ff8d18319345bd31a731b9874b91453c3",
    "hunks": [
     {
-     "at": 314,
+     "at": 168,
      "remove": 0,
      "add": [
       [
@@ -869,25 +956,25 @@
      ]
     },
     {
-     "at": 571,
+     "at": 440,
      "remove": 0,
      "add": [
       [
        "        // Local change: Powertoys times each step against its estimate and reports the finished ones.\n"
       ],
       [
-       "        let stepTimes = mainChunk.powertoysPlanFeedback?.(context.sessionId, i) ?? \"\";\n"
+       "        let stepTimes = mainChunk.powertoysPlanFeedback?.(context.sessionId, s) ?? \"\";\n"
       ]
      ]
     },
     {
-     "at": 572,
+     "at": 441,
      "remove": 1,
      "removeSha256": "f0db18be5a9c04526e4b67edfb8683a7caf23b874b662fa14f17c2e9acacd87c",
      "add": [
       [
        [
-        572,
+        441,
         0,
         312
        ],
@@ -896,25 +983,25 @@
      ]
     },
     {
-     "at": 582,
+     "at": 451,
      "remove": 0,
      "add": [
       [
        "      // Local change: Powertoys times each step against its estimate and reports the finished ones.\n"
       ],
       [
-       "      let stepTimes = mainChunk.powertoysPlanFeedback?.(context.sessionId, i) ?? \"\";\n"
+       "      let stepTimes = mainChunk.powertoysPlanFeedback?.(context.sessionId, s) ?? \"\";\n"
       ]
      ]
     },
     {
-     "at": 585,
+     "at": 454,
      "remove": 1,
      "removeSha256": "55b3ac0c9d81f818a73873b49d4f184fee358fc71c8fa0f352bb00a072fcd8f4",
      "add": [
       [
        [
-        585,
+        454,
         0,
         105
        ],
@@ -923,13 +1010,13 @@
      ]
     },
     {
-     "at": 756,
+     "at": 625,
      "remove": 1,
-     "removeSha256": "5912d515a433c8289172ad92ecb8f84449aa94ec176e9a0b6403e4279381bad9",
+     "removeSha256": "fdf6f784aa00570eb5e2cd076088a71a127af4648e9dd4f35351678f4f1dbd18",
      "add": [
       [
        [
-        756,
+        625,
         0,
         8
        ],
@@ -937,30 +1024,24 @@
       ],
       [
        [
-        756,
+        625,
         0,
-        68
+        48
        ],
-       " + (mainChunk.powertoys",
-       [
-        756,
-        26,
-        34
-       ],
-       "Note?.() ?? \"\"),\n"
+       " + (mainChunk.powertoysPlanToolNote?.() ?? \"\"),\n"
       ]
      ]
     }
    ]
   },
   {
-   "path": "src/vite/build/ccd-worktree-location-start-targets/0000-ccd.js",
+   "path": "src/vite/build/ccd-worktree-location-start-targets/0002-session-file-access.js",
    "kind": "edit",
-   "baseSha256": "35b172cd499db061d45e1f25318a9cb6d672daf64035afbfb662f111890fbdc8",
-   "resultSha256": "9dca5a5542688c4dc14e923de343e254f735d72afb87501f7923d412695a322e",
+   "baseSha256": "25b7ab02b3b85ac05b8be91fe25899db6f43d1f7c8a2872668e9fd6bf5f1b3cb",
+   "resultSha256": "e4f3dac644d6e46dba52460b7710482bcb39c5733aaeb6fd4ef07771b3fd9e31",
    "hunks": [
     {
-     "at": 1886,
+     "at": 1052,
      "remove": 0,
      "add": [
       [
@@ -996,7 +1077,7 @@
       [
        "            ",
        [
-        2226,
+        1401,
         10,
         26
        ],
@@ -1014,7 +1095,7 @@
      ]
     },
     {
-     "at": 2167,
+     "at": 1341,
      "remove": 0,
      "add": [
       [
@@ -1023,7 +1104,7 @@
      ]
     },
     {
-     "at": 2219,
+     "at": 1394,
      "remove": 0,
      "add": [
       [
@@ -1036,7 +1117,7 @@
        "    // (the session's shellFolders, most recent first) before the guesses below.\n"
       ],
       [
-       "    if (p && !(0, path.isAbsolute)(s)) {\n"
+       "    if (m && !(0, path.isAbsolute)(s)) {\n"
       ],
       [
        "      for (let folder of a.shellFolders ?? []) {\n"
@@ -1045,7 +1126,7 @@
        "        let candidate = (0, path.resolve)(folder, s);\n"
       ],
       [
-       "        if (candidate === u) {\n"
+       "        if (candidate === d) {\n"
       ],
       [
        "          continue;\n"
@@ -1074,7 +1155,7 @@
       [
        "            ",
        [
-        2176,
+        1351,
         10,
         31
        ],
@@ -1102,7 +1183,7 @@
        "    // and look inside the session folder.\n"
       ],
       [
-       "    if (p && h) {\n"
+       "    if (m && g) {\n"
       ],
       [
        "      let segments = s.split(/[\\\\/]+/);\n"
@@ -1140,9 +1221,9 @@
       [
        "          ",
        [
-        264,
-        6,
-        28
+        3028,
+        8,
+        30
        ],
        "\n"
       ],
@@ -1164,7 +1245,7 @@
       [
        "            ",
        [
-        2176,
+        1351,
         10,
         31
        ],
@@ -1185,13 +1266,13 @@
      ]
     },
     {
-     "at": 2346,
+     "at": 1526,
      "remove": 1,
      "removeSha256": "d42724afcb72cb927d397d656a81af17d8fe4bc03ff58ecaa63b9da77b4e2f33",
      "add": [
       [
        [
-        2346,
+        1526,
         0,
         51
        ],
@@ -1200,7 +1281,7 @@
      ]
     },
     {
-     "at": 2786,
+     "at": 1987,
      "remove": 1,
      "removeSha256": "c7f9865d8b6992d467d3ad315a615c721a700ba4fcdb68f16b021d932820ba90",
      "add": [
@@ -1210,7 +1291,7 @@
       [
        "  // lets a file outside the session's folders",
        [
-        2786,
+        1987,
         7,
         15
        ],
@@ -1218,7 +1299,7 @@
       ],
       [
        [
-        2786,
+        1987,
         0,
         40
        ],
@@ -1227,7 +1308,7 @@
      ]
     },
     {
-     "at": 2795,
+     "at": 1996,
      "remove": 0,
      "add": [
       [
@@ -1240,11 +1321,11 @@
   {
    "path": "src/vite/build/claude-json-workspace-trust-config.js",
    "kind": "edit",
-   "baseSha256": "c755d6c2dc72e2f7e0ef02faa0b4505409a09ff0082932ae1b22ca17619a97e2",
-   "resultSha256": "184959e6cdce1f095d76019bc44b25bdc3c453253b5e0abdb02452ba48be5730",
+   "baseSha256": "0c048bbcad8028b5942bdb552905139efe754135d0baedf842932428c50ab5bc",
+   "resultSha256": "65522377681d4e378fb350c577cd8f50973d958b387152f2c1ee536992691278",
    "hunks": [
     {
-     "at": 1086,
+     "at": 1058,
      "remove": 0,
      "add": [
       [
@@ -1256,7 +1337,7 @@
       [
        "    ",
        [
-        1071,
+        1040,
         4,
         16
        ],
@@ -1268,7 +1349,7 @@
      ]
     },
     {
-     "at": 1127,
+     "at": 1107,
      "remove": 0,
      "add": [
       [
@@ -1280,7 +1361,7 @@
       [
        "    ",
        [
-        494,
+        491,
         2,
         73
        ],
@@ -1294,13 +1375,13 @@
    ]
   },
   {
-   "path": "src/vite/build/git-worktree-manager/0003-create-worktree-guards.js",
+   "path": "src/vite/build/git-worktree-manager/0004-create-worktree-guards.js",
    "kind": "edit",
-   "baseSha256": "c83ad17c47735da82e7d7d85ff9bcd8fa673055f25c087de6e1a9b2818b10551",
-   "resultSha256": "2ac0a7270d97a970c7be872db9c6eced3353be38e2e6b3651b0a117268d91fb5",
+   "baseSha256": "f65ebacc0d032808db7a7cbf077d1d8a91c20d805a80a7a69e90c551ebeb9748",
+   "resultSha256": "7d282c44ea4385acdb079772357a2fe397f5fd5411d8fb25d292d48ee375f87d",
    "hunks": [
     {
-     "at": 282,
+     "at": 318,
      "remove": 0,
      "add": [
       [
@@ -1363,13 +1444,13 @@
      ]
     },
     {
-     "at": 1219,
+     "at": 1347,
      "remove": 1,
      "removeSha256": "bd25581717c4c5575f1016b33a5cb889262cfeb427e5d99cb88bed69cb62003f",
      "add": [
       [
        [
-        1219,
+        1347,
         0,
         19
        ],
@@ -1380,13 +1461,13 @@
    ]
   },
   {
-   "path": "src/vite/build/index.pre/0039-unc-relocated.js",
+   "path": "src/vite/build/index.pre/0023-unc-relocated.js",
    "kind": "edit",
-   "baseSha256": "0edbe8c1fc114f363f7651e9d988b9a1bd304c6c8aecd4b279f675e3a91c9d57",
-   "resultSha256": "b2c0d4b29bc094545093444445c4dd2c80adc9fd02f3a47ffbb2a658ef2a32bb",
+   "baseSha256": "f30b86c74fe5e84ef86ed80816a2d3a3aaa6561104647ec2a40b1b3605bbbf22",
+   "resultSha256": "22176a42600851c82ae8631ce7eee8f51b7279ff15ac8ea45566b1a439073d5c",
    "hunks": [
     {
-     "at": 949,
+     "at": 1553,
      "remove": 0,
      "add": [
       [
@@ -1424,13 +1505,162 @@
    ]
   },
   {
-   "path": "src/vite/build/main/0317-support-bundle.js",
+   "path": "src/vite/build/main/0038-weak-map7.js",
    "kind": "edit",
-   "baseSha256": "40bcdeb59b115156bebb052526f84d441b8896e10fff2d1411c40a4af7b15d58",
-   "resultSha256": "ac6e4fda3790d35efaec827ead663cbec034174d438c9022584069ea55ba469a",
+   "baseSha256": "5e4ddf762a385e8139edf78cd781f6931765620b6168c6ce56716e5b83b872d6",
+   "resultSha256": "58e604b206a770fb583203cefc76dfa21a07cf145c3e5e518d7b23ab2b0bdf15",
    "hunks": [
     {
-     "at": 1423,
+     "at": 171,
+     "remove": 0,
+     "add": [
+      [
+       "  // Local change: the bundled electron-store (replaced by the npm package in this build)\n"
+      ],
+      [
+       "  // journals writes and commits them asynchronously, and quit and cache reset wait for them with\n"
+      ],
+      [
+       "  // these two. The npm electron-store writes synchronously, so there is never a write in flight.\n"
+      ],
+      [
+       "  // Without them every quit threw \"CachedElectronStore.quiesce is not a function\" after its clean-up\n"
+      ],
+      [
+       "  // and stopped half-way: page views gone, process alive (a black window, 2026-10-19).\n"
+      ],
+      [
+       "  static quiesce() {\n"
+      ],
+      [
+       "    return Promise.resolve();\n"
+      ],
+      [
+       "  }\n"
+      ],
+      [
+       "  static resume() {}\n"
+      ],
+      [
+       "  // Local change: 6.28899.6's bundled electron-store tells a write whose value the file already holds\n"
+      ],
+      [
+       "  // (isSaved), so skipIfSaved can skip it. The npm package has no such method, and every write threw\n"
+      ],
+      [
+       "  // \"this.isSaved is not a function\" (allowlist cache, applied-update record). \"Not saved\" makes\n"
+      ],
+      [
+       "  // skipIfSaved write as before.\n"
+      ],
+      [
+       "  isSaved() {\n"
+      ],
+      [
+       "    return false;\n"
+      ],
+      [
+       "  }\n"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "path": "src/vite/build/main/0309-presenting.js",
+   "kind": "edit",
+   "baseSha256": "8f7919c5be7635edd96cd369457707c5e193507afd4f8e513a875098ef61e92b",
+   "resultSha256": "8344f320518a1f82cbdc48cf40c9ce9a7d914e90de71de903e6959bcb05f5c7b",
+   "hunks": [
+    {
+     "at": 1292,
+     "remove": 0,
+     "add": [
+      [
+       "  // Local change: Powertoys lets the VM image live elsewhere (setting \"coworkBundleDir\").\n"
+      ],
+      [
+       "  let powertoysBundleDir = powertoysSetting(\"coworkBundleDir\");\n"
+      ],
+      [
+       "  if (powertoysBundleDir) {\n"
+      ],
+      [
+       "    return path.default.resolve(powertoysBundleDir);\n"
+      ],
+      [
+       "  }\n"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "path": "src/vite/build/main/0357-vm-client.js",
+   "kind": "edit",
+   "baseSha256": "9c2983af52f8dc55da4f872b7a522c5ff841c7b9a3ccecc4efdd9a7149f3b039",
+   "resultSha256": "0c597303cc14e373ff83e74ac204e639cef5eabb8eaf15a7722619fdd2814863",
+   "hunks": [
+    {
+     "at": 950,
+     "remove": 0,
+     "add": [
+      [
+       "  // Local change: Powertoys can keep the Cowork background service from being started at all.\n"
+      ],
+      [
+       "  if (powertoysCoworkServiceDisabled()) {\n"
+      ],
+      [
+       "    throw Error(\"The Cowork background service is turned off in Powertoys settings\");\n"
+      ],
+      [
+       "  }\n"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "path": "src/vite/build/main/0358-vm-diagnostics.js",
+   "kind": "edit",
+   "baseSha256": "99d79a427744ab10b78c7f88455153f7d1c0bec2a8bd7010fcfa05c9abc937bd",
+   "resultSha256": "c02135285a3e1c1bc711cde0033d1af2685dcfe8e5b2a818e6b8b92693ab5603",
+   "hunks": [
+    {
+     "at": 639,
+     "remove": 0,
+     "add": [
+      [
+       "  // Local change: no VM client while Powertoys has the Cowork service turned off (callers handle null).\n"
+      ],
+      [
+       "  if (powertoysCoworkServiceDisabled()) {\n"
+      ],
+      [
+       "    ",
+       [
+        664,
+        10,
+        22
+       ],
+       "\n"
+      ],
+      [
+       "  }\n"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "path": "src/vite/build/main/0386-get-mcp-config-with-init.js",
+   "kind": "edit",
+   "baseSha256": "0701fc7d1ba2451a3da12c93492fa4000ff80471ec233864187c904d178020ee",
+   "resultSha256": "f58ca2af1e35d6027e3868dd836aebada7de3fa71a6fb5af370439e165bfdf21",
+   "hunks": [
+    {
+     "at": 712,
      "remove": 0,
      "add": [
       [
@@ -1444,13 +1674,90 @@
    ]
   },
   {
-   "path": "src/vite/build/main/0377-main-view.js",
+   "path": "src/vite/build/main/0404-violin-fret.js",
    "kind": "edit",
-   "baseSha256": "1e680f1723e178cf803eb48a308a0ce706a078b76047e4c1bd7109ef3ec4cc20",
-   "resultSha256": "06679f662a8d516078d7856d32270e0c87d6176c9647342b9594cf1108c0fe1d",
+   "baseSha256": "daed42bf16faaeb018ed02a16377bad8f983af69e301742fd0105fb5074bae64",
+   "resultSha256": "18ae031cfaea197f2db7d756024cc9964c96a2b9d0d13c9265a734b05efeecb8",
    "hunks": [
     {
-     "at": 772,
+     "at": 1344,
+     "remove": 9,
+     "removeSha256": "9040f22b3d4d3ed2e9fb1e6e65d626c852228ae633a80c4d79b5baab839b805f",
+     "add": [
+      [
+       "    let localSessionsApi =",
+       [
+        1346,
+        5,
+        30
+       ]
+      ],
+      [
+       [
+        1347,
+        2,
+        10
+       ]
+      ],
+      [
+       "        ",
+       [
+        1348,
+        10,
+        35
+       ],
+       "\n"
+      ],
+      [
+       [
+        1349,
+        2,
+        11
+       ]
+      ],
+      [
+       [
+        1350,
+        2,
+        11
+       ]
+      ],
+      [
+       "      ",
+       [
+        1351,
+        8,
+        46
+       ],
+       "\n"
+      ]
+     ]
+    },
+    {
+     "at": 1354,
+     "remove": 0,
+     "add": [
+      [
+       "    // Local change: Powertoys starts sessions for other programs through this API's start call.\n"
+      ],
+      [
+       "    powertoysNoteLocalSessionsApi((request) => localSessionsApi.start(request));\n"
+      ],
+      [
+       "    return sja(JAa.LocalSessions, localSessionsApi);\n"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "path": "src/vite/build/main/0407-main-view.js",
+   "kind": "edit",
+   "baseSha256": "4787292423fd2b17de78e54e0837f69a90833bf4f37701d03d12c97a2dfea8c9",
+   "resultSha256": "ef24430f959afcd083949391fe4a1d225f21b0a49dc6f176b8c83a9ba6bec242",
+   "hunks": [
+    {
+     "at": 705,
      "remove": 0,
      "add": [
       [
@@ -1459,16 +1766,35 @@
      ]
     },
     {
-     "at": 810,
-     "remove": 0,
+     "at": 747,
+     "remove": 3,
+     "removeSha256": "a82f7684c09584443ac8f0dbe4b8b5cb9379ce79935b168e3b93c9cfd91128f1",
      "add": [
       [
-       "                  alwaysAction: buildPermissionAlwaysAction(\"cowork\", request, session),\n"
+       [
+        747,
+        0,
+        18
+       ],
+       "alwaysAction: buildPermissionAlwaysAction(\"cowork\", request, t),\n"
+      ],
+      [
+       "                  ...((a ||",
+       [
+        748,
+        19,
+        79
+       ],
+       [
+        749,
+        19,
+        65
+       ]
       ]
      ]
     },
     {
-     "at": 829,
+     "at": 768,
      "remove": 0,
      "add": [
       [
@@ -1483,25 +1809,25 @@
      ]
     },
     {
-     "at": 1465,
+     "at": 1502,
      "remove": 0,
      "add": [
       [
-       "              questions: toolInput?.questions,\n"
+       "            questions: toolInput?.questions,\n"
       ]
      ]
     },
     {
-     "at": 1489,
+     "at": 1518,
      "remove": 0,
      "add": [
       [
-       "            alwaysAction: buildPermissionAlwaysAction(\"ccd\", notifyPermissionRequest, session),\n"
+       "          alwaysAction: buildPermissionAlwaysAction(\"ccd\", notifyPermissionRequest, i),\n"
       ]
      ]
     },
     {
-     "at": 1532,
+     "at": 1573,
      "remove": 0,
      "add": [
       [
@@ -1513,14 +1839,14 @@
       [
        "        ",
        [
-        729,
+        661,
         8,
         58
        ],
        "\n"
       ],
       [
-       "          LocalSessions.getDispatcher(extraWebContents)?.dispatchOnEvent(cja(v8s(e))),\n"
+       "          LocalSessions.getDispatcher(extraWebContents)?.dispatchOnEvent(cja(ubl(e))),\n"
       ],
       [
        "        );\n"
@@ -1533,13 +1859,251 @@
    ]
   },
   {
-   "path": "src/vite/build/main/0384-skerry-burdock.js",
+   "path": "src/vite/build/main/0414-skerry-burdock.js",
    "kind": "edit",
-   "baseSha256": "11385735d50678eee42957507eeff085be7be08a1e755e5acf8028896457f3ff",
-   "resultSha256": "2b8d5d29d10970785558625faec45d296fc484671541cd75e76ab007e62bc56b",
+   "baseSha256": "92f36bd3f4fe6f27bd1a09ac66e8b58ef994dc4d13d1fc6c20d4e1d33eeae6f9",
+   "resultSha256": "c48f45bf2b4e68843cbc6af42795dd020d8bd27324552c12d3d7eff45e78fe39",
    "hunks": [
     {
-     "at": 1369,
+     "at": 83,
+     "remove": 0,
+     "add": [
+      [
+       "// The Store copy of Claude (the MSIX under C:\\Program Files\\WindowsApps) shares this build's data\n"
+      ],
+      [
+       "// folder, so whichever copy starts first holds the single-instance lock and the other quits. On\n"
+      ],
+      [
+       "// 2026-11-10 the Store copy was opened from Start search at 06:18:09, ten seconds before the\n"
+      ],
+      [
+       "// sign-in Run entry started this build, and this build quit, leaving the Store copy up. So when\n"
+      ],
+      [
+       "// the lock is held by a Store copy, this build closes it and takes the lock.\n"
+      ],
+      [
+       "function takeLockFromStoreCopy() {\n"
+      ],
+      [
+       "  if (processModule.default.platform !== \"win32\" || isMsixInstall()) {\n"
+      ],
+      [
+       "    ",
+       [
+        43,
+        6,
+        19
+       ],
+       "\n"
+      ],
+      [
+       "  }\n"
+      ],
+      [
+       "  let pids;\n"
+      ],
+      [
+       "  try {\n"
+      ],
+      [
+       "    pids = (0, childProcess.execFileSync)(\n"
+      ],
+      [
+       "      \"powershell.exe\",\n"
+      ],
+      [
+       "      [\n"
+      ],
+      [
+       "        \"-NoProfile\",\n"
+      ],
+      [
+       "        \"-NonInteractive\",\n"
+      ],
+      [
+       "        \"-Command\",\n"
+      ],
+      [
+       "        \"Get-CimInstance Win32_Process -Filter \\\"Name='claude.exe'\\\" | Where-Object { $_.ExecutablePath -like '*\\\\WindowsApps\\\\Claude_*' } | ForEach-Object { $_.ProcessId }\",\n"
+      ],
+      [
+       "      ],\n"
+      ],
+      [
+       "      { encoding: \"utf8\", windowsHide: true, timeout: 20000 },\n"
+      ],
+      [
+       "    )\n"
+      ],
+      [
+       "      .split(/\\s+/)\n"
+      ],
+      [
+       "      .filter((pid) => /^\\d+$/.test(pid));\n"
+      ],
+      [
+       "  } catch (error) {\n"
+      ],
+      [
+       "    logger.warn(\"startup: could not look for a Store copy of Claude holding the lock\", { error });\n"
+      ],
+      [
+       "    ",
+       [
+        43,
+        6,
+        19
+       ],
+       "\n"
+      ],
+      [
+       "  }\n"
+      ],
+      [
+       "  if (pids.length === 0) {\n"
+      ],
+      [
+       "    ",
+       [
+        43,
+        6,
+        19
+       ],
+       "\n"
+      ],
+      [
+       "  }\n"
+      ],
+      [
+       "  logger.warn(`startup: the Store copy of Claude holds the lock (pids ${pids.join(\", \")}); closing it`);\n"
+      ],
+      [
+       "  try {\n"
+      ],
+      [
+       "    (0, childProcess.execFileSync)(\"taskkill.exe\", [\"/F\", \"/T\", ...pids.flatMap((pid) => [\"/PID\", pid])], {\n"
+      ],
+      [
+       "      windowsHide: true,\n"
+      ],
+      [
+       "      timeout: 20000,\n"
+      ],
+      [
+       "      stdio: \"ignore\",\n"
+      ],
+      [
+       "    });\n"
+      ],
+      [
+       "  } catch {\n"
+      ],
+      [
+       "    // Some of the pids were already gone with their parent's tree; the lock retry below decides.\n"
+      ],
+      [
+       "  }\n"
+      ],
+      [
+       "  let waitCell = new Int32Array(new SharedArrayBuffer(4));\n"
+      ],
+      [
+       "  let deadline = Date.now() + 15000;\n"
+      ],
+      [
+       "  while (Date.now() < deadline) {\n"
+      ],
+      [
+       "    Atomics.wait(waitCell, 0, 0, 250);\n"
+      ],
+      [
+       "    if (requestSingleInstanceLockAfterReset()) {\n"
+      ],
+      [
+       "      logger.info(\"startup: took the lock from the Store copy of Claude\");\n"
+      ],
+      [
+       "      ",
+       [
+        1428,
+        8,
+        20
+       ],
+       "\n"
+      ],
+      [
+       "    }\n"
+      ],
+      [
+       "  }\n"
+      ],
+      [
+       "  logger.warn(\"startup: the Store copy of Claude was closed but the lock is still held; quitting\");\n"
+      ],
+      [
+       "  ",
+       [
+        43,
+        6,
+        19
+       ],
+       "\n"
+      ],
+      [
+       "}\n"
+      ]
+     ]
+    },
+    {
+     "at": 92,
+     "remove": 1,
+     "removeSha256": "ede41134b0b766f07c8b2e916b2e48237fa61de1aa859dc0a4e85f91d65645eb",
+     "add": [
+      [
+       "  if (\n"
+      ],
+      [
+       "    !(\n"
+      ],
+      [
+       "      ",
+       [
+        92,
+        8,
+        22
+       ],
+       "\n"
+      ],
+      [
+       "     ",
+       [
+        92,
+        22,
+        49
+       ],
+       "\n"
+      ],
+      [
+       "      (",
+       [
+        92,
+        50,
+        87
+       ],
+       " || takeLockFromStoreCopy())\n"
+      ],
+      [
+       "    )\n"
+      ],
+      [
+       "  ) {\n"
+      ]
+     ]
+    },
+    {
+     "at": 1804,
      "remove": 0,
      "add": [
       [
@@ -1552,11 +2116,11 @@
   {
    "path": "src/vite/build/main/_manifest.json",
    "kind": "edit",
-   "baseSha256": "ec4e2001ae06bf96614bb9a139e38fb8b8a50cebc51b1fd92b829d5c1e4925d6",
-   "resultSha256": "a38567cc6e09e6b6b05f5e7fc88a6bbff3f7aa51dd8b71cf35d27bb2c7308af8",
+   "baseSha256": "ff99a2d01ae51dbafbc2fdf8d95b17b3cc85508247cc7b92d555100039c6f0ae",
+   "resultSha256": "bf43fe7cc58cafb0699026cae900516e56fdecdc52fa3967f452a382bbc5f4b9",
    "hunks": [
     {
-     "at": 1514,
+     "at": 1630,
      "remove": 0,
      "add": [
       [
@@ -1744,13 +2308,13 @@
    ]
   },
   {
-   "path": "src/vite/build/main/app/0265-session-notifications.js",
+   "path": "src/vite/build/main/app/0281-session-notifications.js",
    "kind": "edit",
-   "baseSha256": "f16513a28c18a6d1f16385b3935b287f5e325a5bf0410f1257c993e9fc7e5705",
-   "resultSha256": "9751b1a7110b3a3e3453e2dbdb59efc49fe158e54e45c1d7b1911ebb7bff23ff",
+   "baseSha256": "238f8f50714b5f07a010df22a26adfadaea08342eddfc32fdf9c1ebcd96771d8",
+   "resultSha256": "c1206ea84c0f8f99182785ecec75ff1042d6a48904ec060bc518e9f7241c2feb",
    "hunks": [
     {
-     "at": 438,
+     "at": 424,
      "remove": 0,
      "add": [
       [
@@ -1951,7 +2515,7 @@
      ]
     },
     {
-     "at": 479,
+     "at": 471,
      "remove": 0,
      "add": [
       [
@@ -1990,7 +2554,7 @@
       [
        "    ",
        [
-        507,
+        501,
         4,
         22
        ],
@@ -2005,7 +2569,7 @@
      ]
     },
     {
-     "at": 484,
+     "at": 476,
      "remove": 0,
      "add": [
       [
@@ -2017,7 +2581,7 @@
      ]
     },
     {
-     "at": 499,
+     "at": 492,
      "remove": 4,
      "removeSha256": "5f4eda7de00a486f9a2895af8577881df6a584c87ebdff0df6f0852c6a3ce855",
      "add": [
@@ -2026,7 +2590,7 @@
       ],
       [
        [
-        499,
+        492,
         0,
         49
        ],
@@ -2034,7 +2598,7 @@
       ],
       [
        [
-        500,
+        493,
         0,
         8
        ],
@@ -2042,7 +2606,7 @@
       ],
       [
        [
-        500,
+        493,
         0,
         8
        ],
@@ -2051,7 +2615,7 @@
       [
        "      ",
        [
-        500,
+        493,
         0,
         15
        ],
@@ -2060,7 +2624,7 @@
       [
        "              ",
        [
-        501,
+        494,
         8,
         26
        ],
@@ -2069,7 +2633,7 @@
       [
        "              items",
        [
-        501,
+        494,
         12,
         21
        ],
@@ -2077,7 +2641,7 @@
       ],
       [
        [
-        500,
+        493,
         0,
         8
        ],
@@ -2085,7 +2649,7 @@
       ],
       [
        [
-        500,
+        493,
         0,
         8
        ],
@@ -2094,7 +2658,7 @@
       [
        "              ",
        [
-        500,
+        493,
         8,
         23
        ],
@@ -2103,7 +2667,7 @@
       [
        "              ",
        [
-        501,
+        494,
         8,
         26
        ],
@@ -2111,7 +2675,7 @@
       ],
       [
        [
-        500,
+        493,
         0,
         8
        ],
@@ -2131,7 +2695,7 @@
       ],
       [
        [
-        499,
+        492,
         0,
         8
        ],
@@ -2143,7 +2707,7 @@
       [
        "  ",
        [
-        499,
+        492,
         0,
         8
        ],
@@ -2163,11 +2727,41 @@
       ],
       [
        [
-        499,
+        492,
         0,
         8
        ],
        "toastXml = buildWindowsToastXml(i, fsModule.default.existsSync(iconPath) ? iconPath : undefined);\n"
+      ]
+     ]
+    },
+    {
+     "at": 513,
+     "remove": 1,
+     "removeSha256": "1be81df5db395b28aaa415140c155d68bc9c68d9053e9f84175b2dd77e611cee",
+     "add": [
+      [
+       [
+        513,
+        0,
+        45
+       ],
+       ", selectionIndex) => {\n"
+      ]
+     ]
+    },
+    {
+     "at": 516,
+     "remove": 1,
+     "removeSha256": "ac88999b72209350094e49b3141c0e663c676a4a3f37f6b11a49076310670d71",
+     "add": [
+      [
+       [
+        516,
+        0,
+        13
+       ],
+       ", selectionIndex);\n"
       ]
      ]
     },
@@ -2192,7 +2786,7 @@
      ]
     },
     {
-     "at": 542,
+     "at": 546,
      "remove": 0,
      "add": [
       [
@@ -2202,7 +2796,7 @@
        "      // buttons still reach this handler there and close() can still remove it.\n"
       ],
       [
-       "      if (event?.reason === \"timedOut\") {\n"
+       "      if (n) {\n"
       ],
       [
        "        return;\n"
@@ -2213,120 +2807,145 @@
      ]
     },
     {
-     "at": 545,
+     "at": 549,
      "remove": 1,
-     "removeSha256": "afe47a48cc9a9ab75e52b7d22eb388c82306d8ed736022738e472f3a5179d34c",
+     "removeSha256": "e518f6c4ef2e6dc7f384cb38ec583794ec5877cf90ad914c77e43f41cfc8e332",
      "add": []
     },
     {
-     "at": 551,
-     "remove": 1,
-     "removeSha256": "32c84d451ad1b769120ff3b26a55b06ca6f02cfd5ddf1f8aa18670727f7ea869",
+     "at": 558,
+     "remove": 0,
      "add": [
       [
        "    // Windows delivers each button press and reply twice; only the first one counts.\n"
-      ],
-      [
-       "    let answered = false;\n"
-      ],
-      [
-       [
-        551,
-        0,
-        32
-       ],
-       "vent, i, legacySelectionIndex) => {\n"
-      ],
-      [
-       "      if (answered) {\n"
-      ],
-      [
-       "        return;\n"
-      ],
-      [
-       "      }\n"
-      ],
-      [
-       "      answered = true;\n"
-      ],
-      [
-       "      let actionIndex = typeof event?.actionIndex === \"number\" ? event.actionIndex : i;\n"
-      ],
-      [
-       "      let selectionIndex = typeof event?.selectionIndex === \"number\" ? event.selectionIndex : legacySelectionIndex;\n"
-      ]
-     ]
-    },
-    {
-     "at": 554,
-     "remove": 1,
-     "removeSha256": "31baaf842d152c0de5aedb91567c3eafda1421f70b3c4f0845559e3654545132",
-     "add": [
-      [
-       [
-        554,
-        0,
-        38
-       ],
-       "actionIndex",
-       [
-        554,
-        39,
-        48
-       ]
-      ],
-      [
-       [
-        554,
-        0,
-        8
-       ],
-       "...(typeof selectionIndex === \"number\" &&\n"
-      ],
-      [
-       [
-        554,
-        0,
-        8
-       ],
-       "  selectionIndex >= 0 && {\n"
-      ],
-      [
-       [
-        554,
-        0,
-        8
-       ],
-       "    selectionIndex: selectionIndex,\n"
-      ],
-      [
-       [
-        554,
-        0,
-        8
-       ],
-       "  }),\n"
       ]
      ]
     },
     {
      "at": 559,
+     "remove": 1,
+     "removeSha256": "ff6e58702299063064f4f8d4eca6d68b36b3da4f3e8a5e370f2f822d35472a6a",
+     "add": [
+      [
+       [
+        559,
+        0,
+        13
+       ],
+       "actionIndex, selectionIndex) => {\n"
+      ]
+     ]
+    },
+    {
+     "at": 566,
+     "remove": 1,
+     "removeSha256": "309b5542ae0e2b564ad3a4ab64ebcbd7c57e8d48b1ec49d73627c82d37135dbb",
+     "add": [
+      [
+       [
+        566,
+        0,
+        38
+       ],
+       "actionIndex",
+       [
+        566,
+        39,
+        48
+       ]
+      ]
+     ]
+    },
+    {
+     "at": 568,
      "remove": 0,
      "add": [
       [
-       "    notification.on(\"reply\", (event, legacyReply) => {\n"
+       "        ...(typeof selectionIndex === \"number\" &&\n"
       ],
       [
-       "      if (answered) {\n"
+       "          selectionIndex >= 0 && {\n"
       ],
       [
-       "        return;\n"
+       "            selectionIndex: selectionIndex,\n"
+      ],
+      [
+       "          }),\n"
+      ]
+     ]
+    },
+    {
+     "at": 572,
+     "remove": 1,
+     "removeSha256": "91f894a82bffe266f24f7ee4ce48aa61ef32c701b0fa89b2169984738c9f4f75",
+     "add": [
+      [
+       [
+        572,
+        0,
+        32
+       ],
+       "vent, i, legacySelectionIndex) => {\n"
+      ]
+     ]
+    },
+    {
+     "at": 574,
+     "remove": 1,
+     "removeSha256": "e734396717d2fbd66316617c900c113eae37ccf0f5d47a8eb576e2a8a6705555",
+     "add": [
+      [
+       [
+        574,
+        0,
+        8
+       ],
+       "let actionIndex = typeof event?.actionIndex === \"number\" ? event.actionIndex : i;\n"
+      ],
+      [
+       [
+        574,
+        0,
+        8
+       ],
+       "let selectionIndex = typeof event?.selectionIndex === \"number\" ? event.selectionIndex : legacySelectionIndex;\n"
+      ],
+      [
+       [
+        574,
+        0,
+        10
+       ],
+       "actionIndex, selectionIndex);\n"
       ],
       [
        "      }\n"
       ],
       [
-       "      answered = true;\n"
+       "    });\n"
+      ],
+      [
+       "    notification.on(\"reply\", (event, legacyReply) => {\n"
+      ],
+      [
+       "      if (m) {\n"
+      ],
+      [
+       [
+        574,
+        0,
+        8
+       ],
+       "return;\n"
+      ]
+     ]
+    },
+    {
+     "at": 576,
+     "remove": 0,
+     "add": [
+      [
+       "      m = true;\n"
       ],
       [
        "      let reply = typeof event?.reply === \"string\" ? event.reply : legacyReply;\n"
@@ -2334,7 +2953,7 @@
       [
        "      ",
        [
-        536,
+        538,
         6,
         23
        ],
@@ -2357,14 +2976,43 @@
         51
        ],
        "\n"
-      ],
-      [
-       "    });\n"
       ]
      ]
     },
     {
-     "at": 972,
+     "at": 634,
+     "remove": 1,
+     "removeSha256": "87a75dded577cb051dfe8a4c549c75b984cf7e3e3d4fe0dcf25e7b332de24adb",
+     "add": [
+      [
+       [
+        634,
+        0,
+        8
+       ],
+       "// Local change: a drop-down's chosen item comes with its button press (input \"selection<index>\").\n"
+      ],
+      [
+       "        let selection = e.userInputs?.[`selection${",
+       [
+        634,
+        36,
+        49
+       ],
+       "}`];\n"
+      ],
+      [
+       [
+        634,
+        0,
+        49
+       ],
+       ", /^\\d+$/.test(selection ?? \"\") ? Number(selection) : undefined);\n"
+      ]
+     ]
+    },
+    {
+     "at": 1111,
      "remove": 0,
      "add": [
       [
@@ -2523,7 +3171,7 @@
       [
        "    ",
        [
-        55,
+        15,
         6,
         23
        ],
@@ -2541,7 +3189,7 @@
       [
        "  ",
        [
-        1537,
+        1771,
         4,
         31
        ],
@@ -2553,7 +3201,7 @@
       [
        "      ",
        [
-        55,
+        15,
         6,
         23
        ],
@@ -2580,7 +3228,7 @@
       [
        "        ",
        [
-        55,
+        15,
         6,
         23
        ],
@@ -2634,7 +3282,7 @@
       [
        "    ",
        [
-        55,
+        15,
         6,
         23
        ],
@@ -2652,7 +3300,7 @@
       [
        "    ",
        [
-        55,
+        15,
         6,
         23
        ],
@@ -2670,7 +3318,7 @@
       [
        "    ",
        [
-        55,
+        15,
         6,
         23
        ],
@@ -2754,7 +3402,7 @@
       [
        "    ",
        [
-        55,
+        15,
         6,
         23
        ],
@@ -2784,7 +3432,7 @@
       [
        "    ",
        [
-        55,
+        15,
         6,
         23
        ],
@@ -2862,7 +3510,7 @@
       [
        "    ",
        [
-        1517,
+        1751,
         6,
         26
        ],
@@ -2934,7 +3582,7 @@
      ]
     },
     {
-     "at": 1070,
+     "at": 1266,
      "remove": 0,
      "add": [
       [
@@ -2946,7 +3594,7 @@
      ]
     },
     {
-     "at": 1457,
+     "at": 1669,
      "remove": 0,
      "add": [
       [
@@ -2955,7 +3603,7 @@
       [
        "    ",
        [
-        1537,
+        1771,
         4,
         31
        ],
@@ -2973,7 +3621,7 @@
       [
        "          ",
        [
-        1521,
+        1755,
         14,
         71
        ],
@@ -2982,7 +3630,7 @@
       [
        "            ",
        [
-        619,
+        685,
         6,
         20
        ],
@@ -3009,7 +3657,7 @@
       [
        "          ",
        [
-        1521,
+        1755,
         14,
         71
        ],
@@ -3018,7 +3666,7 @@
       [
        "            ",
        [
-        619,
+        685,
         6,
         20
        ],
@@ -3039,7 +3687,7 @@
      ]
     },
     {
-     "at": 1575,
+     "at": 1811,
      "remove": 0,
      "add": [
       [
@@ -3057,7 +3705,7 @@
      ]
     },
     {
-     "at": 1717,
+     "at": 1955,
      "remove": 1,
      "removeSha256": "e4b975cd38e80e15dd98154fc2dd2c8594ac21ec8dcdc7eedde6a83ead70043e",
      "add": [
@@ -3067,7 +3715,7 @@
       [
        "    let electronN",
        [
-        1717,
+        1955,
         9,
         44
        ]
@@ -3075,14 +3723,14 @@
      ]
     },
     {
-     "at": 1719,
+     "at": 1957,
      "remove": 1,
      "removeSha256": "40faab87d499f40adbb490a9b0462a481bafb059853c970a20e544acbfdd9458",
      "add": [
       [
        "    electronN",
        [
-        1719,
+        1957,
         5,
         30
        ]
@@ -3090,14 +3738,14 @@
      ]
     },
     {
-     "at": 1728,
+     "at": 1967,
      "remove": 8,
      "removeSha256": "cf396f597a81c61f8929ac797cc90991d065854eabdfae888c2ce9499280ef49",
      "add": [
       [
        "        actions: this.permissionNotificationActions(request,",
        [
-        1728,
+        1967,
         16,
         37
        ],
@@ -3106,19 +3754,19 @@
      ]
     },
     {
-     "at": 1738,
+     "at": 1977,
      "remove": 2,
-     "removeSha256": "b57b1a98f699e704e10a95e9135184227cebd016e2ed7e1afb4b3a858080a221",
+     "removeSha256": "8bd53b006fa80b7171b4b420cd69794709a70ac01eef2b0b62baf89e09270f47",
      "add": [
       [
        [
-        1738,
+        1977,
         0,
         12
        ],
        "decis",
        [
-        1738,
+        1977,
         81,
         90
        ],
@@ -3127,13 +3775,13 @@
       [
        "         ",
        [
-        1738,
+        1977,
         30,
         66
        ],
        "PERMISSION_NOTIFICATION_DECISIONS[",
        [
-        1738,
+        1977,
         66,
         88
        ],
@@ -3142,7 +3790,7 @@
       [
        "            ?",
        [
-        1738,
+        1977,
         65,
         88
        ],
@@ -3150,24 +3798,71 @@
       ],
       [
        [
-        1738,
+        1977,
         0,
         8
        ],
        "    : null;\n"
       ],
       [
+       [
+        1977,
+        0,
+        8
+       ],
+       "// An allow press made in Notification Center or around a screen lock opens the app at the card\n"
+      ],
+      [
+       [
+        1977,
+        0,
+        8
+       ],
+       "// (the release's rule for Allow once). Deny still works.\n"
+      ],
+      [
+       "        let n = decisionType !== null && decisionType !== \"deny\"",
+       [
+        1978,
+        32,
+        69
+       ]
+      ]
+     ]
+    },
+    {
+     "at": 1981,
+     "remove": 1,
+     "removeSha256": "67ea20c0aa006ab8544fe1080cca31ad8dcd2d3de64d4b0b6d125c819162260a",
+     "add": [
+      [
+       "            \"notification: ignored an allow",
+       [
+        1981,
+        50,
+        137
+       ],
+       "\",\n"
+      ]
+     ]
+    },
+    {
+     "at": 1987,
+     "remove": 1,
+     "removeSha256": "a17c559ef1df1b1215928c15925541b933cbfccf0b280a295323d12df3c5d751",
+     "add": [
+      [
        "        // While computer use is controlling the screen nothing is allowed from a n",
        [
-        1739,
-        65,
-        76
+        1987,
+        71,
+        82
        ],
        " (the\n"
       ],
       [
        [
-        1738,
+        1987,
         0,
         8
        ],
@@ -3175,59 +3870,46 @@
       ],
       [
        [
-        1738,
+        1987,
         0,
         12
        ],
-       "blocked = decisionType !== null && decisionType !== \"deny\"",
-       [
-        1739,
-        42,
-        51
-       ],
-       "computerUseHoldsScreen();\n"
+       "blocked = decisionType !== null && decisionType !== \"deny\" && (n || this.computerUseHoldsScreen());\n"
       ],
       [
        [
-        1739,
+        1987,
         0,
         13
        ],
        "ction =\n"
       ],
       [
-       "          decisionType && !blocked ? decisionType :",
        [
-        1738,
-        30,
-        63
+        1987,
+        0,
+        8
        ],
-       "? \"click\" :",
-       [
-        1738,
-        30,
-        49
-       ],
-       ";\n"
+       "  decisionType && !blocked ? decisionType : interaction.action === \"action\" ? \"click\" : interaction.action;\n"
       ]
      ]
     },
     {
-     "at": 1742,
+     "at": 1990,
      "remove": 2,
      "removeSha256": "a15a2dbe69edf34a421f8847aba2be06def9f10f792d58c04faf2749c0a95f8e",
      "add": [
       [
        "          backend: electronN",
        [
-        1742,
+        1990,
         20,
         54
        ]
       ],
       [
        [
-        1743,
+        1991,
         0,
         19
        ],
@@ -3236,13 +3918,13 @@
      ]
     },
     {
-     "at": 1751,
+     "at": 1999,
      "remove": 2,
      "removeSha256": "c4fe42d34ceb6d6336ac32bdf5f1c35c95ddf1c21ec29e47bf173914a38b1dfe",
      "add": [
       [
        [
-        1751,
+        1999,
         0,
         12
        ],
@@ -3251,13 +3933,13 @@
       [
        "          // The",
        [
-        1752,
+        2000,
         49,
         62
        ],
        " closes when the session reports the request resolved (tool_p",
        [
-        1752,
+        2000,
         24,
         33
        ],
@@ -3265,7 +3947,7 @@
       ],
       [
        [
-        1752,
+        2000,
         0,
         11
        ],
@@ -3273,7 +3955,7 @@
       ],
       [
        [
-        1752,
+        2000,
         0,
         10
        ],
@@ -3282,7 +3964,7 @@
       [
        "  ",
        [
-        1751,
+        1999,
         0,
         12
        ],
@@ -3290,7 +3972,7 @@
       ],
       [
        [
-        1752,
+        2000,
         0,
         10
        ],
@@ -3298,7 +3980,7 @@
       ],
       [
        [
-        1752,
+        2000,
         0,
         10
        ],
@@ -3306,13 +3988,13 @@
       ],
       [
        [
-        1752,
+        2000,
         0,
         22
        ],
        "`Permission ${decision}",
        [
-        1752,
+        2000,
         44,
         62
        ],
@@ -3321,14 +4003,14 @@
      ]
     },
     {
-     "at": 1755,
+     "at": 2003,
      "remove": 1,
      "removeSha256": "32970578e38ad54f8bb80ecffff909b707d3ff7f6262132bef2ce7a8c879a5f7",
      "add": [
       [
        "            backend: electronN",
        [
-        1755,
+        2003,
         22,
         56
        ]
@@ -3336,13 +4018,13 @@
      ]
     },
     {
-     "at": 1757,
+     "at": 2005,
      "remove": 1,
      "removeSha256": "c46b8d2891d2ba38abc6b5ef1758877765c9f7fd38e643a0fc630a0e19bc2c3b",
      "add": [
       [
        [
-        1757,
+        2005,
         0,
         8
        ],
@@ -3350,7 +4032,7 @@
       ],
       [
        [
-        1757,
+        2005,
         0,
         53
        ],
@@ -3358,15 +4040,15 @@
       ],
       [
        [
-        1757,
+        2005,
         0,
         8
        ],
-       "  if (blocked) {\n"
+       "  if (blocked && !n) {\n"
       ],
       [
        [
-        1757,
+        2005,
         0,
         8
        ],
@@ -3375,7 +4057,7 @@
       [
        "              ",
        [
-        1499,
+        1733,
         12,
         33
        ],
@@ -3384,7 +4066,7 @@
       [
        "    ",
        [
-        1757,
+        2005,
         0,
         9
        ],
@@ -3393,7 +4075,7 @@
       [
        "  ",
        [
-        1757,
+        2005,
         0,
         9
        ],
@@ -3402,19 +4084,19 @@
      ]
     },
     {
-     "at": 1766,
+     "at": 2014,
      "remove": 1,
      "removeSha256": "4b58ab8fa7288736b79fa515bd0defff1502d1c1bbbb66e6832f6cae03cd8a02",
      "add": [
       [
        [
-        1766,
+        2014,
         0,
         69
        ],
        "electronN",
        [
-        1766,
+        2014,
         70,
         105
        ]
@@ -3422,14 +4104,14 @@
      ]
     },
     {
-     "at": 1770,
+     "at": 2018,
      "remove": 1,
      "removeSha256": "fd195a9b869801351e9937694b467032bc0577abee3cad9669c759b111a2a03a",
      "add": [
       [
        "      backend: electronN",
        [
-        1770,
+        2018,
         16,
         50
        ]
@@ -3437,14 +4119,14 @@
      ]
     },
     {
-     "at": 1772,
+     "at": 2020,
      "remove": 1,
      "removeSha256": "8fe0ad70ca0d24ac53aa86128aa6fb4b282ae4ab8c995de8dfbde551ea59a3cd",
      "add": [
       [
        "      has_action_buttons: electronN",
        [
-        1772,
+        2020,
         51,
         86
        ]
@@ -3452,14 +4134,14 @@
      ]
     },
     {
-     "at": 1778,
+     "at": 2026,
      "remove": 1,
      "removeSha256": "fd195a9b869801351e9937694b467032bc0577abee3cad9669c759b111a2a03a",
      "add": [
       [
        "      backend: electronN",
        [
-        1778,
+        2026,
         16,
         50
        ]
@@ -3467,7 +4149,7 @@
      ]
     },
     {
-     "at": 1781,
+     "at": 2029,
      "remove": 0,
      "add": [
       [
@@ -3509,7 +4191,7 @@
       [
        "        ",
        [
-        1731,
+        1970,
         16,
         35
        ],
@@ -3518,7 +4200,7 @@
       [
        "        ",
        [
-        1732,
+        1971,
         16,
         35
        ],
@@ -3572,7 +4254,7 @@
      ]
     },
     {
-     "at": 1833,
+     "at": 2094,
      "remove": 0,
      "add": [
       [
@@ -3590,7 +4272,7 @@
      ]
     },
     {
-     "at": 2065,
+     "at": 2345,
      "remove": 0,
      "add": [
       [
@@ -3608,20 +4290,20 @@
      ]
     },
     {
-     "at": 2161,
+     "at": 2441,
      "remove": 9,
      "removeSha256": "90b8a88e0fbce0aab47f2175e39f12c60dde5dbec57250345bf04ae85a91404b",
      "add": [
       [
        "      this.showElectronQuest",
        [
-        2168,
+        2448,
         26,
         41
        ],
        "(request, title2, body,",
        [
-        2166,
+        2446,
         17,
         27
        ],
@@ -3642,13 +4324,13 @@
       [
        "   * buildQuest",
        [
-        2168,
+        2448,
         26,
         41
        ],
        "Layout). Questions are asked one",
        [
-        2167,
+        2447,
         14,
         27
        ],
@@ -3657,7 +4339,7 @@
       [
        "   * the session together after the last one, and the",
        [
-        2167,
+        2447,
         14,
         27
        ],
@@ -3672,7 +4354,7 @@
       [
        "  showElectronQuest",
        [
-        2168,
+        2448,
         26,
         41
        ],
@@ -3681,13 +4363,13 @@
       [
        "    let { product: product, ",
        [
-        2168,
+        2448,
         45,
         54
        ],
        ": ",
        [
-        2168,
+        2448,
         45,
         54
        ],
@@ -3696,7 +4378,7 @@
       [
        "    ",
        [
-        2095,
+        2375,
         4,
         54
        ],
@@ -3704,7 +4386,7 @@
       ],
       [
        [
-        2161,
+        2441,
         2,
         10
        ],
@@ -3713,7 +4395,7 @@
       [
        "    let progress = this.quest",
        [
-        2168,
+        2448,
         26,
         41
        ],
@@ -3730,7 +4412,7 @@
       ],
       [
        [
-        2161,
+        2441,
         2,
         10
        ],
@@ -3738,7 +4420,7 @@
       ],
       [
        [
-        2161,
+        2441,
         2,
         10
        ],
@@ -3747,7 +4429,7 @@
       [
        "      questions.length > 0 && questions.every((item) => buildQuest",
        [
-        2168,
+        2448,
         26,
         41
        ],
@@ -3756,7 +4438,7 @@
       [
        "        ? buildQuest",
        [
-        2168,
+        2448,
         26,
         41
        ],
@@ -3765,7 +4447,7 @@
       [
        "        ",
        [
-        183,
+        143,
         10,
         22
        ],
@@ -3773,7 +4455,7 @@
       ],
       [
        [
-        2161,
+        2441,
         2,
         10
        ],
@@ -3787,7 +4469,7 @@
       ],
       [
        [
-        2163,
+        2443,
         0,
         8
        ],
@@ -3795,7 +4477,7 @@
       ],
       [
        [
-        2164,
+        2444,
         0,
         11
        ],
@@ -3803,7 +4485,7 @@
       ],
       [
        [
-        2164,
+        2444,
         0,
         11
        ],
@@ -3811,7 +4493,7 @@
       ],
       [
        [
-        2166,
+        2446,
         0,
         11
        ],
@@ -3819,7 +4501,7 @@
       ],
       [
        [
-        2163,
+        2443,
         0,
         8
        ],
@@ -3833,7 +4515,7 @@
       ],
       [
        [
-        2163,
+        2443,
         0,
         8
        ],
@@ -3841,7 +4523,7 @@
       ],
       [
        [
-        2164,
+        2444,
         0,
         11
        ],
@@ -3849,7 +4531,7 @@
       ],
       [
        [
-        2164,
+        2444,
         0,
         11
        ],
@@ -3857,7 +4539,7 @@
       ],
       [
        [
-        2163,
+        2443,
         0,
         8
        ],
@@ -3871,7 +4553,7 @@
       ],
       [
        [
-        2161,
+        2441,
         2,
         11
        ],
@@ -3880,7 +4562,7 @@
       [
        "      ? sanitize",
        [
-        2168,
+        2448,
         29,
         42
        ],
@@ -3888,7 +4570,7 @@
       ],
       [
        [
-        2164,
+        2444,
         0,
         10
        ],
@@ -3896,7 +4578,7 @@
       ],
       [
        [
-        2163,
+        2443,
         0,
         8
        ],
@@ -3907,7 +4589,7 @@
       ],
       [
        [
-        2161,
+        2441,
         2,
         10
        ],
@@ -3916,7 +4598,7 @@
       [
        "      this.quest",
        [
-        2168,
+        2448,
         26,
         41
        ],
@@ -3925,7 +4607,7 @@
       [
        "      this.showElectronQuest",
        [
-        2168,
+        2448,
         26,
         41
        ],
@@ -3936,7 +4618,7 @@
       ],
       [
        [
-        2161,
+        2441,
         2,
         10
        ],
@@ -3944,7 +4626,7 @@
       ],
       [
        [
-        2161,
+        2441,
         0,
         10
        ],
@@ -3956,7 +4638,7 @@
       [
        "        logger.info(\"AskUserQuestion answer from",
        [
-        2167,
+        2447,
         14,
         27
        ],
@@ -3965,7 +4647,7 @@
       [
        "          ",
        [
-        1499,
+        1733,
         12,
         33
        ],
@@ -3974,7 +4656,7 @@
       [
        "          ",
        [
-        1291,
+        1503,
         12,
         33
        ],
@@ -3982,7 +4664,7 @@
       ],
       [
        [
-        2164,
+        2444,
         0,
         10
        ],
@@ -3990,7 +4672,7 @@
       ],
       [
        [
-        2164,
+        2444,
         0,
         10
        ],
@@ -3998,7 +4680,7 @@
       ],
       [
        [
-        2163,
+        2443,
         0,
         8
        ],
@@ -4006,7 +4688,7 @@
       ],
       [
        [
-        2166,
+        2446,
         2,
         11
        ],
@@ -4014,7 +4696,7 @@
       ],
       [
        [
-        2164,
+        2444,
         0,
         10
        ],
@@ -4022,7 +4704,7 @@
       ],
       [
        [
-        2164,
+        2444,
         0,
         10
        ],
@@ -4030,7 +4712,7 @@
       ],
       [
        [
-        2163,
+        2443,
         0,
         8
        ],
@@ -4038,7 +4720,7 @@
       ],
       [
        [
-        2163,
+        2443,
         0,
         8
        ],
@@ -4050,7 +4732,7 @@
       [
        "      logger.info(\"AskUserQuestion answered from",
        [
-        2167,
+        2447,
         14,
         27
        ],
@@ -4059,7 +4741,7 @@
       [
        "        ",
        [
-        1499,
+        1733,
         12,
         33
        ],
@@ -4068,7 +4750,7 @@
       [
        "        ",
        [
-        1291,
+        1503,
         12,
         33
        ],
@@ -4086,7 +4768,7 @@
       [
        "    ",
        [
-        1945,
+        2441,
         6,
         33
        ],
@@ -4095,7 +4777,7 @@
       [
        "    ",
        [
-        1946,
+        2442,
         6,
         19
        ],
@@ -4103,7 +4785,7 @@
       ],
       [
        [
-        2163,
+        2443,
         2,
         10
        ]
@@ -4111,7 +4793,7 @@
       [
        "        ",
        [
-        2539,
+        2873,
         10,
         23
        ],
@@ -4119,7 +4801,7 @@
       ],
       [
        [
-        2165,
+        2445,
         2,
         22
        ]
@@ -4127,7 +4809,7 @@
       [
        "        ",
        [
-        1724,
+        1962,
         8,
         23
        ],
@@ -4136,7 +4818,7 @@
       [
        "        ",
        [
-        249,
+        209,
         8,
         29
        ],
@@ -4145,7 +4827,7 @@
       [
        "        ",
        [
-        1726,
+        1964,
         8,
         54
        ],
@@ -4154,7 +4836,7 @@
       [
        "        ",
        [
-        1727,
+        1966,
         8,
         26
        ],
@@ -4162,7 +4844,7 @@
       ],
       [
        [
-        2163,
+        2443,
         0,
         8
        ],
@@ -4170,7 +4852,7 @@
       ],
       [
        [
-        2164,
+        2444,
         0,
         10
        ],
@@ -4178,7 +4860,7 @@
       ],
       [
        [
-        2163,
+        2443,
         0,
         8
        ],
@@ -4186,7 +4868,7 @@
       ],
       [
        [
-        2163,
+        2443,
         0,
         8
        ],
@@ -4194,7 +4876,7 @@
       ],
       [
        [
-        2164,
+        2444,
         0,
         10
        ],
@@ -4202,7 +4884,7 @@
       ],
       [
        [
-        2164,
+        2444,
         0,
         10
        ],
@@ -4210,7 +4892,7 @@
       ],
       [
        [
-        2164,
+        2444,
         0,
         10
        ],
@@ -4218,7 +4900,7 @@
       ],
       [
        [
-        2163,
+        2443,
         0,
         8
        ],
@@ -4226,7 +4908,7 @@
       ],
       [
        [
-        2163,
+        2443,
         0,
         8
        ],
@@ -4235,7 +4917,7 @@
       [
        "          ",
        [
-        2130,
+        2410,
         12,
         38
        ],
@@ -4244,7 +4926,7 @@
       [
        "          ",
        [
-        1291,
+        1503,
         12,
         33
        ],
@@ -4253,7 +4935,7 @@
       [
        "          ",
        [
-        1499,
+        1733,
         12,
         33
        ],
@@ -4262,7 +4944,7 @@
      ]
     },
     {
-     "at": 2171,
+     "at": 2451,
      "remove": 5,
      "removeSha256": "0a8cdfdaf2b811c9a78605abbcaefea1a928a56cc61be9cd6080c6d1bceedd02",
      "add": [
@@ -4272,7 +4954,7 @@
       [
        "      ",
        [
-        1737,
+        1976,
         6,
         24
        ],
@@ -4281,7 +4963,7 @@
       [
        "        ",
        [
-        1282,
+        1494,
         10,
         56
        ],
@@ -4290,7 +4972,7 @@
       [
        "          ",
        [
-        1152,
+        1354,
         10,
         24
        ],
@@ -4299,7 +4981,7 @@
       [
        "          ",
        [
-        1958,
+        2454,
         12,
         43
        ],
@@ -4307,26 +4989,26 @@
       ],
       [
        [
-        2175,
+        2455,
         2,
         52
        ],
        "||",
        [
-        2175,
+        2455,
         19,
         44
        ],
        "reply\" ? \"answer",
        [
-        2175,
+        2455,
         60,
         84
        ]
       ],
       [
        [
-        2171,
+        2451,
         0,
         8
        ],
@@ -4335,7 +5017,7 @@
       [
        "        ",
        [
-        1961,
+        2457,
         10,
         47
        ],
@@ -4344,7 +5026,7 @@
       [
        "          ",
        [
-        1962,
+        2458,
         12,
         110
        ],
@@ -4353,7 +5035,7 @@
       [
        "          ",
        [
-        2107,
+        2387,
         8,
         66
        ],
@@ -4362,7 +5044,7 @@
       [
        "          ",
        [
-        1417,
+        1629,
         12,
         78
        ],
@@ -4371,7 +5053,7 @@
       [
        "            ",
        [
-        2181,
+        2461,
         14,
         50
        ],
@@ -4379,7 +5061,7 @@
       ],
       [
        [
-        2172,
+        2452,
         0,
         10
        ],
@@ -4387,7 +5069,7 @@
       ],
       [
        [
-        2172,
+        2452,
         0,
         10
        ],
@@ -4395,7 +5077,7 @@
       ],
       [
        [
-        2171,
+        2451,
         0,
         8
        ],
@@ -4403,7 +5085,7 @@
       ],
       [
        [
-        2171,
+        2451,
         0,
         8
        ],
@@ -4411,7 +5093,7 @@
       ],
       [
        [
-        2172,
+        2452,
         0,
         10
        ],
@@ -4419,7 +5101,7 @@
       ],
       [
        [
-        2171,
+        2451,
         0,
         8
        ],
@@ -4428,7 +5110,7 @@
       [
        "        if (",
        [
-        2175,
+        2455,
         20,
         44
        ],
@@ -4437,7 +5119,7 @@
       [
        "          let text =",
        [
-        2175,
+        2455,
         19,
         32
        ],
@@ -4445,7 +5127,7 @@
       ],
       [
        [
-        2172,
+        2452,
         0,
         10
        ],
@@ -4453,7 +5135,7 @@
       ],
       [
        [
-        2173,
+        2453,
         0,
         12
        ],
@@ -4461,7 +5143,7 @@
       ],
       [
        [
-        2172,
+        2452,
         0,
         10
        ],
@@ -4469,7 +5151,7 @@
       ],
       [
        [
-        2175,
+        2455,
         2,
         13
        ],
@@ -4477,7 +5159,7 @@
       ],
       [
        [
-        2173,
+        2453,
         0,
         12
        ],
@@ -4486,20 +5168,20 @@
      ]
     },
     {
-     "at": 2177,
+     "at": 2457,
      "remove": 6,
      "removeSha256": "570ebfdfe13d9822db506d5037a3d3d5bbc59ad5980edf1ffc04e416edde2fdf",
      "add": [
       [
        "        } else",
        [
-        2177,
+        2457,
         9,
         38
        ],
        "action\" && ",
        [
-        2177,
+        2457,
         14,
         32
        ],
@@ -4507,13 +5189,13 @@
       ],
       [
        [
-        2177,
+        2457,
         0,
         10
        ],
        "answ",
        [
-        2179,
+        2459,
         28,
         38
        ],
@@ -4521,7 +5203,7 @@
       ],
       [
        [
-        2178,
+        2458,
         0,
         12
        ],
@@ -4529,7 +5211,7 @@
       ],
       [
        [
-        2182,
+        2462,
         2,
         13
        ],
@@ -4538,13 +5220,13 @@
       [
        "        } else",
        [
-        2177,
+        2457,
         9,
         38
        ],
        "action\" && ",
        [
-        2177,
+        2457,
         14,
         32
        ],
@@ -4553,7 +5235,7 @@
       [
        "          let option = layout.options[",
        [
-        2177,
+        2457,
         14,
         26
        ],
@@ -4561,7 +5243,7 @@
       ],
       [
        [
-        2177,
+        2457,
         0,
         14
        ],
@@ -4569,7 +5251,7 @@
       ],
       [
        [
-        2178,
+        2458,
         0,
         12
        ],
@@ -4577,7 +5259,7 @@
       ],
       [
        [
-        2181,
+        2461,
         2,
         15
        ],
@@ -4585,7 +5267,7 @@
       ],
       [
        [
-        2178,
+        2458,
         0,
         12
        ],
@@ -4594,14 +5276,14 @@
      ]
     },
     {
-     "at": 2184,
+     "at": 2464,
      "remove": 14,
      "removeSha256": "c5702b9ff0acaf636536da1077c2b4186745eaafe0731729d5dd0ed6ade12a7d",
      "add": [
       [
        "          answ",
        [
-        2193,
+        2473,
         32,
         42
        ],
@@ -4609,7 +5291,7 @@
       ],
       [
        [
-        2184,
+        2464,
         0,
         8
        ],
@@ -4618,7 +5300,7 @@
       [
        "    ",
        [
-        2188,
+        2468,
         0,
         11
        ],
@@ -4626,7 +5308,7 @@
       ],
       [
        [
-        2184,
+        2464,
         0,
         8
        ],
@@ -4635,7 +5317,7 @@
       [
        "    ",
        [
-        2184,
+        2464,
         0,
         9
        ],
@@ -4644,14 +5326,14 @@
       [
        "    ",
        [
-        2192,
+        2472,
         0,
         10
        ]
       ],
       [
        [
-        2184,
+        2464,
         0,
         9
        ],
@@ -4659,7 +5341,7 @@
       ],
       [
        [
-        2184,
+        2464,
         2,
         11
        ]
@@ -4667,7 +5349,7 @@
       [
        "      ",
        [
-        1965,
+        2465,
         8,
         103
        ],
@@ -4679,7 +5361,7 @@
       [
        "    ",
        [
-        1674,
+        1910,
         6,
         46
        ],
@@ -4688,7 +5370,7 @@
       [
        "      ",
        [
-        1152,
+        1354,
         10,
         24
        ],
@@ -4697,7 +5379,7 @@
       [
        "      ",
        [
-        1958,
+        2454,
         12,
         43
        ],
@@ -4705,13 +5387,13 @@
       ],
       [
        [
-        2190,
+        2470,
         2,
         28
        ],
        "layout !==",
        [
-        2185,
+        2465,
         68,
         79
        ],
@@ -4720,7 +5402,7 @@
       [
        "      ",
        [
-        1679,
+        1915,
         8,
         36
        ],
@@ -4728,7 +5410,7 @@
       ],
       [
        [
-        2192,
+        2472,
         2,
         10
        ]
@@ -4736,7 +5418,7 @@
       [
        "    logger.debug(\"Showed Electron",
        [
-        2193,
+        2473,
         26,
         60
        ]
@@ -4744,7 +5426,7 @@
       [
        "      ",
        [
-        1291,
+        1503,
         12,
         33
        ],
@@ -4753,7 +5435,7 @@
       [
        "      ",
        [
-        1499,
+        1733,
         12,
         33
        ],
@@ -4764,7 +5446,7 @@
       ],
       [
        [
-        2192,
+        2472,
         2,
         10
        ]
@@ -4772,7 +5454,7 @@
      ]
     },
     {
-     "at": 2200,
+     "at": 2480,
      "remove": 0,
      "add": [
       [
@@ -4781,7 +5463,7 @@
      ]
     },
     {
-     "at": 2232,
+     "at": 2512,
      "remove": 0,
      "add": [
       [
@@ -4790,34 +5472,7 @@
      ]
     },
     {
-     "at": 2272,
-     "remove": 1,
-     "removeSha256": "4838af29e5234f3eed891ad165930e91a3ac30350be8b5e910ae4fccfd9ff919",
-     "add": [
-      [
-       "      // Local change: restore() keeps a maximized window maximized; show() on a minimized window\n"
-      ],
-      [
-       "      // (which reports ",
-       [
-        2272,
-        22,
-        34
-       ],
-       "false on Windows) brings it back at its normal size.\n"
-      ],
-      [
-       "      this.mainWindow.isMinimized() ? this.mainWindow.restore() :",
-       [
-        2272,
-        5,
-        61
-       ]
-      ]
-     ]
-    },
-    {
-     "at": 2413,
+     "at": 2737,
      "remove": 0,
      "add": [
       [
@@ -4829,7 +5484,7 @@
       [
        "      ",
        [
-        2415,
+        2739,
         6,
         23
        ],
@@ -4846,10 +5501,10 @@
    ]
   },
   {
-   "path": "src/vite/build/main/app/0320-help-menu-logs-handoff.js",
+   "path": "src/vite/build/main/app/0395-help-menu-logs-handoff.js",
    "kind": "edit",
-   "baseSha256": "093bafe3b1d87ae113a4bfc1f3fae0ffb28ec9e6769db3ab27e671300f5efeac",
-   "resultSha256": "2505ce985a6f327e4d2d2e17bdb7c5db090351d4bf5642d834f50a76bdd0b3d6",
+   "baseSha256": "e7b5b30fc280b14ed7bca30321fff2be7302811d242fe69cdf887da20e5ee857",
+   "resultSha256": "993421247282857ae46af6e169f6154ffebebcde5f09978b27e482c914e51435",
    "hunks": [
     {
      "at": 751,
@@ -4861,7 +5516,7 @@
      ]
     },
     {
-     "at": 775,
+     "at": 798,
      "remove": 0,
      "add": [
       [
@@ -4875,132 +5530,10 @@
    ]
   },
   {
-   "path": "src/vite/build/main/app/0365-device-storage-api.js",
+   "path": "src/vite/build/main/app/0412-app-ipc-preferences.js",
    "kind": "edit",
-   "baseSha256": "6024428026862956a44bffb0c7a44f1ed22bad1ffb6f6c3354a4b0183d6148e6",
-   "resultSha256": "a989ee4e7c9f034cd722f481d9ffea962def26c465892b9ff498e86f74e6949e",
-   "hunks": [
-    {
-     "at": 573,
-     "remove": 9,
-     "removeSha256": "9040f22b3d4d3ed2e9fb1e6e65d626c852228ae633a80c4d79b5baab839b805f",
-     "add": [
-      [
-       "    let localSessionsApi =",
-       [
-        575,
-        5,
-        30
-       ]
-      ],
-      [
-       [
-        576,
-        2,
-        10
-       ]
-      ],
-      [
-       "        ",
-       [
-        577,
-        10,
-        35
-       ],
-       "\n"
-      ],
-      [
-       [
-        578,
-        2,
-        11
-       ]
-      ],
-      [
-       [
-        579,
-        2,
-        11
-       ]
-      ],
-      [
-       "      ",
-       [
-        580,
-        8,
-        46
-       ],
-       "\n"
-      ]
-     ]
-    },
-    {
-     "at": 583,
-     "remove": 0,
-     "add": [
-      [
-       "    // Local change: Powertoys starts sessions for other programs through this API's start call.\n"
-      ],
-      [
-       "    powertoysNoteLocalSessionsApi((request) => localSessionsApi.start(request));\n"
-      ],
-      [
-       "    return sja(JAa.LocalSessions, localSessionsApi);\n"
-      ]
-     ]
-    },
-    {
-     "at": 1594,
-     "remove": 1,
-     "removeSha256": "c5561b2566c7cb4b783b864adaa52011d467451a10a79bece1a85498341e2df4",
-     "add": [
-      [
-       [
-        1594,
-        0,
-        12
-       ],
-       "// Local change: restore() keeps a maximized window maximized (show() would not).\n"
-      ],
-      [
-       [
-        1594,
-        0,
-        16
-       ],
-       [
-        1594,
-        17,
-        33
-       ],
-       "Minimized()) {\n"
-      ],
-      [
-       "              ",
-       [
-        1594,
-        17,
-        31
-       ],
-       "restore();\n"
-      ],
-      [
-       "            } else",
-       [
-        1594,
-        11,
-        46
-       ]
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "path": "src/vite/build/main/app/0382-app-ipc-preferences.js",
-   "kind": "edit",
-   "baseSha256": "30bd514cd32405a2238af400038fed049e8fb8fe5fafdaf1344f7d5245dfe6a6",
-   "resultSha256": "422c80a00f7b6c9191ad6235f176e2751701ceb48c9ed44ba5d6784340bf2e80",
+   "baseSha256": "b36ee48d409ebd80cf747bc609dd512dc7cff54c6432351b049521441fd0cf73",
+   "resultSha256": "a9501fe76674295f3721af10e1be72ac5446fc9cf30de168a44a40b5262aa836",
    "hunks": [
     {
      "at": 300,
@@ -5038,31 +5571,31 @@
    ]
   },
   {
-   "path": "src/vite/build/main/app/0383-main-window-squirrel.js",
+   "path": "src/vite/build/main/app/0413-main-window-squirrel.js",
    "kind": "edit",
-   "baseSha256": "0ad9964936e555eede25419a4a03780e3d7df2d6e84b18bc6f8d6baccd794194",
-   "resultSha256": "9cae14e50e658e6e69dbc651ae7837ed11e347466d7416fa6de57ed109f6472d",
+   "baseSha256": "082833ea59c53fb2d83210f59076374eb07aa69d4c605f922c110ad0ce7a8df7",
+   "resultSha256": "c4048abc9e70e9dd6ad4202f2ead973d04322957a83fad33455e0f304e122785",
    "hunks": [
     {
-     "at": 815,
+     "at": 1047,
      "remove": 1,
-     "removeSha256": "f4e8dc499cf6518682553b9980d844ae62cc1f0e71d773a7f378581b15d94bb0",
+     "removeSha256": "0e8c4a9a4b386e587737471571a8d4cd93a2026e1af50855c561b0c260578b91",
      "add": [
       [
        "  // Local change: Powertoys' extra windows reuse the code window's setup.\n"
       ],
       [
-       "  let configure = (powertoysCodeWindowC",
+       "  let ye = (powertoysCodeWindowConfigur",
        [
-        815,
+        1047,
         7,
-        36
+        29
        ]
       ]
      ]
     },
     {
-     "at": 863,
+     "at": 1102,
      "remove": 1,
      "removeSha256": "42a2cb25a122b44221a6234ec660a7b5fb7f9bde7b3b9e2b3c559a0d96fac739",
      "add": [
@@ -5072,13 +5605,13 @@
      ]
     },
     {
-     "at": 1162,
-     "remove": 4,
-     "removeSha256": "ac6b4faf4deecfc301f6cf100e062cae56298e8841bde0b64f0629d0e5f5e602",
+     "at": 1477,
+     "remove": 5,
+     "removeSha256": "9794d75eab683de0700f90013f1bd00d36bfd839f7439f77bf2d82fbb609d236",
      "add": [
       [
        [
-        1162,
+        1477,
         0,
         8
        ],
@@ -5086,30 +5619,24 @@
       ],
       [
        [
-        1162,
+        1477,
         0,
         23
        ],
-       "powertoys",
-       [
-        1162,
-        30,
-        40
-       ],
-       "Url(\n"
+       "powertoysColdLaunchUrl(\n"
       ],
       [
        "         ",
        [
-        1162,
+        1477,
         22,
-        67
+        44
        ]
       ],
       [
        "            ",
        [
-        1163,
+        1478,
         10,
         58
        ],
@@ -5118,15 +5645,24 @@
       [
        "            ",
        [
-        1164,
+        1479,
         10,
         45
        ],
        "\n"
       ],
       [
+       "            ",
        [
-        1163,
+        1480,
+        10,
+        33
+       ],
+       "\n"
+      ],
+      [
+       [
+        1478,
         0,
         10
        ],
@@ -5134,262 +5670,24 @@
       ],
       [
        [
-        1162,
+        1477,
         0,
         8
        ],
        ");\n"
       ]
      ]
-    },
-    {
-     "at": 1379,
-     "remove": 0,
-     "add": [
-      [
-       "// The Store copy of Claude (the MSIX under C:\\Program Files\\WindowsApps) shares this build's data\n"
-      ],
-      [
-       "// folder, so whichever copy starts first holds the single-instance lock and the other quits. On\n"
-      ],
-      [
-       "// 2026-11-10 the Store copy was opened from Start search at 06:18:09, ten seconds before the\n"
-      ],
-      [
-       "// sign-in Run entry started this build, and this build quit, leaving the Store copy up. So when\n"
-      ],
-      [
-       "// the lock is held by a Store copy, this build closes it and takes the lock.\n"
-      ],
-      [
-       "function takeLockFromStoreCopy() {\n"
-      ],
-      [
-       "  if (processModule.default.platform !== \"win32\" || isMsixInstall()) {\n"
-      ],
-      [
-       "    ",
-       [
-        18,
-        4,
-        17
-       ],
-       "\n"
-      ],
-      [
-       "  }\n"
-      ],
-      [
-       "  let pids;\n"
-      ],
-      [
-       "  try {\n"
-      ],
-      [
-       "    pids = (0, childProcess.execFileSync)(\n"
-      ],
-      [
-       "      \"powershell.exe\",\n"
-      ],
-      [
-       "      [\n"
-      ],
-      [
-       "        \"-NoProfile\",\n"
-      ],
-      [
-       "        \"-NonInteractive\",\n"
-      ],
-      [
-       "        \"-Command\",\n"
-      ],
-      [
-       "        \"Get-CimInstance Win32_Process -Filter \\\"Name='claude.exe'\\\" | Where-Object { $_.ExecutablePath -like '*\\\\WindowsApps\\\\Claude_*' } | ForEach-Object { $_.ProcessId }\",\n"
-      ],
-      [
-       "      ],\n"
-      ],
-      [
-       "      { encoding: \"utf8\", windowsHide: true, timeout: 20000 },\n"
-      ],
-      [
-       "    )\n"
-      ],
-      [
-       "      .split(/\\s+/)\n"
-      ],
-      [
-       "      .filter((pid) => /^\\d+$/.test(pid));\n"
-      ],
-      [
-       "  } catch (error) {\n"
-      ],
-      [
-       "    logger.warn(\"startup: could not look for a Store copy of Claude holding the lock\", { error });\n"
-      ],
-      [
-       "    ",
-       [
-        18,
-        4,
-        17
-       ],
-       "\n"
-      ],
-      [
-       "  }\n"
-      ],
-      [
-       "  if (pids.length === 0) {\n"
-      ],
-      [
-       "    ",
-       [
-        18,
-        4,
-        17
-       ],
-       "\n"
-      ],
-      [
-       "  }\n"
-      ],
-      [
-       "  logger.warn(`startup: the Store copy of Claude holds the lock (pids ${pids.join(\", \")}); closing it`);\n"
-      ],
-      [
-       "  try {\n"
-      ],
-      [
-       "    (0, childProcess.execFileSync)(\"taskkill.exe\", [\"/F\", \"/T\", ...pids.flatMap((pid) => [\"/PID\", pid])], {\n"
-      ],
-      [
-       "      windowsHide: true,\n"
-      ],
-      [
-       "      timeout: 20000,\n"
-      ],
-      [
-       "      stdio: \"ignore\",\n"
-      ],
-      [
-       "    });\n"
-      ],
-      [
-       "  } catch {\n"
-      ],
-      [
-       "    // Some of the pids were already gone with their parent's tree; the lock retry below decides.\n"
-      ],
-      [
-       "  }\n"
-      ],
-      [
-       "  let waitCell = new Int32Array(new SharedArrayBuffer(4));\n"
-      ],
-      [
-       "  let deadline = Date.now() + 15000;\n"
-      ],
-      [
-       "  while (Date.now() < deadline) {\n"
-      ],
-      [
-       "    Atomics.wait(waitCell, 0, 0, 250);\n"
-      ],
-      [
-       "    if (requestSingleInstanceLockAfterReset()) {\n"
-      ],
-      [
-       "      logger.info(\"startup: took the lock from the Store copy of Claude\");\n"
-      ],
-      [
-       "      ",
-       [
-        7,
-        6,
-        18
-       ],
-       "\n"
-      ],
-      [
-       "    }\n"
-      ],
-      [
-       "  }\n"
-      ],
-      [
-       "  logger.warn(\"startup: the Store copy of Claude was closed but the lock is still held; quitting\");\n"
-      ],
-      [
-       "  ",
-       [
-        18,
-        4,
-        17
-       ],
-       "\n"
-      ],
-      [
-       "}\n"
-      ]
-     ]
-    },
-    {
-     "at": 1390,
-     "remove": 1,
-     "removeSha256": "ede41134b0b766f07c8b2e916b2e48237fa61de1aa859dc0a4e85f91d65645eb",
-     "add": [
-      [
-       "  if (\n"
-      ],
-      [
-       "    !(\n"
-      ],
-      [
-       "      ",
-       [
-        1390,
-        8,
-        22
-       ],
-       "\n"
-      ],
-      [
-       "     ",
-       [
-        1390,
-        22,
-        49
-       ],
-       "\n"
-      ],
-      [
-       "      (",
-       [
-        1390,
-        50,
-        87
-       ],
-       " || takeLockFromStoreCopy())\n"
-      ],
-      [
-       "    )\n"
-      ],
-      [
-       "  ) {\n"
-      ]
-     ]
     }
    ]
   },
   {
-   "path": "src/vite/build/main/app/0385-app-main-tray.js",
+   "path": "src/vite/build/main/app/0415-app-main-tray.js",
    "kind": "edit",
-   "baseSha256": "98b6a758b92ae24bddfb28d57041bb7c0506c3489c6db6703d8c773e4f503974",
-   "resultSha256": "b71b756aab5879990720bbc624397c7fb53800b68e06c4b1ce2da3ddb77075c1",
+   "baseSha256": "e31bd8e565cf51c5696a0775f354a92b97730154c3c8d3760bbe104c9bbf9417",
+   "resultSha256": "58f37ae462996a077654be690efa589051622636f7746794a69fde1106c21a3e",
    "hunks": [
     {
-     "at": 357,
+     "at": 438,
      "remove": 3,
      "removeSha256": "018126f3ca74ff15aafb5bbb3e17597cab43be667793d8a2769d6afeb52871a3",
      "add": [
@@ -5402,18 +5700,18 @@
       [
        "    ",
        [
-        358,
+        439,
         9,
         117
        ],
        [
-        358,
+        439,
         47,
         58
        ],
        "submenu ? signatureOf(menuItem.sub",
        [
-        358,
+        439,
         4,
         14
        ],
@@ -5421,13 +5719,13 @@
       ],
       [
        [
-        357,
+        438,
         0,
         24
        ],
        "signatureOf(",
        [
-        358,
+        439,
         4,
         14
        ],
@@ -5436,46 +5734,55 @@
      ]
     },
     {
-     "at": 480,
-     "remove": 1,
-     "removeSha256": "55d505fc174cbf0f10091d9122384d518cea626ecac4d8a304e9d703c7a57943",
+     "at": 539,
+     "remove": 0,
      "add": [
       [
-       "      // Local change: one click shows the app (Powertoys' trayClickShowsApp), not the quick-entry box.\n"
+       "      // Local change: Powertoys puts its badge and tooltip back on the redrawn icon.\n"
       ],
       [
-       "      if (powertoysSetting(\"trayClickShowsApp\") !== false) {\n"
+       "      powertoysRefreshTray();\n"
+      ]
+     ]
+    },
+    {
+     "at": 550,
+     "remove": 0,
+     "add": [
+      [
+       "  // Local change: Powertoys puts its badge and tooltip on the new icon.\n"
       ],
       [
-       "        showAndFocusWindow2();\n"
+       "  powertoysRefreshTray();\n"
+      ]
+     ]
+    },
+    {
+     "at": 551,
+     "remove": 1,
+     "removeSha256": "0c36b5fc33fea3d26bd058e7539dbe3b25b8a6c7a0d568b7031dec99363faf4b",
+     "add": [
+      [
+       "    // Local change: one click opens the first waiting session, else shows the app (Powertoys' trayClickShowsApp),\n"
       ],
       [
-       "      } else {\n"
+       "    // else the quick-entry box.\n"
       ],
       [
-       "        ",
-       [
-        480,
-        6,
-        43
-       ],
-       "\n"
-      ],
-      [
-       "      }\n"
+       "    powertoysTrayClicked();\n"
       ]
      ]
     }
    ]
   },
   {
-   "path": "src/vite/build/main/platform/0269-gpu-state-telemetry.js",
+   "path": "src/vite/build/main/platform/0286-gpu-state-telemetry.js",
    "kind": "edit",
-   "baseSha256": "3a4424ef8fb4cfeda9b1f7e8375961deba96bdf51857f557a165d444a9372fdf",
-   "resultSha256": "8685dd86e134e44f53443bc1001eee1914d0ab523a5f0ff5cb64b2026999c991",
+   "baseSha256": "b7a014f683ed62ce465712c37273c239b785e311c3ff5e11d6ca824f37748061",
+   "resultSha256": "dabc86b91a72e4c736436d1ba057d7cbb6594697dd5c7ad09780541c9d2e324d",
    "hunks": [
     {
-     "at": 1028,
+     "at": 1164,
      "remove": 0,
      "add": [
       [
@@ -5490,7 +5797,7 @@
       [
        "    ",
        [
-        807,
+        184,
         2,
         20
        ],
@@ -5519,7 +5826,7 @@
   {
    "path": "src/vite/build/main/powertoys/0342-powertoys-sessions.js",
    "kind": "add",
-   "sha256": "17fd3dba1b82a1c619da0ec25f71a57b1b88cc6bcc9d7ee9b4d3f7fdd629fcf5"
+   "sha256": "a2c03e70c5636d1da34d1e9a0c5aa9606e13cc13983c2b8ff567ff33746897b3"
   },
   {
    "path": "src/vite/build/main/powertoys/0343-powertoys-hotkeys-menus.js",
@@ -5582,13 +5889,13 @@
    "sha256": "67ab5c7ffd27def8754334ce1042fec0fec8f2805a766e90ca56f4cd254537c7"
   },
   {
-   "path": "src/vite/build/main/preview/0307-preview-ssrf-context.js",
+   "path": "src/vite/build/main/preview/0331-preview-ssrf-context.js",
    "kind": "edit",
-   "baseSha256": "c3f12c3db0ce3251bfc3a349a5829bca380049ddfff01a8eca54c8b45f659914",
-   "resultSha256": "5d1f5ad17e75ebd75fedaf52dfac49d5e22d078323a3c9d94dacad917bb5f37b",
+   "baseSha256": "1e6cffe522b40c2fa3553486c54bab287205625d206c28f8a657a3a6e0f9a12e",
+   "resultSha256": "07414200661bfec8103102c2d3e17c69ea694c6b51b4c6a8a90d31d87b91e1bb",
    "hunks": [
     {
-     "at": 1397,
+     "at": 1454,
      "remove": 0,
      "add": [
       [
@@ -5630,7 +5937,7 @@
       [
        "      ",
        [
-        1416,
+        1473,
         4,
         19
        ],
@@ -5644,13 +5951,13 @@
    ]
   },
   {
-   "path": "src/vite/build/main/settings/0225-supported-features.js",
+   "path": "src/vite/build/main/settings/0240-supported-features.js",
    "kind": "edit",
-   "baseSha256": "e4e11d535bb5a0442c8a07b6e2288768e7041bb5ce170ac41cad1f7863696405",
-   "resultSha256": "d69d8efd1c31052bd9b873bdd73738b4d081911984c259effaa0f851b4766319",
+   "baseSha256": "95a336d0de605a2911bb6f3db95f8772f15c8258d010d98d333fb7916090ba12",
+   "resultSha256": "74bb5e96c02258c3e7434d986b62ba4bcd672a9960386a120c5c7610f3315144",
    "hunks": [
     {
-     "at": 185,
+     "at": 204,
      "remove": 1,
      "removeSha256": "b6dbe9856cb33f96457f42b50ce66146f0f9fb98f07d7be0e7797bd993ece726",
      "add": [
@@ -5674,7 +5981,7 @@
       ],
       [
        [
-        185,
+        204,
         0,
         46
        ],
@@ -5685,166 +5992,19 @@
    ]
   },
   {
-   "path": "src/vite/build/main/telemetry/0025-log-format-debug-namespaces.js",
+   "path": "src/vite/build/main/windows/0267-session-handoff-activity.js",
    "kind": "edit",
-   "baseSha256": "9e2368125cb7d6622a1e4fd424d9a9314f7b7533d795734062d9b87931182f7d",
-   "resultSha256": "c816d0a96ac2965886f7c2676c41bdbdc61d22a372f992c27e74e756b87affef",
+   "baseSha256": "13f5ed664b5af1fc23de60fae37b0d43f7902c9627e281b1905ecb754be0e6b9",
+   "resultSha256": "4d035fea269aa2d37127521a1bf97e51fd81664e6f3c180f5d946943f423c130",
    "hunks": [
     {
-     "at": 61,
-     "remove": 0,
-     "add": [
-      [
-       "  // Local change: the bundled electron-store (replaced by the npm package in this build)\n"
-      ],
-      [
-       "  // journals writes and commits them asynchronously, and quit and cache reset wait for them with\n"
-      ],
-      [
-       "  // these two. The npm electron-store writes synchronously, so there is never a write in flight.\n"
-      ],
-      [
-       "  // Without them every quit threw \"CachedElectronStore.quiesce is not a function\" after its clean-up\n"
-      ],
-      [
-       "  // and stopped half-way: page views gone, process alive (a black window, 2026-10-19).\n"
-      ],
-      [
-       "  static quiesce() {\n"
-      ],
-      [
-       "    return Promise.resolve();\n"
-      ],
-      [
-       "  }\n"
-      ],
-      [
-       "  static resume() {}\n"
-      ],
-      [
-       "  // Local change: 6.28899.6's bundled electron-store tells a write whose value the file already holds\n"
-      ],
-      [
-       "  // (isSaved), so skipIfSaved can skip it. The npm package has no such method, and every write threw\n"
-      ],
-      [
-       "  // \"this.isSaved is not a function\" (allowlist cache, applied-update record). \"Not saved\" makes\n"
-      ],
-      [
-       "  // skipIfSaved write as before.\n"
-      ],
-      [
-       "  isSaved() {\n"
-      ],
-      [
-       "    ",
-       [
-        1083,
-        6,
-        19
-       ],
-       "\n"
-      ],
-      [
-       "  }\n"
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "path": "src/vite/build/main/vm/0186-vm-rpc-client.js",
-   "kind": "edit",
-   "baseSha256": "e5417936a3d1851e1ffb3db65fb69c9a290e4780271e3ecee4ba34ad48aa0d09",
-   "resultSha256": "dd602a00b65cea10e92ce149d4f1021eaf2990519b08fd4c61f4de58cff28a44",
-   "hunks": [
-    {
-     "at": 215,
-     "remove": 0,
-     "add": [
-      [
-       "  // Local change: Powertoys can keep the Cowork background service from being started at all.\n"
-      ],
-      [
-       "  if (powertoysCoworkServiceDisabled()) {\n"
-      ],
-      [
-       "    throw Error(\"The Cowork background service is turned off in Powertoys settings\");\n"
-      ],
-      [
-       "  }\n"
-      ]
-     ]
-    },
-    {
-     "at": 1117,
-     "remove": 0,
-     "add": [
-      [
-       "  // Local change: no VM client while Powertoys has the Cowork service turned off (callers handle null).\n"
-      ],
-      [
-       "  if (powertoysCoworkServiceDisabled()) {\n"
-      ],
-      [
-       "    ",
-       [
-        725,
-        4,
-        16
-       ],
-       "\n"
-      ],
-      [
-       "  }\n"
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "path": "src/vite/build/main/vm/0285-vm-bundle-download.js",
-   "kind": "edit",
-   "baseSha256": "f061dc110d77e605ed00541b4a370602756e20255586d11a5a5068d1aa12db50",
-   "resultSha256": "8e39322e4ce55b6b332b3112a76b53dc221d2be2453bffc3fa09b7cf2ddeb6a7",
-   "hunks": [
-    {
-     "at": 1118,
-     "remove": 0,
-     "add": [
-      [
-       "  // Local change: Powertoys lets the VM image live elsewhere (setting \"coworkBundleDir\").\n"
-      ],
-      [
-       "  let powertoysBundleDir = powertoysSetting(\"coworkBundleDir\");\n"
-      ],
-      [
-       "  if (powertoysBundleDir) {\n"
-      ],
-      [
-       "    return path.default.resolve(powertoysBundleDir);\n"
-      ],
-      [
-       "  }\n"
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "path": "src/vite/build/main/windows/0251-session-handoff-activity.js",
-   "kind": "edit",
-   "baseSha256": "35d8408afd94b8e20f8e6fa8f07530e450a4e9ab8ac9ed7dc3b36e526bcd16c2",
-   "resultSha256": "9e293779c28b3828334ad046941d5c38ef63ba6d45faf8e1ef39727fad9f8b25",
-   "hunks": [
-    {
-     "at": 1027,
+     "at": 1132,
      "remove": 1,
      "removeSha256": "12b40b81468b904abce60d89e4f2915376c114df84467dc0ca8b208b909e8800",
      "add": [
       [
        [
-        1027,
+        1132,
         0,
         8
        ],
@@ -5852,7 +6012,7 @@
       ],
       [
        [
-        1027,
+        1132,
         0,
         16
        ],
@@ -5870,23 +6030,23 @@
   {
    "path": "src/vite/build/mainView/0007-window-manager-vm-bridges.js",
    "kind": "edit",
-   "baseSha256": "5a2492ce8efdc06d5b7555992781743600552ed9279e10e45194fcd92c0752bd",
-   "resultSha256": "e0620cadb1bf5a2107e584f305feb82690bb51b56d93df1f3d4de9222daafbe5",
+   "baseSha256": "b3b6c46807ab9472ef20b9f104bc1ffe699423770806a114ab71ee8cd6fcb189",
+   "resultSha256": "a6623f23302114742f393afba2f6f71dc9e233883f95519791a6f14e89c14a1f",
    "hunks": [
     {
-     "at": 637,
+     "at": 706,
      "remove": 1,
      "removeSha256": "7870e9ec76133d3bc969cb33d072770965e4108ede7d535242cfd564ef5cd05d",
      "add": [
       [
        [
-        637,
+        706,
         0,
         70
        ],
        " || powertoysPastedFilePath",
        [
-        637,
+        706,
         64,
         72
        ]
@@ -5898,8 +6058,8 @@
   {
    "path": "src/vite/build/mainView/_manifest.json",
    "kind": "edit",
-   "baseSha256": "465ac53515b10967d7f27cb9ad96ba171b62506f63bfc97fa17bd064e0f761ca",
-   "resultSha256": "6bde06ce78f4b6283ff775c169a9c6750f3f1e62931b54e532b02bb1e37ae977",
+   "baseSha256": "a31bb21a81486e667de2b9fd9d599c93458b8ff34b8188a69ff4cfcf6649f866",
+   "resultSha256": "f4aa2658ffa44a4ea0390e0759c23343a7dda6deafa28449ab0243e4e9151e6e",
    "hunks": [
     {
      "at": 34,
@@ -5924,11 +6084,11 @@
   {
    "path": "src/vite/build/preview-launch-api/0001-create-launch-api.js",
    "kind": "edit",
-   "baseSha256": "cf8893ba4132bdd8641e61e5b21d7e9caa84c354df6817cb4c884fbd62db2241",
-   "resultSha256": "1eaa436731b7d6fbf40fe1c1b22abb8636931fff129f16b7a54b9fff577f3de2",
+   "baseSha256": "7b886e8b4902ba592983462b90911c23f2e28d26cde11cd6fcea0f6641f58173",
+   "resultSha256": "907def89d0660511a49a2f924c038e13ce0d59e597b4aef5c1d7185b7f4711c0",
    "hunks": [
     {
-     "at": 1318,
+     "at": 1324,
      "remove": 0,
      "add": [
       [
@@ -5976,7 +6136,7 @@
       [
        "      ",
        [
-        381,
+        388,
         4,
         17
        ],
@@ -6000,7 +6160,7 @@
       [
        "      ",
        [
-        381,
+        388,
         4,
         17
        ],
@@ -6021,7 +6181,7 @@
       [
        "    ",
        [
-        381,
+        388,
         4,
         17
        ],
@@ -6036,13 +6196,13 @@
      ]
     },
     {
-     "at": 1319,
+     "at": 1325,
      "remove": 0,
      "add": [
       [
        "  ",
        [
-        1334,
+        1341,
         4,
         41
        ],
@@ -6099,7 +6259,7 @@
       [
        "      ",
        [
-        117,
+        118,
         6,
         18
        ],
@@ -6123,7 +6283,7 @@
      ]
     },
     {
-     "at": 1325,
+     "at": 1331,
      "remove": 0,
      "add": [
       [
@@ -6132,7 +6292,7 @@
      ]
     },
     {
-     "at": 1329,
+     "at": 1335,
      "remove": 0,
      "add": [
       [
@@ -6141,7 +6301,7 @@
      ]
     },
     {
-     "at": 1398,
+     "at": 1408,
      "remove": 0,
      "add": [
       [
@@ -6156,14 +6316,14 @@
      ]
     },
     {
-     "at": 1399,
+     "at": 1409,
      "remove": 0,
      "add": [
       [
        "    why.step =\n"
       ],
       [
-       "      X.get(sequenceKey) !== sequence\n"
+       "      Z.get(sequenceKey) !== sequence\n"
       ],
       [
        "        ? \"superseded\"\n"
@@ -6180,13 +6340,13 @@
      ]
     },
     {
-     "at": 1401,
+     "at": 1411,
      "remove": 2,
-     "removeSha256": "4a831c61c71d9ea2ccc6e83d43941dec02ccf16fe05ad561e51ffc8541bd22b2",
+     "removeSha256": "c32ac9a162af2fd904639504e2e925c5a7b50bacb8d0cfb2cd1a61b2532d5f82",
      "add": [
       [
        [
-        1401,
+        1411,
         0,
         61
        ],
@@ -6194,13 +6354,13 @@
       ],
       [
        [
-        1402,
+        1412,
         0,
         58
        ],
        "?.",
        [
-        1402,
+        1412,
         58,
         102
        ]
@@ -6211,7 +6371,7 @@
       [
        "      ",
        [
-        1402,
+        1412,
         6,
         37
        ],
@@ -6223,7 +6383,7 @@
       [
        "        : `stat of ${realPath}: ${fileStat?.statError ?? (",
        [
-        1402,
+        1412,
         42,
         58
        ],
@@ -6232,7 +6392,7 @@
      ]
     },
     {
-     "at": 1411,
+     "at": 1421,
      "remove": 0,
      "add": [
       [
@@ -6241,7 +6401,7 @@
      ]
     },
     {
-     "at": 1432,
+     "at": 1445,
      "remove": 0,
      "add": [
       [
@@ -6250,7 +6410,7 @@
      ]
     },
     {
-     "at": 1509,
+     "at": 1529,
      "remove": 0,
      "add": [
       [
@@ -6259,7 +6419,7 @@
      ]
     },
     {
-     "at": 1553,
+     "at": 1595,
      "remove": 0,
      "add": [
       [
