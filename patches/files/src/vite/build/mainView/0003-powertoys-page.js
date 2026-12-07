@@ -4946,7 +4946,7 @@ function powertoysPageMain() {
     }
     for (let { key, name } of sidebarProjectLabels()) {
       commands.push([`Project color: ${name}`, () => {
-        let rect = document.querySelector('[data-sidebar-group-label]')?.getBoundingClientRect();
+        let rect = document.querySelector(SIDEBAR_GROUP_HEADER)?.getBoundingClientRect();
         contextMenu(projectColorMenu({ key, name }), innerWidth / 2 - 110, (rect?.top ?? 120) + 40);
       }]);
     }
@@ -6125,6 +6125,14 @@ function powertoysPageMain() {
   let draggedTab = null; // { kind, id, group } while a tab is dragged
   let tabRowsAt = 0;
   let tabsNode = null;
+  // Why the strip is or is not drawn, logged when it changes: it used to vanish without a word (2026-12-07).
+  let tabsOutcome = "";
+  function noteTabsOutcome(outcome) {
+    if (outcome !== tabsOutcome) {
+      tabsOutcome = outcome;
+      log(`tabs: ${outcome}`);
+    }
+  }
   let tabsKey = "";
   let tabsScrolledFor = null; // the tab last scrolled into view in the strip
   let splitTabs = null; // side by side: { anchorId, sides } (see layoutTabs)
@@ -6432,18 +6440,32 @@ function powertoysPageMain() {
       ...PROJECT_COLORS.map(([name, color]) => ({ label: name, swatch: color, checked: chosen === color, onClick: () => setProjectColor(project.key, color) })),
     ];
   }
-  /** The sidebar's project group headers (not the environment ones) with their project key. */
+  /**
+   * The sidebar's project group headers (not the environment ones) with their project key. Two markups:
+   * [data-sidebar-group-label][data-kind="group"] with the name in [data-group-name], and the new shell's
+   * (2026-12-07) div[data-group-header] with the name in span[data-row-label]; both sit in a
+   * [data-row-key="label:project-<key>"] wrapper.
+   */
+  const SIDEBAR_GROUP_HEADER = '[data-sidebar-group-label][data-kind="group"], [data-group-header]';
+  const groupNameOf = (label) => label.querySelector("[data-group-name]") ?? label.querySelector("[data-row-label]");
   function sidebarProjectLabels() {
-    return [...document.querySelectorAll('[data-sidebar-group-label][data-kind="group"]')]
+    return [...document.querySelectorAll(SIDEBAR_GROUP_HEADER)]
       .map((label) => ({ label, rowKey: label.closest("[data-row-key]")?.getAttribute("data-row-key") ?? "" }))
       .filter(({ rowKey }) => rowKey.startsWith("label:project-") && !rowKey.startsWith("label:project-kind::"))
-      .map(({ label, rowKey }) => ({ label, key: rowKey.slice("label:project-".length).toLowerCase(), name: label.querySelector("[data-group-name]")?.textContent.trim() ?? "" }));
+      .map(({ label, rowKey }) => ({ label, key: rowKey.slice("label:project-".length).toLowerCase(), name: groupNameOf(label)?.textContent.trim() ?? "" }));
   }
+  // How many project headers the colors found, logged when it changes: none found failed silently (2026-12-07).
+  let projectLabelsSeen = -1;
   function colorSidebarProjects() {
     let labels = sidebarProjectLabels();
+    if (settings?.colorProjects && labels.length !== projectLabelsSeen) {
+      projectLabelsSeen = labels.length;
+      let toggles = document.querySelectorAll("[data-group-toggle]").length;
+      log(`project colors: ${labels.length} sidebar project header(s) found; ${toggles} group toggle(s) on the page, ${tabRows.filter((row) => row.project).length} sidebar row(s) with a project`);
+    }
     assignProjectColors([...labels.map(({ key }) => key), ...tabRows.map((row) => row.project?.key).filter(Boolean)]);
     for (let { label, key } of labels) {
-      let name = label.querySelector("[data-group-name]");
+      let name = groupNameOf(label);
       if (settings?.colorProjects) {
         let color = projectColor(key);
         if (label.dataset.ptColor !== color) {
@@ -6466,7 +6488,8 @@ function powertoysPageMain() {
 
   // --- Sidebar: start with every environment / folder group collapsed --------------------------------
   // The toggle sits in the label's heading (3.6556.1: label > h3 > button; it was the label's child).
-  const SIDEBAR_GROUP_TOGGLE = '[data-sidebar-group-label][data-kind="group"] button[data-group-toggle][aria-expanded="true"]';
+  // The new shell's headers (2026-12-07): div[data-group-header] holding the [data-group-toggle] button.
+  const SIDEBAR_GROUP_TOGGLE = '[data-sidebar-group-label][data-kind="group"] button[data-group-toggle][aria-expanded="true"], [data-group-header] [data-group-toggle][aria-expanded="true"]';
   function collapseSidebarGroupsAtStart() {
     if (!settings?.collapseSidebarGroupsAtStart) {
       return;
@@ -6532,8 +6555,12 @@ function powertoysPageMain() {
       tabRowsAt = Date.now();
       tabRows = mainWorld("conversationRows", document.body) ?? tabRows;
     }
-    let bar = document.querySelector(".epitaxy-titlebar") ?? document.querySelector(".dframe-chrome-title-slot");
-    if (!bar || !isShown(bar)) {
+    // The first title bar on screen: the new shell (2026-12-07) keeps a hidden per-pane
+    // .epitaxy-titlebar beside its own top bar, and taking the first one found left no strip at all.
+    let bars = [...document.querySelectorAll(".epitaxy-titlebar, .dframe-chrome-title-slot")];
+    let bar = bars.find(isShown) ?? null;
+    if (!bar) {
+      noteTabsOutcome(`strip not drawn: ${bars.length ? `${bars.length} title bar(s) on the page, none shown` : "no .epitaxy-titlebar or .dframe-chrome-title-slot on the page"}`);
       tabsNode?.remove();
       tabsNode = null;
       return;
@@ -6545,19 +6572,35 @@ function powertoysPageMain() {
     // Right after the bar's own left-hand buttons (menu, sidebar, back / forward). The lead's box
     // ends there: the Claude/Code switch in it is laid out but hidden until the floating sidebar opens,
     // and then the sidebar's strip covers the tabs below (see the clip further down).
-    let leadButtons = document.querySelector(".dframe-chrome-lead");
-    let left = Math.max(barRect.left, leadButtons && isShown(leadButtons) ? leadButtons.getBoundingClientRect().right : 0) + 8;
+    // In the new shell (2026-12-07) the lead's box spans the bar from the title slot to the window's
+    // edge (measured 134..1536 with the title at 997), so it counts only when it ends before the title.
     let right = (lead ? lead.getBoundingClientRect().left : end ? end.getBoundingClientRect().left : barRect.right) - 12;
+    let leadButtons = document.querySelector(".dframe-chrome-lead");
+    let leadRight = leadButtons && isShown(leadButtons) ? leadButtons.getBoundingClientRect().right : 0;
+    let left = Math.max(barRect.left, leadRight < right ? leadRight : 0) + 8;
     let overlay = navigator.windowControlsOverlay?.visible ? navigator.windowControlsOverlay.getTitlebarAreaRect() : null;
     if (overlay && overlay.width > 0) {
       right = Math.min(right, overlay.x + overlay.width - 8);
     }
     let { list, current, key } = tabsWanted();
     if (right - left < 90 || list.length === 0) {
+      // Where each measured edge is, to see which one leaves no room (a new page layout).
+      let box = (node) => {
+        if (!node) {
+          return "none";
+        }
+        let rect = node.getBoundingClientRect();
+        return `${String(node.className).split(/\s+/).filter((name) => /titlebar|chrome|lead/.test(name)).join(".") || node.tagName.toLowerCase()} ${Math.round(rect.left)}..${Math.round(rect.right)} x ${Math.round(rect.top)}..${Math.round(rect.bottom)}`;
+      };
+      noteTabsOutcome(
+        `strip not drawn: ${list.length === 0 ? "no tabs" : `${Math.round(right - left)} px free in the title bar`}; ${tabRows.length} sidebar row(s) read, ${(openTabs ?? []).length} open and ${pinnedTabs.length} pinned tab(s)` +
+          (list.length === 0 ? "" : `; bar ${box(bar)}, chrome lead ${box(leadButtons)}${leadButtons && !isShown(leadButtons) ? " (hidden)" : ""}, title ${box(lead)}, end ${box(end)}, parent ${box(bar.parentElement)}, window ${innerWidth}`),
+      );
       tabsNode?.remove();
       tabsNode = null;
       return;
     }
+    noteTabsOutcome(`strip drawn in .${bar.classList.contains("epitaxy-titlebar") ? "epitaxy-titlebar" : "dframe-chrome-title-slot"}: ${list.length} tab(s), ${Math.round(right - left)} px, ${tabRows.length} sidebar row(s) read`);
     if (!tabsNode) {
       tabsNode = element("div", "tabs");
       // The (vertical) mouse wheel scrolls the strip sideways.
@@ -7816,11 +7859,24 @@ function powertoysPageMain() {
         return;
       }
     }
-    if ((code === "Enter" || code === "NumpadEnter") && !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey && inPromptBox()) {
-      let pane = activePane();
-      let editor = paneEditor(pane);
-      let sessionId = paneSessionId(pane);
-      if (editor && sessionId && renameCommandArg(typedPromptText(editor)) === "") {
+    // /rename with no title, from the prompt box being typed in. It used to take the active pane's first
+    // editor and need the composer's own markers, and in one conversation the bare
+    // command went to Claude Code three times without a word (2026-12-04/05); each miss is logged now.
+    let typedIn = (code === "Enter" || code === "NumpadEnter") && !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey
+      ? deepActiveElement()?.closest?.('.ProseMirror[contenteditable="true"]')
+      : null;
+    if (typedIn && renameCommandArg(typedPromptText(typedIn)) === "") {
+      let editor = typedIn;
+      // A box outside every pane names the page's session only when there is one pane (not split view).
+      let pane = paneOf(editor);
+      let shown = panes().length;
+      let sessionId = pane || shown <= 1 ? paneSessionId(pane ?? activePane()) : null;
+      if (!sessionId) {
+        log(`/rename: not handled, no session found for the prompt box (page ${location.pathname}, ${shown} pane(s), box ${pane ? "in" : "outside"} a pane); it goes to Claude Code as typed`);
+      } else {
+        if (!inPromptBox()) {
+          log(`/rename: the prompt box in ${sessionId} lacks the composer markers; handling it anyway`);
+        }
         swallow(event);
         editor.focus();
         document.execCommand("selectAll");

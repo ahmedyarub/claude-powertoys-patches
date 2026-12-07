@@ -240,7 +240,10 @@ pastes). Every feature has a switch in the Powertoys settings window (tray menu 
   own, up to `veniceAutoContinue` times (default 100) per message of yours; it stops when the model asks you
   something or says it is done.
 - **`/rename` with no title** names the session from its conversation, as Claude Code's `/rename` does, instead of
-  opening the Rename dialog, also when `/rename` was picked from the slash-command list.
+  opening the Rename dialog, also when `/rename` was picked from the slash-command list. It works in the prompt box
+  being typed in, and also names a session whose Claude Code has just been woken (asked through a side question
+  carrying the conversation's end). When it can't, the message says why, with each attempt's reason, and
+  `main.log` records it; `powertoys-command.mjs autoRename` does the same from a script.
 - **Sessions for other programs:** `newSession` starts a session in a folder and a permission mode (for example
   Slack's "Ask Claude" in Auto mode), sends its first message and answers with its Claude Code session id;
   `selectedSession` answers with the conversation on screen, and `queuePrompt` queues a prompt for a session,

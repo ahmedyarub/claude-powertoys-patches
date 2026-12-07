@@ -12,6 +12,8 @@
 //                 time, stopped again), so the Claude app on the phone lists them; progress in
 //                 %APPDATA%\Claude\powertoys\remote-control-sweep.json
 //   unarchiveRemoteSessions  unarchive on claude.ai the Remote Control sessions the sweep connected
+//   autoRename    name the session as /rename with no title does; answers the title, or every attempt's error
+//                 (it can take over 20 s: a late answer is still written to command-result.json)
 //
 // The session defaults to this one (CLAUDE_CODE_HOST_SESSION_ID). Main process: main/powertoys/0350-powertoys-restart.js.
 import fs from 'node:fs';

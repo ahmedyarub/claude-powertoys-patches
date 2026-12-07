@@ -423,6 +423,8 @@ const POWERTOYS_COMMANDS = {
   connectAllRemoteControl: () => powertoysConnectAllRemoteControl(),
   // -> { unarchived, failed, none }: unarchives on claude.ai each local session's latest Remote Control session (0351).
   unarchiveRemoteSessions: (request) => powertoysUnarchiveRemoteSessions(request.sessionIds),
+  // -> the new title: names the session as /rename with no title does (0351); fails with every attempt's reason.
+  autoRename: (request) => powertoysAutoRename(String(request.sessionId ?? "")),
 };
 function powertoysTakeCommandRequest() {
   let file = powertoysFile(POWERTOYS_COMMAND_REQUEST_FILE);
