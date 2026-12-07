@@ -6295,6 +6295,14 @@ function powertoysPageMain() {
     ["Sand", "#d8bf8a"],
     ["Stone", "#8f8a80"],
     ["Slate", "#6f8fb0"],
+    ["Maroon", "#8c2f39"],
+    ["Coral", "#ff7f6e"],
+    ["Amber", "#c98a12"],
+    ["Olive", "#7d8b2a"],
+    ["Forest", "#1f7a4a"],
+    ["Mint", "#8fe3c0"],
+    ["Navy", "#2b4c9b"],
+    ["Magenta", "#e04fd0"],
   ];
   const PALETTE = new Set(PROJECT_COLORS.map(([, color]) => color));
   /** Rough perceived distance between two #rrggbb colors ("redmean"). */
@@ -6332,12 +6340,14 @@ function powertoysPageMain() {
     return PROJECT_COLORS[hash % PROJECT_COLORS.length][1];
   }
   /**
-   * Gives each project seen without a color a palette color, once, and saves it, so projects keep their color.
-   * The color picked is an unused one as far as possible from those in use (the least-used once all are taken).
-   * An automatic color shared with another project, or no longer in the palette, is picked again while unused
-   * colors remain.
+   * Gives the projects on screen (sidebar headers and tabs) distinct palette colors and saves them, so
+   * projects keep their color. Only the projects on screen count: 50 saved projects for 16 colors kept
+   * every shared color (2026-12-07). A project on screen whose color another one on screen has, or whose
+   * color left the palette, gets an unused one as far as possible from those in use (the least-used
+   * once all are taken). Projects not on screen keep their saved color until they show up.
    */
   let assigningColors = false;
+  let colorsReport = "";
   function assignProjectColors(keys) {
     if (assigningColors || !settings?.colorProjects) {
       return;
@@ -6349,34 +6359,44 @@ function powertoysPageMain() {
     let saved = settings.autoProjectColors ?? {};
     let assigned = Object.fromEntries(Object.entries(saved).filter(([key]) => !isScratch(key)));
     let pruned = Object.keys(assigned).length !== Object.keys(saved).length;
+    let shown = [...new Set(keys)].filter((key) => !isScratch(key)).sort();
     let uses = new Map(PROJECT_COLORS.map(([, color]) => [color, 0]));
-    for (let color of Object.values(chosen)) {
-      if (uses.has(color)) {
-        uses.set(color, uses.get(color) + 1);
-      }
+    let count = (color) => uses.has(color) && uses.set(color, uses.get(color) + 1);
+    // Colors picked by hand are kept even when shared.
+    for (let key of shown) {
+      count(projectSetting(chosen, key));
     }
-    let projectCount = new Set([...Object.keys(chosen), ...Object.keys(assigned), ...keys.filter((key) => !isScratch(key))]).size;
-    let redo = [];
-    for (let key of Object.keys(assigned).sort()) {
-      let color = assigned[key];
-      if (!PALETTE.has(color) || (uses.get(color) > 0 && projectCount <= PALETTE.size)) {
-        redo.push(key);
-        delete assigned[key];
+    let missing = [];
+    for (let key of shown) {
+      if (projectSetting(chosen, key)) {
+        continue;
+      }
+      let color = projectSetting(assigned, key);
+      if (!PALETTE.has(color) || (uses.get(color) > 0 && shown.length <= PALETTE.size)) {
+        missing.push(key);
       } else {
-        uses.set(color, uses.get(color) + 1);
+        count(color);
       }
     }
-    let missing = [...new Set([...redo, ...keys])].filter((key) => !chosen[key] && !assigned[key] && !isScratch(key)).sort();
     if (missing.length === 0 && !pruned) {
       return;
     }
+    let before = missing.map((key) => `${key}: ${projectSetting(assigned, key) ?? "none"}`);
     for (let key of missing) {
       let fewest = Math.min(...uses.values());
-      let inUse = [...uses].filter(([, count]) => count > 0).map(([color]) => color);
+      let inUse = [...uses].filter(([, used]) => used > 0).map(([color]) => color);
       let spread = (color) => Math.min(Infinity, ...inUse.map((other) => colorDistance(color, other)));
-      let [color] = [...uses].filter(([, count]) => count === fewest).sort((left, right) => spread(right[0]) - spread(left[0]))[0];
+      let [color] = [...uses].filter(([, used]) => used === fewest).sort((left, right) => spread(right[0]) - spread(left[0]))[0];
+      for (let other of Object.keys(assigned).filter((other) => other !== key && projectSetting({ [other]: 1 }, key))) {
+        delete assigned[other]; // the same project saved under its old slash form
+      }
       assigned[key] = color;
-      uses.set(color, uses.get(color) + 1);
+      count(color);
+    }
+    let report = `project colors: ${shown.length} project(s) on screen, ${PALETTE.size} colors; recolored ${missing.length}: ${before.map((entry, at) => `${entry} -> ${assigned[missing[at]]}`).join(", ")}`;
+    if (report !== colorsReport) {
+      colorsReport = report;
+      log(report);
     }
     assigningColors = true;
     call("setSetting", "autoProjectColors", assigned)
@@ -6986,12 +7006,22 @@ function powertoysPageMain() {
     }
     // What opens beside what: the dragged tab beside the conversation on screen, or its neighbour beside it.
     let [callerId, targetRow] = partner ? [row.id, partner] : [current.slice("code:".length), row];
+    // The zone must never cover the strip, or a drop meant to move the tab opens a split instead: the new
+    // layout's pane box starts at the window top, under the strip.
+    let strip = tabsNode?.getBoundingClientRect();
+    let top = Math.max(rect.top, strip ? strip.bottom : rect.top) + 8;
+    let bottom = rect.bottom - 8;
+    log(`split drop: zone ${Math.round(rect.left)},${Math.round(rect.top)} ${Math.round(rect.width)}x${Math.round(rect.height)}; strip bottom ${strip ? Math.round(strip.bottom) : "none"}; zone starts at ${Math.round(top)}`);
+    if (bottom - top < 100) {
+      log(`split drop: not offered for '${row.title}' (only ${Math.round(bottom - top)} px left below the tab strip)`);
+      return;
+    }
     splitDrop = element("div", "split-drop", partner ? `Drop here to open “${partner.title || "Untitled"}” beside this one` : "Drop here to open it side by side");
     Object.assign(splitDrop.style, {
       left: `${Math.round(rect.left + 8)}px`,
-      top: `${Math.round(rect.top + 8)}px`,
+      top: `${Math.round(top)}px`,
       width: `${Math.round(rect.width - 16)}px`,
-      height: `${Math.round(rect.height - 16)}px`,
+      height: `${Math.round(bottom - top)}px`,
     });
     splitDrop.addEventListener("dragover", (event) => {
       event.preventDefault();

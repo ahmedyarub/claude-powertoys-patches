@@ -6025,7 +6025,7 @@
   {
    "path": "src/vite/build/mainView/0003-powertoys-page.js",
    "kind": "add",
-   "sha256": "e77b25a94d960fc134e5abb5545a3be6b763fbbb0097d55b31ac9f032be28587"
+   "sha256": "7dfc783507ea2faa43af67e34380ec8cac1139ecf17a140a3de21c2b07213bc8"
   },
   {
    "path": "src/vite/build/mainView/0007-window-manager-vm-bridges.js",

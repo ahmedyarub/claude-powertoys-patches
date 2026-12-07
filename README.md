@@ -102,8 +102,8 @@ pastes). Every feature has a switch in the Powertoys settings window (tray menu 
 - **Tabs in the title bar** for open and pinned conversations, restored at start:
   - **Opening and closing:** × or middle-click closes; right-click pins. Closing the last tab opens a new
     conversation, and deleting a session closes its tab first (then another tab, or a new conversation).
-  - **Organizing:** tabs are colored by project (16 distinct colors) and can be grouped by project (off by
-    default); the strip scrolls sideways when they don't fit. A tab dropped on another takes its place, as in a
+  - **Organizing:** tabs are colored by project (24 colors, distinct among the projects on screen) and can be
+    grouped by project (off by default); the strip scrolls sideways when they don't fit. A tab dropped on another takes its place, as in a
     browser.
   - **Moving around:** Ctrl+1…9, Ctrl+Shift+T to reopen in the same position, Ctrl+Shift+PageUp/PageDown to
     move a tab, and close others / to the right / finished.
