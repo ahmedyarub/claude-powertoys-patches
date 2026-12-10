@@ -79,6 +79,19 @@ while (alive(pid)) {
 // Its helper processes (GPU, renderers, utility) go with it; give them a moment.
 await sleep(2500);
 
+// While an update rebuilds the app, a start this helper did not make quits with a message instead of
+// holding the folder the build replaces (0414-skerry-burdock.js, powertoysUpdateRunning).
+const updateMarker = update && okFile && path.join(path.dirname(okFile), 'update-running.json');
+const clearUpdateMarker = () => {
+  if (updateMarker) fs.rmSync(updateMarker, { force: true });
+};
+const writeUpdateMarker = () => {
+  if (updateMarker) fs.writeFileSync(updateMarker, JSON.stringify({ pid: process.pid, at: Date.now(), update }));
+  return true;
+};
+writeUpdateMarker();
+process.on('exit', clearUpdateMarker);
+
 /** Runs one step in the repository; its output goes to the log. Returns whether it succeeded. */
 const step = (what, command, commandArgs, cwd = root) => {
   log(`${what}: ${command} ${commandArgs.join(' ')}`);
@@ -102,6 +115,7 @@ const endStrays = () => {
   return true;
 };
 const build = () =>
+  writeUpdateMarker() &&
   endStrays() &&
   step('installing app-deps', 'npm', ['install', '--no-audit', '--no-fund'], path.join(root, 'app-deps')) &&
   step('syncing app-deps', 'node', ['scripts/sync-deps.mjs']) &&
@@ -151,6 +165,7 @@ if (!update) try {
 }
 
 const launch = (extraEnv = {}) => {
+  clearUpdateMarker();
   // Electron's own output goes to dist/claude.log, as with scripts/start.mjs; never a reason not to start.
   let out = 'ignore';
   try {

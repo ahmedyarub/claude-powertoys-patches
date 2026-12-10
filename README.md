@@ -25,7 +25,7 @@ patches/patches.json        the patch manifest: every file, its hashes and its e
 patches/files/...           files that are entirely new (written for Powertoys), copied in as they are
 ```
 
-`patches/patches.json` lists 55 files:
+`patches/patches.json` lists 61 files:
 
 - **20 new files** (`"kind": "add"`), all written for Powertoys:
   - `src/vite/build/main/powertoys/0340` … `0357`: the main-process half (settings and stores, the transcript
@@ -37,8 +37,8 @@ patches/files/...           files that are entirely new (written for Powertoys),
     restarting the app from inside it, then continuing the session.
   - `scripts/powertoys-command.mjs`: asks the running app, from a session, to do what a page action does
     (add the task list to a session, connect every session to Remote Control) or queue a prompt in one.
-- **35 edits** (`"kind": "edit"`) to the app's own files: the small hooks that call into
-  Powertoys, a rewrite of the Windows notification code, two build manifests that list the new files, and the
+- **41 edits** (`"kind": "edit"`) to the app's own files: the small hooks that call into
+  Powertoys, a rewrite of the Windows notification code, the build manifests (the new files, and statement counts), and the
   Electron version in `package.json`.
   They are described one by one [below](#every-change-to-the-apps-own-files).
 
@@ -74,7 +74,7 @@ nothing of that file is in the patch. The patcher reconstructs the edited file f
 
 ## What the patches apply to
 
-The patches are for **Claude Desktop 18.35363.0 for Windows**, laid out as the paths in `patches.json` show.
+The patches are for **Claude Desktop 18.57950.2 for Windows**, laid out as the paths in `patches.json` show.
 Every edited file is checked by SHA-256, so the patches apply only to byte-identical files and refuse anything
 else.
 
@@ -362,40 +362,41 @@ Each hook is marked `Local change` in the patched code.
 
 | File (under `src/vite/build/`) | Lines | What it does |
 |---|---|---|
-| `main/app/0281-session-notifications.js` | +560 −71 | Builds Windows notifications here instead of through Electron, so they can carry the in-app card's buttons (Allow once, Always allow …, Deny; a button per question option, a reply box, Skip, Submit). Can keep them on screen, respects Windows' settings, records them in the Powertoys inbox, and holds "finished" ones for the digest. After a restart, shows only the notifications that were on screen before it. |
-| `ccd-local-session-manager/0027-ccd.js` | +4 −1 | A saved queue restored at launch drops the messages the transcript shows as already sent, also after a clean exit. |
-| `ccd-local-session-manager/0031-ccd.js` | +54 −3 | A slash command the app handles itself (`/remote-control`) no longer stays "queued" in the page, whether or not a turn is running, and its id is kept for the next row. A second `/compact` for the conversation while one is queued or running is refused (see below). |
-| `ccd-local-session-manager/0032-local-session-manager.js` | +8 | Remove / Clear all on such a command take it out of the page's queue instead of answering "too late". |
-| `ccd-local-session-manager/0010-ccd.js` | +2 | Reports Claude Code’s “compacting” status, so a new `/compact` is refused while it compacts. |
-| `ccd-local-session-manager/0072-local-session-manager.js` | +17 −1 | That command's echo uses the id the page sent it under, once; a restored local session's folders get backslashes; the saved queue is written when a queued message goes to Claude Code; at quit, the session a Powertoys restart continues is not marked for the app's own resume. A `/compact` is followed from queued to running to ended. |
-| `ccd-local-session-manager/0012-ccd.js` | +2 | Powertoys' additions to a session's environment (no feedback survey). |
+| `main/app/0238-session-notifications.js` | +560 −71 | Builds Windows notifications here instead of through Electron, so they can carry the in-app card's buttons (Allow once, Always allow …, Deny; a button per question option, a reply box, Skip, Submit). Can keep them on screen, respects Windows' settings, records them in the Powertoys inbox, and holds "finished" ones for the digest. After a restart, shows only the notifications that were on screen before it. |
+| `ccd-local-session-manager/0028-ccd.js` | +4 −1 | A saved queue restored at launch drops the messages the transcript shows as already sent, also after a clean exit. |
+| `ccd-local-session-manager/0033-ccd.js` | +64 −13 | A slash command the app handles itself (`/remote-control`) no longer stays "queued" in the page, whether or not a turn is running, and its id is kept for the next row. A second `/compact` for the conversation while one is queued or running is refused (see below). |
+| `ccd-local-session-manager/0034-local-session-manager.js` | +8 | Remove / Clear all on such a command take it out of the page's queue instead of answering "too late". |
+| `ccd-local-session-manager/0011-local-session-manager.js` | +2 | Reports Claude Code’s “compacting” status, so a new `/compact` is refused while it compacts. |
+| `ccd-local-session-manager/0078-local-session-manager.js` | +17 −1 | That command's echo uses the id the page sent it under, once; a restored local session's folders get backslashes; the saved queue is written when a queued message goes to Claude Code; at quit, the session a Powertoys restart continues is not marked for the app's own resume. A `/compact` is followed from queued to running to ended. |
+| `ccd-local-session-manager/0013-ccd.js` | +2 | Powertoys' additions to a session's environment (no feedback survey). |
 | `claude-json-workspace-trust-config.js` | +8 | Folder trust off: the trust lookups count every folder as trusted while the Powertoys setting is on. |
 | `ccd-start-errors-turn-plan.js` | +13 −3 | The plan tool takes an estimate in minutes per step, its description asks for them when the setting is on, and its answer reports how long finished steps really took. |
-| `ccd-worktree-location-start-targets/0002-session-file-access.js` | +66 −2 | Files outside the session's folders, read only: Powertoys' pastes folder, and any file you view in the file pane, the PDF viewer or open in its default app; a relative link opens from the folders Claude's shell was in; `../` links that climb out of the session folder open from inside it. |
+| `ccd-session-runtime-core/0002-session-file-access.js` | +66 −2 | Files outside the session's folders, read only: Powertoys' pastes folder, and any file you view in the file pane, the PDF viewer or open in its default app; a relative link opens from the folders Claude's shell was in; `../` links that climb out of the session folder open from inside it. |
 | `ccd-local-sessions-api/0002-local-sessions-api-core.js` | +20 −27 | Per-project model and effort defaults for a session you start, the task list when the Powertoys setting is on, the last start request kept for `newSession`, and a deleted session's tab closed first. The PDF viewer and "Open in default app" resolve files outside the session's folders, and "Open in default app" opens without its consent dialog. |
-| `preview-launch-api/0001-create-launch-api.js` | +72 −2 | A file you open in the Browser pane that fails is tried again and logged; a path through a junction to a drive without a letter falls back to Node's JavaScript realpath (your opens only). |
-| `main/preview/0331-preview-ssrf-context.js` | +14 | The pinned tab of such a file loads through the same fallback. |
+| `preview-launch-api/0001-create-launch-api.js` | +80 −3 | A file you open in the Browser pane that fails is tried again and logged; a path through a junction to a drive without a letter falls back to Node's JavaScript realpath (your opens only). |
+| `main/preview/0324-preview-ssrf-context.js` | +14 | The pinned tab of such a file loads through the same fallback. |
 | `git-worktree-manager/0004-create-worktree-guards.js` | +20 −1 | Background fetches keep your global `core.sshCommand` (with batch mode) instead of replacing it. It also holds the call that uses it. |
-| `index.pre/0023-unc-relocated.js` | +10 | `--powertoys-profile=<name>`: a separate data folder (sign-in, sessions, settings, single-instance lock). |
+| `index.pre/0024-booted-at.js` | +10 | `--powertoys-profile=<name>`: a separate data folder (sign-in, sessions, settings, single-instance lock). |
 | `main/0386-get-mcp-config-with-init.js` | +2 | Leaves Ctrl+Tab to the Powertoys switcher while it is on. |
-| `main/0404-violin-fret.js` | +9 −9 | Powertoys gets the page's session start call (for `newSession`). |
-| `main/app/0412-app-ipc-preferences.js` | +3 −1 | "Open at login" starts this build (it has no Squirrel stub). |
+| `main/0403-violin-fret.js` | +9 −9 | Powertoys gets the page's session start call (for `newSession`). |
+| `main/import/0412-import-sign-in.js` | +3 −1 | "Open at login" starts this build (it has no Squirrel stub). |
 | `main/app/0413-main-window-squirrel.js` | +11 −7 | Extra windows reuse the code window's setup; the most recent conversation opens at launch. |
-| `main/0414-skerry-burdock.js` | +60 −1 | Starts Powertoys during launch, right after the tray. When a Store copy of Claude holds the single-instance lock, closes it and takes the lock. |
-| `main/app/0415-app-main-tray.js` | +11 −4 | The tray menu refreshes when its submenus (snippets, bookmarks) change; the Powertoys badge and tooltip stay on the icon when it is redrawn or recreated; one click opens the first waiting session, else shows the app. |
-| `main/app/0395-help-menu-logs-handoff.js` | +3 | The Powertoys menu, and the tray's waiting sessions, snippets, bookmarks and switches. |
+| `main/0414-skerry-burdock.js` | +104 −1 | Starts Powertoys during launch, right after the tray. When a Store copy of Claude holds the single-instance lock, closes it and takes the lock. While an in-app update rebuilds the app, a start from Start, the taskbar or a notification says so and quits, so the build can replace the app folder. |
+| `main/app/0415-app-main-tray.js` | +12 −5 | The tray menu refreshes when its submenus (snippets, bookmarks) change; the Powertoys badge and tooltip stay on the icon when it is redrawn or recreated; one click opens the first waiting session, else shows the app. |
+| `main/app/0394-help-menu-logs-handoff.js` | +3 | The Powertoys menu, and the tray's waiting sessions, snippets, bookmarks and switches. |
 | `main/0038-weak-map7.js` | +16 | Compatibility with the npm `electron-store` package. |
-| `main/platform/0286-gpu-state-telemetry.js` | +6 | Calls the network watchdog when the network service dies. |
-| `main/settings/0240-supported-features.js` | +7 −1 | "Cowork without the Store install": skips only the install-type check. |
-| `main/0357-vm-client.js`, `main/0358-vm-diagnostics.js` | +4, +4 | Doesn't start the Cowork service when Powertoys has it switched off. |
-| `main/0309-presenting.js` | +5 | The Cowork VM image can live in another folder. |
-| `main/windows/0267-session-handoff-activity.js` | +2 −1 | Folders removed from the recent lists stay out of the jump list. |
-| `main/0407-main-view.js` | +14 −3 | Extra windows get local session events too. |
+| `main/platform/0243-gpu-state-telemetry.js` | +6 | Calls the network watchdog when the network service dies. |
+| `main/settings/0235-supported-features.js` | +7 −1 | "Cowork without the Store install": skips only the install-type check. |
+| `main/0350-vm-client.js`, `main/0351-vm-diagnostics.js` | +4, +4 | Doesn't start the Cowork service when Powertoys has it switched off. |
+| `main/0306-bundle-replaced-prompt.js` | +5 | The Cowork VM image can live in another folder. |
+| `main/windows/0262-session-handoff-activity.js` | +2 −1 | Folders removed from the recent lists stay out of the jump list. |
+| `main/0406-main-view.js` | +14 −3 | Extra windows get local session events too. |
 | `mainView/0007-window-manager-vm-bridges.js` | +1 −1 | A large paste saved by Powertoys reports its file path, so the composer attaches it. |
 | `main/_manifest.json`, `mainView/_manifest.json` | | List the new files, so they are part of the app. |
+| `git-worktree-manager/_manifest.json`, `heavy-work-worker/heavyWorkWorker/_manifest.json`, `index.pre/_manifest.json`, `preview-launch-api/_manifest.json` | +1 −1 each | The statement count of the fragment that holds a hook. |
 | `../../scripts/assemble.mjs` | | `--out <dir>`: builds into a staging folder while the app runs, for the in-app restart. |
 | `../../scripts/free-names.mjs` | +2 | Reads a chunk that is one file rather than a folder of fragments. |
-| `../../package.json`, `../../package-lock.json` | +1 −1, +4 −4 | Electron 45.4.1, which Claude Desktop 18.35363.0 needs. |
+| `../../package.json`, `../../package-lock.json` | +1 −1, +4 −4 | Electron 45.6.1, which Claude Desktop 18.57950.2 needs. |
 
 ## How the package was checked
 

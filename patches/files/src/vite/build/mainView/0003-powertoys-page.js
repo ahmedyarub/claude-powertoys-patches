@@ -8163,9 +8163,12 @@ function powertoysPageMain() {
  * anything outside itself. A folder a claude://code/new?folder= link opens goes through the page's
  * "external folder" step, which asks "Trust this workspace?" every time unless its web flag
  * ccd_deeplink_trusted_folder_skip_main is on; then it asks the app (LocalSessions.checkStoredTrust) and
- * skips the question for a trusted folder. That flag comes in the bootstrap response's growthbook.features,
- * keyed by the djb2 hash of its name (growthbook.hashing_algorithm); this turns it on there. With folder
- * trust off every folder counts as trusted (claude-json-workspace-trust-config.js), so it never asks.
+ * skips the question for a trusted folder. That flag comes in the bootstrap response's features, keyed by
+ * the unsigned djb2 hash of its name; this turns it on there. With folder trust off every folder counts as
+ * trusted (claude-json-workspace-trust-config.js), so it never asks.
+ * The bootstrap holds them under org_growthbook (the page reads growthbook ?? org_growthbook), evaluated
+ * ({ value, on, off, source, ... }) with hashing_algorithm null (seen 2026-12-10; until then this hook read
+ * only growthbook, expected "djb2" and added a rule entry, and never took effect).
  */
 function powertoysSkipTrustedFolderPromptInMainWorld() {
   let djb2 = (text) => {
@@ -8173,7 +8176,7 @@ function powertoysSkipTrustedFolderPromptInMainWorld() {
     for (let index = 0; index < text.length; index++) {
       hash = ((hash << 5) - hash + text.charCodeAt(index)) | 0;
     }
-    return String(hash);
+    return String(hash >>> 0);
   };
   let flag = djb2("ccd_deeplink_trusted_folder_skip_main");
   let pageFetch = window.fetch;
@@ -8185,12 +8188,15 @@ function powertoysSkipTrustedFolderPromptInMainWorld() {
     }
     try {
       let body = await response.clone().json();
-      let growthbook = body?.growthbook;
-      if (growthbook?.hashing_algorithm !== "djb2" || typeof growthbook.features !== "object" || !growthbook.features) {
-        console.warn("[powertoys] folder trust: the bootstrap has no djb2 growthbook features; the link prompt stays");
+      let growthbook = body?.growthbook ?? body?.org_growthbook;
+      let features = growthbook?.features;
+      if (typeof features !== "object" || !features) {
+        console.warn(
+          `[powertoys] folder trust: the bootstrap's growthbook has no features keyed by name hash; the link prompt stays (bootstrap keys: ${Object.keys(body ?? {}).join(", ")}; growthbook keys: ${Object.keys(growthbook ?? {}).join(", ")}; hashing_algorithm: ${growthbook?.hashing_algorithm})`,
+        );
         return response;
       }
-      growthbook.features[flag] = { defaultValue: true };
+      features[flag] = { value: true, on: true, off: false, source: "force", experiment: null, experimentResult: null, ruleId: null };
       console.info("[powertoys] folder trust: ccd_deeplink_trusted_folder_skip_main on in the bootstrap");
       return new Response(JSON.stringify(body), { status: response.status, statusText: response.statusText, headers: response.headers });
     } catch (caught) {
