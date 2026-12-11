@@ -7917,13 +7917,15 @@ function powertoysPageMain() {
         return;
       }
     }
-    // /rename with no title, from the prompt box being typed in. It used to take the active pane's first
+    // /rename, from the prompt box being typed in: with no title a generated name, with one that title at
+    // once (the page's own handling opens a dialog first). It used to take the active pane's first
     // editor and need the composer's own markers, and in one conversation the bare
     // command went to Claude Code three times without a word (2026-12-04/05); each miss is logged now.
     let typedIn = (code === "Enter" || code === "NumpadEnter") && !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey
       ? deepActiveElement()?.closest?.('.ProseMirror[contenteditable="true"]')
       : null;
-    if (typedIn && renameCommandArg(typedPromptText(typedIn)) === "") {
+    let renameTo = typedIn ? renameCommandArg(typedPromptText(typedIn)) : null;
+    if (typedIn && renameTo !== null) {
       let editor = typedIn;
       // A box outside every pane names the page's session only when there is one pane (not split view).
       let pane = paneOf(editor);
@@ -7939,14 +7941,14 @@ function powertoysPageMain() {
         editor.focus();
         document.execCommand("selectAll");
         document.execCommand("delete");
-        flash("Naming the session…");
+        flash(renameTo ? "Renaming the session…" : "Naming the session…");
         // The name the page's list has now (tabRows may show an earlier /rename's name over it).
         let listed = tabRows.find((row) => row.kind === "code" && row.id === sessionId);
         let stale = autoRenamed.get(sessionId)?.stale ?? listed?.title;
-        call("autoRename", sessionId).then(
+        (renameTo ? call("renameTo", sessionId, renameTo) : call("autoRename", sessionId)).then(
           (title) => {
             flash(`Renamed: ${title}`);
-            log(`/rename: ${sessionId} named; the page's list ${listed ? (stale === title ? "already has that name" : "has the old name") : "has no row for it"} (${tabRows.length} row(s))`);
+            log(`/rename${renameTo ? " <title>" : ""}: ${sessionId} named; the page's list ${listed ? (stale === title ? "already has that name" : "has the old name") : "has no row for it"} (${tabRows.length} row(s))`);
             // The main process has stored the name on the session's tab too; this keeps a stale list row from
             // putting the old one back (syncOpenTabs copies row titles to the stored tabs).
             if (stale !== title) {

@@ -760,15 +760,29 @@ async function powertoysAutoRename(sessionId) {
   if (!title) {
     throw Error(`Couldn't generate a name: ${failures.join("; ")}`);
   }
+  // updateSession also renames the session's tab (powertoysSessionRetitled).
   await manager.updateSession(sessionId, { title });
-  // The session's tab too: the tab strip reads the page's sidebar lists, and a session they don't hold
-  // would keep its stored (old) name. Saved here, the change reaches the page as a tabs event.
-  powertoysTabs.retitle("code", sessionId, title);
   powertoysLog(`renamed ${sessionId} by /rename`);
+  return title;
+}
+// /rename <title>: the session takes the title at once (the page's own handling opens a dialog first).
+// updateSession passes it on to Claude Code and to the session's tab.
+async function powertoysRenameTo(sessionId, title) {
+  let manager = powertoysSessionManager();
+  if (!manager?.sessions.get(sessionId)) {
+    throw Error("Only sessions on this computer can be renamed this way");
+  }
+  title = String(title ?? "").trim().slice(0, 200);
+  if (!title) {
+    throw Error("No title given");
+  }
+  await manager.updateSession(sessionId, { title });
+  powertoysLog(`renamed ${sessionId} by /rename <title>`);
   return title;
 }
 try {
   powertoysHandle("autoRename", (event, sessionId) => powertoysAutoRename(String(sessionId)));
+  powertoysHandle("renameTo", (event, sessionId, title) => powertoysRenameTo(String(sessionId), title));
 } catch (caught) {
   logger.error("[powertoys] registering the rename IPC failed: %o", caught);
 }
@@ -1455,6 +1469,16 @@ function powertoysApplyTaskList(startOptions) {
   powertoysLog("new session: the task list asked for (Powertoys)");
 }
 Object.defineProperty(exports, "powertoysApplyTaskList", { enumerable: true, get: () => powertoysApplyTaskList });
+// A Code session's saved title also goes on its tab (called by the session manager's updateSession, for
+// every rename: /rename with or without a name, the sidebar, automatic titles). The tab strip reads the
+// page's sidebar lists, and a session they don't hold would keep its stored (old) name. The stored change
+// reaches the page as a tabs event.
+function powertoysSessionRetitled(sessionId, title) {
+  if (typeof title === "string" && title) {
+    powertoysTabs.retitle("code", sessionId, title);
+  }
+}
+Object.defineProperty(exports, "powertoysSessionRetitled", { enumerable: true, get: () => powertoysSessionRetitled });
 /**
  * Gives an existing local session the task list from its next message: it is declared, the pinned prompt and tool
  * set are dropped (so the next start builds them with it; the conversation is read again once, without the cache),
