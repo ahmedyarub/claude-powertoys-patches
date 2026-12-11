@@ -6124,6 +6124,34 @@ function powertoysPageMain() {
   let tabRows = [];
   let draggedTab = null; // { kind, id, group } while a tab is dragged
   let tabRowsAt = 0;
+  // Names given by /rename with no title (saved by the main process before it answers), by session id:
+  // { title, stale }. The page's lists, which the tabs read, can keep the old name after such a rename;
+  // the saved name is shown while a row still has the old one. stale is unknown when the list had no row
+  // for the session at the rename: the first row read after it gives it.
+  let autoRenamed = new Map();
+  function readTabRows() {
+    let rows = mainWorld("conversationRows", document.body) ?? tabRows;
+    return rows.map((row) => {
+      let renamed = row.kind === "code" ? autoRenamed.get(row.id) : null;
+      if (!renamed) {
+        return row;
+      }
+      if (renamed.stale === undefined && row.title !== renamed.title) {
+        renamed.stale = row.title;
+      }
+      if (row.title !== renamed.stale) {
+        // The page has the new name (or a later one): its own lists lead again.
+        autoRenamed.delete(row.id);
+        log(`/rename: the page's list has ${row.title === renamed.title ? "the new name" : "another name"} for ${row.id} after ${Math.round((Date.now() - renamed.at) / 1000)} s`);
+        return row;
+      }
+      if (!renamed.noted) {
+        renamed.noted = true;
+        log(`/rename: the page's list still has the old name for ${row.id}; the tab shows the saved one`);
+      }
+      return { ...row, title: renamed.title };
+    });
+  }
   let tabsNode = null;
   // Why the strip is or is not drawn, logged when it changes: it used to vanish without a word (2026-12-07).
   let tabsOutcome = "";
@@ -6573,7 +6601,7 @@ function powertoysPageMain() {
     }
     if (Date.now() - tabRowsAt > 1500) {
       tabRowsAt = Date.now();
-      tabRows = mainWorld("conversationRows", document.body) ?? tabRows;
+      tabRows = readTabRows();
     }
     // The first title bar on screen: the new shell (2026-12-07) keeps a hidden per-pane
     // .epitaxy-titlebar beside its own top bar, and taking the first one found left no strip at all.
@@ -7912,8 +7940,20 @@ function powertoysPageMain() {
         document.execCommand("selectAll");
         document.execCommand("delete");
         flash("Naming the session…");
+        // The name the page's list has now (tabRows may show an earlier /rename's name over it).
+        let listed = tabRows.find((row) => row.kind === "code" && row.id === sessionId);
+        let stale = autoRenamed.get(sessionId)?.stale ?? listed?.title;
         call("autoRename", sessionId).then(
-          (title) => flash(`Renamed: ${title}`),
+          (title) => {
+            flash(`Renamed: ${title}`);
+            log(`/rename: ${sessionId} named; the page's list ${listed ? (stale === title ? "already has that name" : "has the old name") : "has no row for it"} (${tabRows.length} row(s))`);
+            // The main process has stored the name on the session's tab too; this keeps a stale list row from
+            // putting the old one back (syncOpenTabs copies row titles to the stored tabs).
+            if (stale !== title) {
+              autoRenamed.set(sessionId, { title, stale, at: Date.now() });
+            }
+            tabRowsAt = 0;
+          },
           (caught) => flash(caught.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, "")),
         );
         return;

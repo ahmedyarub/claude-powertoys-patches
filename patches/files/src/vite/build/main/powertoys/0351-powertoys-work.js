@@ -761,6 +761,9 @@ async function powertoysAutoRename(sessionId) {
     throw Error(`Couldn't generate a name: ${failures.join("; ")}`);
   }
   await manager.updateSession(sessionId, { title });
+  // The session's tab too: the tab strip reads the page's sidebar lists, and a session they don't hold
+  // would keep its stored (old) name. Saved here, the change reaches the page as a tabs event.
+  powertoysTabs.retitle("code", sessionId, title);
   powertoysLog(`renamed ${sessionId} by /rename`);
   return title;
 }

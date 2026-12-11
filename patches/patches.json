@@ -174,6 +174,106 @@
    ]
   },
   {
+   "path": "scripts/libdiff/apply.mjs",
+   "kind": "edit",
+   "baseSha256": "034d5a0f89d10cf8c01e480d316384cb4dc507a4985c655da6b495091c8795b8",
+   "resultSha256": "f843fa80debde9b6b8b20080388eb8f20628674c66da42d8f6763dc6d7a9030e",
+   "hunks": [
+    {
+     "at": 45,
+     "remove": 0,
+     "add": [
+      [
+       "// Names that kept code still assigns (a release's lazy initialiser that libdiff keeps, 18.57950.2 and 19.9903.1's\n"
+      ],
+      [
+       "// heavy-work worker) cannot be const imports (\"Assignment to constant variable\"): they stay declared with let.\n"
+      ],
+      [
+       "const importLocals = new Set(plan.imports.keys());\n"
+      ],
+      [
+       "const assigned = new Set();\n"
+      ],
+      [
+       "traverse(ast, {\n"
+      ],
+      [
+       "  AssignmentExpression(p) {\n"
+      ],
+      [
+       "    const left = p.node.left;\n"
+      ],
+      [
+       "    if (!t.isIdentifier(left) || !importLocals.has(left.name)) return;\n"
+      ],
+      [
+       "    const top = p.findParent((q) => q.parentPath?.isProgram());\n"
+      ],
+      [
+       "    const binding = p.scope.getBinding(left.name);\n"
+      ],
+      [
+       "    if (top && !removed.has(body.indexOf(top.node)) && (!binding || binding.scope.path.isProgram())) assigned.add(left.name);\n"
+      ],
+      [
+       "  },\n"
+      ],
+      [
+       "});\n"
+      ],
+      [
+       "\n"
+      ]
+     ]
+    },
+    {
+     "at": 49,
+     "remove": 0,
+     "add": [
+      [
+       "  if (assigned.has(local)) continue;\n"
+      ]
+     ]
+    },
+    {
+     "at": 55,
+     "remove": 1,
+     "removeSha256": "e43f975e467705c362948d3f7ebd8f2eb171e0e1e479c8f88c6ee17dd0950ca6",
+     "add": [
+      [
+       "const keptText = assigned.size ? `// Assigned by kept",
+       [
+        55,
+        41,
+        54
+       ],
+       ", so declared here instead of imported.\\nlet ${[...assigned].sort()",
+       [
+        55,
+        103,
+        115
+       ],
+       ";\\n` : '';\n"
+      ],
+      [
+       [
+        55,
+        0,
+        130
+       ],
+       "${kep",
+       [
+        55,
+        124,
+        133
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "path": "scripts/names/applied/release-18.35363.0/missed-18.35363.0.json",
    "kind": "delete",
    "baseSha256": "f3328fbaa3ad0b0103eb5899de8af34501c657c879cb34992dfda932487f42f2"
@@ -6334,7 +6434,7 @@
   {
    "path": "src/vite/build/main/powertoys/0351-powertoys-work.js",
    "kind": "add",
-   "sha256": "bc0257d282966b6040838139f7be4d70a49bb53f4d3587baa6ead138f66338a7"
+   "sha256": "8962ec1a82ae5df718015ec038761d8668477338a654e783f6daeb68e40c2dfd"
   },
   {
    "path": "src/vite/build/main/powertoys/0352-powertoys-flow.js",
@@ -6498,7 +6598,7 @@
   {
    "path": "src/vite/build/mainView/0003-powertoys-page.js",
    "kind": "add",
-   "sha256": "7a184d621810fb79757324eb20cc6ca6b23472706f57723b084dd76ead33e223"
+   "sha256": "2e0fdb47a599229875997b19dd839b3e7d67015f4ff3399712d75b2608235f90"
   },
   {
    "path": "src/vite/build/mainView/0007-window-manager-vm-bridges.js",
