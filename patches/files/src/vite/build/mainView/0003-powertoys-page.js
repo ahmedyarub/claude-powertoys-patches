@@ -6687,10 +6687,15 @@ function powertoysPageMain() {
     noteTabsOutcome(`strip drawn in .${bar.classList.contains("epitaxy-titlebar") ? "epitaxy-titlebar" : "dframe-chrome-title-slot"}: ${list.length} tab(s), ${Math.round(right - left)} px, ${tabRows.length} sidebar row(s) read`);
     if (!tabsNode) {
       tabsNode = element("div", "tabs");
-      // The (vertical) mouse wheel scrolls the strip sideways.
+      // The (vertical) mouse wheel scrolls the open tab preview, else the strip sideways.
       tabsNode.addEventListener(
         "wheel",
         (event) => {
+          if (tabPreviewNode && Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+            tabPreviewNode.scrollTop += event.deltaY;
+            event.preventDefault();
+            return;
+          }
           if (Math.abs(event.deltaY) > Math.abs(event.deltaX) && tabsNode.scrollWidth > tabsNode.clientWidth) {
             tabsNode.scrollLeft += event.deltaY;
             event.preventDefault();

@@ -112,7 +112,7 @@ pastes). Every feature has a switch in the Powertoys settings window (tray menu 
 - **On each tab:**
   - **A preview on hover:** the last answer as Markdown, with model, effort, context, cost, the reason it
     waits, PR checks, task progress and queued prompts, on its own dark slate-blue card (95% opacity by default).
-    It stays open while the pointer is on the tab or on it, and scrolls with the wheel, with no scrollbar.
+    The wheel over the tab scrolls it (no scrollbar); it also stays open while the pointer is on it.
   - **The PR's checks** (✓ passed, ● running, ✗ failed). Clicking the mark opens the PR.
   - **A ⏭N badge** for queued prompts.
 - **Side by side:** drag a tab onto the conversation to open it side by side. The panes then share one tab
