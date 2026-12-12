@@ -141,7 +141,9 @@ pastes). Every feature has a switch in the Powertoys settings window (tray menu 
   limits are settings). It is saved to a file, so the message stays short; Ctrl+Shift+V pastes the text itself.
 - **Link previews:** Slack messages, GitHub PRs and Notion pages linked in a conversation get a card on hover,
   drawn the way each one shows them, in its dark theme, with images. A bare link shows the PR's or page's title,
-  still as a link. The card stays open while the pointer is on it, and scrolls with the wheel.
+  still as a link. The card stays open while the pointer is on it, and scrolls with the wheel. It opens on the
+  side of the link with more room, cut to fit, so it never covers the link; a click on it or Esc closes it until
+  the pointer leaves the link.
   - **Slack:** the thread's first message and its last replies, through Slack Powertoys (it must be running).
     A link to a reply shows that reply, under a "Reply in X's thread · N replies" line.
   - **GitHub:** the PR's description, labels, checks and state, through `gh`, as whichever of your accounts can

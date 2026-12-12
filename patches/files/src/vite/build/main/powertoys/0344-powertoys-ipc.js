@@ -27,9 +27,19 @@ function powertoysBroadcast(channel, payload) {
     }
   }
 }
-// Read synchronously by the page module at preload time (before the page's own scripts).
-electron.ipcMain.on("powertoys:folderTrustDisabled", (event) => {
-  event.returnValue = powertoysIsTrustedSender(event) && powertoysFolderTrustDisabled();
+// Read synchronously by the page module at preload time (before the page's own scripts): the claude.ai web
+// flags, by name, that the page module turns on in the bootstrap before the page reads it.
+electron.ipcMain.on("powertoys:forcedWebGates", (event) => {
+  if (!powertoysIsTrustedSender(event)) {
+    event.returnValue = [];
+    return;
+  }
+  let names = [];
+  if (powertoysFolderTrustDisabled()) {
+    // Folder trust off: links that open a folder skip "Trust this workspace?" (see the page module).
+    names.push("ccd_deeplink_trusted_folder_skip_main");
+  }
+  event.returnValue = names;
 });
 function powertoysHandle(name, handler) {
   electron.ipcMain.handle(`powertoys:${name}`, async (event, ...args) => {
@@ -254,7 +264,7 @@ function powertoysRegisterIpc() {
   powertoysHandle("spellLanguages", () => powertoysSpellLanguagesAvailable());
   powertoysHandle("openSnippetsFile", () => electron.shell.openPath(powertoysSnippetsFile()));
   powertoysHandle("log", (event, message) => {
-    powertoysLog(`page: ${String(message).slice(0, 500)}`);
+    powertoysLog(`page: ${String(message).slice(0, 4000)}`);
   });
 }
 

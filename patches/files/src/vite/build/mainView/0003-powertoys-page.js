@@ -24,12 +24,14 @@ function powertoysPageMain() {
   } catch (caught) {
     log(`copy path: the clipboard hook failed: ${caught?.message ?? caught}`);
   }
-  // Folder trust off (disableFolderTrust): before the page's own scripts run, so its first bootstrap is covered.
-  if (ipc.sendSync("powertoys:folderTrustDisabled") === true) {
+  // Web flags forced on (folder trust off, flags.json webGates): before the page's own scripts run, so its
+  // first bootstrap is covered.
+  let forcedWebGates = ipc.sendSync("powertoys:forcedWebGates");
+  if (Array.isArray(forcedWebGates) && forcedWebGates.length > 0) {
     try {
-      electron.contextBridge.executeInMainWorld({ func: powertoysSkipTrustedFolderPromptInMainWorld, args: [] });
+      electron.contextBridge.executeInMainWorld({ func: powertoysForceWebGatesInMainWorld, args: [forcedWebGates] });
     } catch (caught) {
-      log(`folder trust: the bootstrap hook failed: ${caught?.message ?? caught}`);
+      log(`web flags: the bootstrap hook failed: ${caught?.message ?? caught}`);
     }
   }
   let settings = null;
@@ -2037,12 +2039,14 @@ function powertoysPageMain() {
       return make("div", "lp lp-state", [make("div", "lp-url", url), make("div", "lp-note", entry.state === "loading" ? "Loading the preview…" : `⚠ ${entry.error}`)]);
     }
     let card = entry.data.kind === "github" ? githubCard(entry.data) : entry.data.kind === "notion" ? notionCard(entry.data) : slackCard(entry.data);
-    // Links in the preview open in the browser.
+    // Links in the preview open in the browser; a click anywhere else on it (not ending a text selection) closes it.
     card.addEventListener("click", (event) => {
       let link = event.composedPath().find((each) => each instanceof HTMLAnchorElement && each.href);
       if (link) {
         event.preventDefault();
         call("openUrl", link.href).catch((caught) => flash(caught.message));
+      } else if (getSelection()?.isCollapsed !== false) {
+        dismissLinkHover();
       }
     });
     return card;
@@ -2067,10 +2071,15 @@ function powertoysPageMain() {
       linkHoverNode?.remove();
       let node = linkHoverContent(url, current);
       ui().appendChild(node);
+      // Never over the link (it must stay right-clickable): on the side with more room, cut to fit there.
       let rect = target.getBoundingClientRect();
       node.style.left = `${Math.round(Math.max(16, Math.min(rect.left, innerWidth - node.offsetWidth - 16)))}px`;
-      let below = rect.bottom + 6 + node.offsetHeight <= innerHeight - 8;
-      node.style.top = `${Math.round(below ? rect.bottom + 6 : Math.max(8, rect.top - 6 - node.offsetHeight))}px`;
+      let roomBelow = innerHeight - 8 - (rect.bottom + 6);
+      let roomAbove = rect.top - 6 - 8;
+      let below = node.offsetHeight <= roomBelow || roomBelow >= roomAbove;
+      node.style.boxSizing = "border-box";
+      node.style.maxHeight = `${Math.max(0, Math.floor(Math.min(node.offsetHeight, below ? roomBelow : roomAbove)))}px`;
+      node.style.top = `${Math.round(below ? rect.bottom + 6 : rect.top - 6 - node.offsetHeight)}px`;
       linkHoverNode = node;
     };
     draw();
@@ -2093,6 +2102,29 @@ function powertoysPageMain() {
       linkHoverTimer = setTimeout(() => showLinkHover(target, url), 400);
       // Leaving before the preview shows cancels it; once shown, showLinkHover's watch closes it.
       target.addEventListener("mouseleave", () => linkHoverTarget === target && !linkHoverNode && hideLinkHover(), { once: true });
+    },
+    true,
+  );
+  /** Closes the preview on a click or Esc; it stays closed until the pointer leaves that link. */
+  function dismissLinkHover() {
+    let target = linkHoverTarget;
+    hideLinkHover();
+    if (target?.isConnected && target.matches(":hover")) {
+      linkHoverTarget = target; // the mouseover handler skips the link it is already on
+      target.addEventListener("mouseleave", () => linkHoverTarget === target && !linkHoverNode && (linkHoverTarget = null), { once: true });
+    }
+  }
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.code === "Escape" && linkHoverTarget) {
+        let wasShown = Boolean(linkHoverNode);
+        dismissLinkHover();
+        if (wasShown) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }
     },
     true,
   );
@@ -8124,6 +8156,29 @@ function powertoysPageMain() {
       revealWhenOnScreen(command.sessionId, command.keys ?? [], command.text ?? "");
     }
   });
+  // The main-world bootstrap hook (powertoysForceWebGatesInMainWorld) leaves what it did on the root
+  // element: the page log keeps only warnings, so its outcome reaches main.log from here.
+  let logForcedWebGates = () => {
+    let root = document.documentElement;
+    if (!Array.isArray(forcedWebGates) || forcedWebGates.length === 0 || !root) {
+      return;
+    }
+    let logged = null;
+    let read = () => {
+      let outcome = root.getAttribute("data-powertoys-web-flags");
+      if (outcome && outcome !== logged) {
+        logged = outcome;
+        log(`web flags: ${outcome}`);
+      }
+    };
+    read();
+    new MutationObserver(read).observe(root, { attributes: true, attributeFilter: ["data-powertoys-web-flags"] });
+    setTimeout(() => {
+      if (logged === null) {
+        log(`web flags: no bootstrap seen 30 s after start; asked for ${forcedWebGates.join(", ")}`);
+      }
+    }, 30000);
+  };
   let start = async () => {
     let state = null;
     for (let attempt = 0; !state && attempt < 60; attempt++) {
@@ -8150,6 +8205,7 @@ function powertoysPageMain() {
     collapseSidebarGroupsAtStart();
     refreshKnownModels();
     log(`page module started on ${location.pathname}`);
+    logForcedWebGates();
     // A timer, not requestAnimationFrame: frames stop while the window is covered or minimised.
     let decorate = () => {
       layoutOutlineButtons();
@@ -8202,17 +8258,20 @@ function powertoysPageMain() {
 
 /**
  * Runs in the page's main world, before the page's scripts (contextBridge.executeInMainWorld); must not use
- * anything outside itself. A folder a claude://code/new?folder= link opens goes through the page's
- * "external folder" step, which asks "Trust this workspace?" every time unless its web flag
- * ccd_deeplink_trusted_folder_skip_main is on; then it asks the app (LocalSessions.checkStoredTrust) and
- * skips the question for a trusted folder. That flag comes in the bootstrap response's features, keyed by
- * the unsigned djb2 hash of its name; this turns it on there. With folder trust off every folder counts as
- * trusted (claude-json-workspace-trust-config.js), so it never asks.
- * The bootstrap holds them under org_growthbook (the page reads growthbook ?? org_growthbook), evaluated
- * ({ value, on, off, source, ... }) with hashing_algorithm null (seen 2026-12-10; until then this hook read
- * only growthbook, expected "djb2" and added a rule entry, and never took effect).
+ * anything outside itself. Turns the named claude.ai web flags on in the bootstrap response, which carries
+ * them under org_growthbook (the page reads growthbook ?? org_growthbook), keyed by the unsigned djb2 hash of
+ * the name. Entries came evaluated ({ value, on, off, source, ... }) on 2026-12-10 and without value on
+ * 2026-12-11, so the forced entry carries both value and defaultValue (with no rules); the log names the
+ * keys the server's entries had.
+ * - Folder trust off: ccd_deeplink_trusted_folder_skip_main. A folder a claude://code/new?folder= link opens
+ *   asks "Trust this workspace?" every time unless that flag is on; then the page asks the app
+ *   (LocalSessions.checkStoredTrust), and with folder trust off every folder counts as trusted
+ *   (claude-json-workspace-trust-config.js), so it never asks.
+ * - flags.json webGates: whatever the person forces on from there.
+ * Logs each flag's value before (absent = the server did not send it), so a flag that changes nothing can be
+ * told from one the server never sent.
  */
-function powertoysSkipTrustedFolderPromptInMainWorld() {
+function powertoysForceWebGatesInMainWorld(names) {
   let djb2 = (text) => {
     let hash = 0;
     for (let index = 0; index < text.length; index++) {
@@ -8220,7 +8279,9 @@ function powertoysSkipTrustedFolderPromptInMainWorld() {
     }
     return String(hash >>> 0);
   };
-  let flag = djb2("ccd_deeplink_trusted_folder_skip_main");
+  let flags = names.map((name) => [name, djb2(name)]);
+  // The page module logs this attribute to main.log (the page log keeps only warnings).
+  let report = (outcome) => document.documentElement?.setAttribute("data-powertoys-web-flags", outcome);
   let pageFetch = window.fetch;
   window.fetch = async function (...args) {
     let response = await pageFetch.apply(this, args);
@@ -8233,16 +8294,22 @@ function powertoysSkipTrustedFolderPromptInMainWorld() {
       let growthbook = body?.growthbook ?? body?.org_growthbook;
       let features = growthbook?.features;
       if (typeof features !== "object" || !features) {
-        console.warn(
-          `[powertoys] folder trust: the bootstrap's growthbook has no features keyed by name hash; the link prompt stays (bootstrap keys: ${Object.keys(body ?? {}).join(", ")}; growthbook keys: ${Object.keys(growthbook ?? {}).join(", ")}; hashing_algorithm: ${growthbook?.hashing_algorithm})`,
-        );
+        let outcome = `the bootstrap's growthbook has no features keyed by name hash; not forced: ${names.join(", ")} (bootstrap keys: ${Object.keys(body ?? {}).join(", ")}; growthbook keys: ${Object.keys(growthbook ?? {}).join(", ")}; hashing_algorithm: ${growthbook?.hashing_algorithm})`;
+        console.warn(`[powertoys] web flags: ${outcome}`);
+        report(outcome);
         return response;
       }
-      features[flag] = { value: true, on: true, off: false, source: "force", experiment: null, experimentResult: null, ruleId: null };
-      console.info("[powertoys] folder trust: ccd_deeplink_trusted_folder_skip_main on in the bootstrap");
+      let describe = (entry) =>
+        entry === undefined ? "absent" : "value" in entry ? JSON.stringify(entry.value) : `{${Object.keys(entry).join(" ")}}`;
+      let before = flags.map(([name, hash]) => `${name}=${describe(features[hash])}`);
+      for (let [, hash] of flags) {
+        features[hash] = { value: true, defaultValue: true, on: true, off: false, source: "force", experiment: null, experimentResult: null, ruleId: null };
+      }
+      report(`forced on in the bootstrap (before: ${before.join(", ")})`);
       return new Response(JSON.stringify(body), { status: response.status, statusText: response.statusText, headers: response.headers });
     } catch (caught) {
-      console.warn("[powertoys] folder trust: reading the bootstrap failed", caught);
+      console.warn(`[powertoys] web flags: reading the bootstrap failed; not forced: ${names.join(", ")}`, caught);
+      report(`reading the bootstrap failed (${caught?.message ?? caught}); not forced: ${names.join(", ")}`);
       return response;
     }
   };
