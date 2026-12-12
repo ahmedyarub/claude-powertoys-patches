@@ -138,7 +138,7 @@ const POWERTOYS_DEFAULT_SETTINGS = {
   agentEstimates: true,
   // Folder trust off: every folder counts as trusted, so "Trust this workspace?" never comes up.
   disableFolderTrust: true,
-  tabPreviewOpacity: 80,
+  tabPreviewOpacity: 95,
   // A restart requested here reopens the conversations side by side as they were.
   restoreSplitsAfterRestart: true,
   // { "<project key>": { name, folder, model?, effort? } }: new sessions started in that folder use them.

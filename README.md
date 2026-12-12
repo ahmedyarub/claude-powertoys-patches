@@ -111,7 +111,8 @@ pastes). Every feature has a switch in the Powertoys settings window (tray menu 
     (then the new session's tab takes over).
 - **On each tab:**
   - **A preview on hover:** the last answer as Markdown, with model, effort, context, cost, the reason it
-    waits, PR checks, task progress and queued prompts.
+    waits, PR checks, task progress and queued prompts, on its own dark slate-blue card (95% opacity by default).
+    It stays open while the pointer is on the tab or on it, and scrolls with the wheel, with no scrollbar.
   - **The PR's checks** (✓ passed, ● running, ✗ failed). Clicking the mark opens the PR.
   - **A ⏭N badge** for queued prompts.
 - **Side by side:** drag a tab onto the conversation to open it side by side. The panes then share one tab
@@ -141,7 +142,7 @@ pastes). Every feature has a switch in the Powertoys settings window (tray menu 
   limits are settings). It is saved to a file, so the message stays short; Ctrl+Shift+V pastes the text itself.
 - **Link previews:** Slack messages, GitHub PRs and Notion pages linked in a conversation get a card on hover,
   drawn the way each one shows them, in its dark theme, with images. A bare link shows the PR's or page's title,
-  still as a link. The card stays open while the pointer is on it, and scrolls with the wheel. It opens on the
+  still as a link. The card stays open while the pointer is on it, and scrolls with the wheel (no scrollbar). It opens on the
   side of the link with more room, cut to fit, so it never covers the link; a click on it or Esc closes it until
   the pointer leaves the link.
   - **Slack:** the thread's first message and its last replies, through Slack Powertoys (it must be running).

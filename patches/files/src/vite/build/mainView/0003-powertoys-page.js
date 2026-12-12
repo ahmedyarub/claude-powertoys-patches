@@ -354,13 +354,17 @@ function powertoysPageMain() {
     .tab.group-start { margin-inline-start: 10px; }
     .tab .split-badge { flex: none; font-size: 11px; padding: 0 4px; border-radius: 4px; background: hsl(var(--bg-300, 0 0% 5%)); color: hsl(var(--text-200, 50 9% 87%)); cursor: pointer; }
     .tab .split-badge:hover { background: hsl(var(--bg-400, 0 0% 4%)); }
-    /* Hovering a conversation's tab: its last answer (see showTabPreview). */
-    .tab-preview { position: fixed; z-index: 2147483000; pointer-events: none; width: min(480px, calc(100vw - 32px)); max-height: 55vh; overflow: hidden;
+    /* Hovering a conversation's tab: its last answer (see showTabPreview). It takes the pointer, so the wheel scrolls it, with no scrollbar. */
+    .tab-preview { position: fixed; z-index: 2147483000; pointer-events: auto; width: min(480px, calc(100vw - 32px)); max-height: 55vh; overflow-y: auto; scrollbar-width: none;
       padding: 10px 12px; border-radius: 10px; border: 1px solid hsl(var(--border-300, 52 12% 87%) / 0.25); background: hsl(var(--bg-000, 60 2% 12%));
       color: hsl(var(--text-100, 60 14% 97%)); box-shadow: 0 6px 24px rgb(0 0 0 / 0.45); font-size: 12.5px; line-height: 1.45; }
+    /* Its own dark slate-blue palette (never a light one), so it never reads as part of the conversation's warm grey. */
+    .tab-preview { --bg-000: 222 28% 13%; --bg-300: 224 32% 8%; --text-100: 220 25% 95%; --text-200: 218 18% 84%; --text-300: 216 14% 70%; --text-400: 216 10% 56%;
+      --border-300: 212 45% 62%; --accent-100: 202 85% 66%; }
     /* A link's preview (showLinkHover), in the linked app's dark theme; it takes the pointer, so the wheel scrolls it. */
     .lp { position: fixed; z-index: 2147483000; pointer-events: auto; width: min(640px, calc(100vw - 32px)); max-height: 72vh; overflow-y: auto;
-      border-radius: 12px; box-shadow: 0 16px 48px rgb(0 0 0 / 0.6); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+      border-radius: 12px; box-shadow: 0 16px 48px rgb(0 0 0 / 0.6); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; scrollbar-width: none; }
+    .tab-preview::-webkit-scrollbar, .lp::-webkit-scrollbar { display: none; }
     .lp img { max-width: 100%; height: auto; }
     .lp a { text-decoration: none; cursor: pointer; }
     .lp a:hover { text-decoration: underline; }
@@ -7255,7 +7259,7 @@ function powertoysPageMain() {
     tabPreviewCache.set(row.id, { at: Date.now(), data });
     hideTabPreview();
     let node = element("div", "tab-preview");
-    node.style.opacity = String(Math.min(100, Math.max(20, Number(settings?.tabPreviewOpacity) || 80)) / 100);
+    node.style.opacity = String(Math.min(100, Math.max(20, Number(settings?.tabPreviewOpacity) || 95)) / 100);
     node.appendChild(element("div", "head", row.title || "Untitled"));
     if (sessionNotes[row.id]) {
       node.appendChild(element("div", "note", `✎ ${sessionNotes[row.id]}`));
@@ -7279,7 +7283,7 @@ function powertoysPageMain() {
     let text = data.text.trim();
     if (text) {
       let body = element("div", "body");
-      body.appendChild(markdownNodes(text.length > 1500 ? `${text.slice(0, 1500)}…` : text));
+      body.appendChild(markdownNodes(text.length > 8000 ? `${text.slice(0, 8000)}…` : text));
       node.appendChild(body);
     } else {
       node.appendChild(element("div", "body empty", "No finished answer yet"));
@@ -7289,11 +7293,15 @@ function powertoysPageMain() {
     node.style.left = `${Math.round(Math.max(16, Math.min(rect.left, innerWidth - node.offsetWidth - 16)))}px`;
     node.style.top = `${Math.round(rect.bottom + 6)}px`;
     tabPreviewNode = node;
+    // Open while the pointer is on the tab or on the preview, with a moment to cross the gap between them.
+    let hoveredAt = Date.now();
     tabPreviewWatch = setInterval(() => {
-      if (!tab.isConnected || !tab.matches(":hover")) {
+      if ((tab.isConnected && tab.matches(":hover")) || node.matches(":hover")) {
+        hoveredAt = Date.now();
+      } else if (!tab.isConnected || Date.now() - hoveredAt > 400) {
         hideTabPreview();
       }
-    }, 300);
+    }, 150);
   }
   function tabFor(row, isCurrent, isOnScreen = false) {
     let tab = element("div", `tab${isCurrent ? " current" : isOnScreen ? " onscreen" : ""}${row.kind === "view" ? " view" : ""}`);
