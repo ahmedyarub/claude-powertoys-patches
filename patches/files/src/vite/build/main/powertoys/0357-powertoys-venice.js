@@ -290,6 +290,100 @@ async function powertoysVeniceStart(folder) {
   return true;
 }
 
+// --- Venice sessions in the app ------------------------------------------------------------------
+// A Code session of the desktop's own whose model requests go to the proxy, so it shows everywhere a
+// session does (the page, the phone, notifications). Marked by id before it starts; at every spawn
+// powertoysSessionEnv points it at the proxy instead of the subscription.
+const POWERTOYS_VENICE_SESSIONS = "venice-sessions.json";
+let powertoysVeniceSessionIds = null;
+function powertoysVeniceSessionSet() {
+  powertoysVeniceSessionIds ??= new Set(powertoysReadJson(POWERTOYS_VENICE_SESSIONS, []));
+  return powertoysVeniceSessionIds;
+}
+function powertoysIsVeniceSession(sessionId) {
+  return typeof sessionId === "string" && powertoysVeniceSessionSet().has(sessionId);
+}
+Object.defineProperty(exports, "powertoysIsVeniceSession", { enumerable: true, get: () => powertoysIsVeniceSession });
+function powertoysMarkVeniceSession(sessionId) {
+  powertoysVeniceSessionSet().add(sessionId);
+  powertoysWriteJson(POWERTOYS_VENICE_SESSIONS, [...powertoysVeniceSessionSet()]);
+}
+/** The proxy, started if it isn't running (one start at a time). */
+function powertoysVeniceProxyReady() {
+  let veniceKey = powertoysVeniceApiKey();
+  if (!veniceKey) {
+    return Promise.reject(Error("Set your Venice API key first: setx VENICE_API_KEY <key>"));
+  }
+  powertoysVeniceStarting ??= powertoysVeniceEnsureProxy(veniceKey).finally(() => (powertoysVeniceStarting = null));
+  return powertoysVeniceStarting;
+}
+// The gateway in front of the proxy for in-app sessions. This app hands its sessions the claude.ai sign-in by
+// more than one route, and Claude Code sends that in place of ANTHROPIC_AUTH_TOKEN (seen in the request
+// headers), which LiteLLM refuses. The gateway takes only requests under a secret path, drops whatever
+// credential came with them (so the sign-in goes no further) and forwards with the proxy's own key.
+let powertoysVeniceGatewayServer = null;
+const powertoysVeniceGatewaySecret = powertoysCrypto.randomBytes(18).toString("hex");
+function powertoysVeniceGatewayPort() {
+  return Number(powertoysSetting("veniceProxyPort")) + 1;
+}
+function powertoysVeniceGatewayUrl() {
+  return `http://127.0.0.1:${powertoysVeniceGatewayPort()}/${powertoysVeniceGatewaySecret}`;
+}
+function powertoysVeniceGateway() {
+  if (powertoysVeniceGatewayServer) {
+    return;
+  }
+  let http = require("node:http");
+  let prefix = `/${powertoysVeniceGatewaySecret}`;
+  powertoysVeniceGatewayServer = http.createServer((request, response) => {
+    if (!request.url.startsWith(prefix + "/")) {
+      response.writeHead(404).end();
+      return;
+    }
+    let headers = { ...request.headers, host: `127.0.0.1:${powertoysSetting("veniceProxyPort")}`, authorization: `Bearer ${powertoysVeniceProxyKey()}` };
+    delete headers["x-api-key"];
+    let upstream = http.request(
+      { host: "127.0.0.1", port: powertoysSetting("veniceProxyPort"), method: request.method, path: request.url.slice(prefix.length), headers },
+      (answer) => {
+        response.writeHead(answer.statusCode ?? 502, answer.headers);
+        answer.pipe(response);
+      },
+    );
+    upstream.on("error", (caught) => {
+      if (!response.headersSent) {
+        response.writeHead(502, { "content-type": "application/json" });
+      }
+      response.end(JSON.stringify({ type: "error", error: { type: "api_error", message: `Venice proxy: ${caught.message}` } }));
+    });
+    request.pipe(upstream);
+  });
+  powertoysVeniceGatewayServer.on("error", (caught) => {
+    powertoysWarn(`venice: the gateway on port ${powertoysVeniceGatewayPort()} failed: ${caught.message}`);
+    powertoysVeniceGatewayServer = null;
+  });
+  powertoysVeniceGatewayServer.listen(powertoysVeniceGatewayPort(), "127.0.0.1");
+}
+
+/** A Venice session's environment: the gateway in place of the subscription's sign-in. */
+function powertoysVeniceSessionEnv(env) {
+  let model = powertoysSetting("veniceModel");
+  powertoysVeniceGateway();
+  Object.assign(env, {
+    ANTHROPIC_BASE_URL: powertoysVeniceGatewayUrl(),
+    ANTHROPIC_AUTH_TOKEN: powertoysVeniceProxyKey(),
+    ANTHROPIC_API_KEY: "",
+    CLAUDE_CODE_OAUTH_TOKEN: "",
+    ANTHROPIC_MODEL: model,
+    CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY: "1",
+    ANTHROPIC_DEFAULT_OPUS_MODEL: model,
+    ANTHROPIC_DEFAULT_SONNET_MODEL: model,
+    ANTHROPIC_DEFAULT_HAIKU_MODEL: model,
+    CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS: "1",
+  });
+  // A resumed session after a restart: the proxy may not be up yet; Claude Code retries its first request.
+  powertoysVeniceProxyReady().catch((caught) => powertoysWarn(`venice: ${caught.message}`));
+}
+
 /** The folder a local session works in, or null. */
 function powertoysVeniceSessionFolder(sessionId) {
   let view = sessionId ? powertoysSessionViews.get(sessionId) : null;

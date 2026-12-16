@@ -341,6 +341,7 @@ function powertoysProfileMenuItems() {
 function buildPowertoysTrayMenuItems() {
   let { waiting } = powertoysStatusSnapshot;
   return [
+    ...powertoysRelayAlertMenuItems(), // Local change: the mobile relay's blocked-address alerts (0358)
     ...powertoysPendingPermissionMenuItems(),
     ...(waiting.length
       ? [

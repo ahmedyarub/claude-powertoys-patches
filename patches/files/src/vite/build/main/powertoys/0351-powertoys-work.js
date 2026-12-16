@@ -867,10 +867,14 @@ async function powertoysConnectAllRemoteControl() {
  */
 async function powertoysUnarchiveRemoteSessions(sessionIds) {
   let manager = powertoysSessionManager();
-  let api = getSessionsBridgeClient()?.apiClient;
-  if (!manager || !api) {
-    throw Error("The sessions or the claude.ai sessions client are not ready");
+  // 19.28495.1 removed the sessions bridge client (getSessionsBridgeClient); the Remote Control API client the
+  // release builds per account (createRemoteControlSessionsApi) has the same unarchiveSession.
+  let account = manager ? await powertoysRelayAccount() : null;
+  if (!manager || !account) {
+    throw Error("The sessions or the claude.ai account are not ready");
   }
+  let { createRemoteControlSessionsApi } = require("./remote-control-sessions-api-client.js");
+  let api = createRemoteControlSessionsApi(account.orgId, account.accountId, { mint: false }).client;
   let swept = powertoysReadJson("remote-control-sweep.json", null)?.results ?? {};
   let ids = Array.isArray(sessionIds) && sessionIds.length ? sessionIds : Object.keys(swept).filter((id) => swept[id] === "connected");
   let out = { unarchived: 0, failed: {}, none: 0 };

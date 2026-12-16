@@ -233,8 +233,9 @@ function powertoysNoteLocalSessionsApi(start) {
 }
 Object.defineProperty(exports, "powertoysNoteLocalSessionsApi", { enumerable: true, get: () => powertoysNoteLocalSessionsApi });
 Object.defineProperty(exports, "powertoysNoteStartRequest", { enumerable: true, get: () => powertoysNoteStartRequest });
-/** { folder, text, permissionMode? } -> { sessionId, cliSessionId, cwd }: a new Code session that has been sent `text`. */
-async function powertoysNewSession({ folder, text, permissionMode } = {}) {
+/** { folder, text, permissionMode?, venice?, worktree?, title? } -> { sessionId, cliSessionId, cwd }: a new Code session that has been sent `text`
+ * (on Venice AI through the local proxy when venice is true). */
+async function powertoysNewSession({ folder, text, permissionMode, venice, worktree, title, model, effort } = {}) {
   let cwd = powertoysWindowsPath(String(folder ?? "").trim());
   let prompt = String(text ?? "").trim();
   if (!/^(?:[A-Za-z]:\\|\\\\)/.test(cwd) || !powertoysFs.existsSync(cwd)) {
@@ -252,7 +253,29 @@ async function powertoysNewSession({ folder, text, permissionMode } = {}) {
   }
   let sessionId = `local_${require("node:crypto").randomUUID()}`;
   let request = { ...template.request, cwd, message: prompt, sessionId, powertoysStarted: true, ...(permissionMode && { permissionMode }) };
-  powertoysLog(`new session ${sessionId} in ${cwd}${permissionMode ? ` (${permissionMode})` : ""}`);
+  if (typeof worktree === "boolean") {
+    request.useWorktree = worktree;
+  }
+  if (typeof model === "string" && model) {
+    request.model = model;
+  }
+  if (typeof effort === "string" && effort) {
+    request.effort = effort;
+  }
+  if (typeof title === "string" && title.trim()) {
+    request.title = title.trim();
+  }
+  if (venice === true) {
+    await powertoysVeniceProxyReady();
+    powertoysMarkVeniceSession(sessionId);
+    request.model = powertoysSetting("veniceModel");
+    request.fastMode = false;
+    // Auto mode's classifier would run on the Venice model too; a Venice session asks unless told otherwise.
+    if (!permissionMode) {
+      request.permissionMode = "default";
+    }
+  }
+  powertoysLog(`new ${venice === true ? "Venice " : ""}session ${sessionId} in ${cwd}${permissionMode ? ` (${permissionMode})` : ""}`);
   let failure = null;
   template.start(request).catch((caught) => {
     powertoysWarn(`new session ${sessionId} failed to start: ${caught.message}`);
