@@ -278,6 +278,8 @@ function initPowertoys() {
     powertoysWatchRestartRequests();
     powertoysStartWork();
     powertoysStartFlow();
+    powertoysStartMobileRelay(); // Local change: the phone app's relay (0358)
+    powertoysStartReviewWatch(); // Local change: review sessions for GitHub review requests (0359)
     powertoysContinueAfterRestart().catch((caught) => powertoysWarn(`continue after restart failed: ${caught.message}`));
     powertoysEvents.on("settings", (settings) => {
       powertoysBroadcast("powertoys:settings", settings);

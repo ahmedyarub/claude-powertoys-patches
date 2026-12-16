@@ -6811,7 +6811,7 @@ function powertoysPageMain() {
       let empty = draftEmpty && !pinnedTabs.some((tab) => key(tab) === DRAFT_VIEW);
       if (sent || empty) {
         log(sent ? "tabs: the draft was sent; closing the New session tab" : "tabs: left an empty New session page; closing its tab");
-        call("tabs", "close", "view", DRAFT_VIEW.slice("view:".length)).catch((caught) => log(`tabs: closing failed: ${caught.message}`));
+        call("tabs", "close", "view", DRAFT_VIEW.slice("view:".length), sent ? "the draft was sent" : "left an empty New session page").catch((caught) => log(`tabs: closing failed: ${caught.message}`));
       }
     }
     previousTabKey = current;
@@ -6899,7 +6899,7 @@ function powertoysPageMain() {
     if (which === "others" && key(row) !== current) {
       openConversation(row);
     }
-    call("tabs", "closeMany", closing.map((other) => ({ kind: other.kind, id: other.id }))).catch((caught) => log(`tabs: closing failed: ${caught.message}`));
+    call("tabs", "closeMany", closing.map((other) => ({ kind: other.kind, id: other.id })), `tab menu: Close ${which === "others" ? "other tabs" : which === "right" ? "tabs to the right" : "finished tabs"}`).catch((caught) => log(`tabs: closing failed: ${caught.message}`));
   }
   // --- Side by side as one tab -----------------------------------------------------------------------
   /** The tabs as the strip shows them: without the side conversations of the split on screen. */
@@ -6947,12 +6947,12 @@ function powertoysPageMain() {
     let others = list.filter((each) => key(each) !== gone && !(each.kind === "view" && key(each) === current));
     log(`tabs: session ${sessionId} is being deleted${row ? "; closing its tab" : ""}`);
     if (row) {
-      closeTab(row);
+      closeTab(row, "its session was deleted");
     } else if (current === gone) {
       openConversation(others[0] ?? { kind: "view", id: DRAFT_VIEW.slice("view:".length) });
     }
   }
-  function closeTab(row) {
+  function closeTab(row, cause) {
     let { list, current, key } = tabsWanted();
     let index = list.findIndex((other) => key(other) === key(row));
     if (key(row) === current) {
@@ -6965,7 +6965,7 @@ function powertoysPageMain() {
       // The last tab: a new conversation, else the closed one stays on screen and its tab comes back.
       openConversation(neighbour ?? { kind: "view", id: DRAFT_VIEW.slice("view:".length) });
     }
-    call("tabs", "close", row.kind, row.id).catch((caught) => log(`tabs: closing failed: ${caught.message}`));
+    call("tabs", "close", row.kind, row.id, cause).catch((caught) => log(`tabs: closing failed: ${caught.message}`));
   }
   /**
    * The floating sidebar's strip in the top bar (dframe-chrome-peek-band) covers the bar's left part
@@ -7403,14 +7403,14 @@ function powertoysPageMain() {
       close.addEventListener("mousedown", (event) => {
         event.preventDefault();
         event.stopPropagation();
-        closeTab(row);
+        closeTab(row, "its × button");
       });
       tab.appendChild(close);
     }
     tab.addEventListener("mousedown", (event) => {
       if (event.button === 1) {
         event.preventDefault();
-        closeTab(row);
+        closeTab(row, "middle click");
       }
     });
     // A click opens it; a drag (which never ends in a click) moves it.
@@ -7471,7 +7471,7 @@ function powertoysPageMain() {
       let items = [
         { label: "Open", onClick: () => openConversation(row) },
         { label: "Open in new window", onClick: () => call("openWindow", ROUTES[row.kind]?.(row.id)).catch((caught) => flash(caught.message)) },
-        { label: "Close tab", onClick: () => closeTab(row) },
+        { label: "Close tab", onClick: () => closeTab(row, "tab menu: Close tab") },
         { label: "Close other tabs", onClick: () => closeTabsExcept(row, "others") },
         { label: "Close tabs to the right", onClick: () => closeTabsExcept(row, "right") },
         { label: "Close finished tabs (read, not working or waiting)", onClick: () => closeTabsExcept(row, "finished") },
@@ -7958,7 +7958,7 @@ function powertoysPageMain() {
       let row = list.find((other) => key(other) === current);
       if (row) {
         swallow(event);
-        closeTab(row);
+        closeTab(row, "Ctrl+W");
         return;
       }
     }

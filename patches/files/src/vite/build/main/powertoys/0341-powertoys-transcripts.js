@@ -711,6 +711,11 @@ function powertoysTranscriptWorkerMain() {
         if (Number.isInteger(input.start) && list[input.start - 1]) {
           setStatus(list[input.start - 1], "in_progress", at);
         }
+      } else if (block.name === "mcp__ccd_turn__wrap_up" && todos.source === "plan") {
+        // Wrapping up a turn checks off the app's plan, as the app's own task list does.
+        for (let item of todos.items.values()) {
+          setStatus(item, "completed", at);
+        }
       } else if (block.name === "TaskCreate" && typeof input.subject === "string" && input.subject) {
         if ([...todos.items.values()].every((item) => item.status === "completed")) {
           todos.items = new Map();

@@ -153,6 +153,12 @@ const POWERTOYS_DEFAULT_SETTINGS = {
   veniceProxyPort: 4100,
   veniceLiteLlmPath: "litellm",
   veniceAutoContinue: 100,
+  // Review requests (0359-powertoys-review-watch.js): a new session reviews each pull request that asks this account for a review.
+  reviewWatch: false,
+  reviewWatchAccount: "",
+  reviewWatchOrg: "",
+  reviewWatchFolder: "",
+  reviewWatchIntervalSeconds: 60,
 };
 
 /**
@@ -273,6 +279,16 @@ const POWERTOYS_SETTINGS_SECTIONS = [
     ],
   },
   {
+    title: "Review requests",
+    items: [
+      { key: "reviewWatch", label: "When a GitHub pull request asks the account below for a review, a new session reviews it and reports only its major issues (it posts nothing to GitHub or Slack)", type: "switch" },
+      { key: "reviewWatchAccount", label: "GitHub account (signed in to gh)", type: "text" },
+      { key: "reviewWatchOrg", label: "GitHub organization", type: "text" },
+      { key: "reviewWatchFolder", label: "Folder holding the clones (<folder>\\<repo>; the session gets a worktree of it)", type: "text" },
+      { key: "reviewWatchIntervalSeconds", label: "Check every … seconds (takes effect after a restart)", type: "number", min: 30, max: 3600 },
+    ],
+  },
+  {
     title: "Venice AI",
     items: [
       { key: "veniceButton", label: "A \"V\" button beside the sidebar's settings button starts Claude Code on Venice AI in a terminal (your key: setx VENICE_API_KEY <key>; only Venice's uncensored models)", type: "switch" },
@@ -388,9 +404,12 @@ function powertoysNormalizeSessionPaths(session) {
 }
 Object.defineProperty(exports, "powertoysNormalizeSessionPaths", { enumerable: true, get: () => powertoysNormalizeSessionPaths });
 /** What Powertoys adds to a Claude Code session's environment (ccd-local-session-manager, at spawn). */
-function powertoysSessionEnv(env) {
+function powertoysSessionEnv(env, sessionId) {
   if (powertoysSetting("hideSurvey") !== false) {
     env.CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY = "1";
+  }
+  if (powertoysIsVeniceSession(sessionId)) {
+    powertoysVeniceSessionEnv(env);
   }
 }
 Object.defineProperty(exports, "powertoysSessionEnv", { enumerable: true, get: () => powertoysSessionEnv });
@@ -645,9 +664,10 @@ const powertoysTabs = {
       data.open = valid(next?.open).filter((tab) => !data.pinned.some((other) => powertoysSameTab(other, tab)));
     });
   },
-  /** Closes a tab, pinned or not, and remembers it for reopen. */
-  close(kind, id) {
-    return powertoysChangeTabs((data) => {
+  /** Closes a tab, pinned or not, and remembers it for reopen; `cause` (what closed it) goes to the log. */
+  close(kind, id, cause) {
+    let closed = null;
+    let result = powertoysChangeTabs((data) => {
       let tab = { kind, id };
       // Where it was (its list and place in it), so reopening puts it back there.
       let pinnedAt = data.pinned.findIndex((other) => powertoysSameTab(other, tab));
@@ -658,17 +678,20 @@ const powertoysTabs = {
       if (closing) {
         data.closed = [...data.closed.filter((other) => !powertoysSameTab(other, tab)), closing].slice(-POWERTOYS_CLOSED_TABS_KEPT);
       }
+      closed = closing;
     });
+    powertoysLog(`tabs: closed ${closed ? `'${closed.title}'` : "(not open)"} ${kind}:${id}, by ${cause || "an unnamed caller"}`);
+    return result;
   },
   /** Closes several tabs ([{ kind, id }]), each remembered for reopen like a single close. */
-  closeMany(tabs) {
+  closeMany(tabs, cause) {
     let data = powertoysReadTabs();
     for (let tab of Array.isArray(tabs) ? tabs : []) {
       if (tab && typeof tab.kind === "string" && typeof tab.id === "string") {
-        data = powertoysTabs.close(tab.kind, tab.id);
+        data = powertoysTabs.close(tab.kind, tab.id, cause);
       }
     }
-    powertoysLog(`tabs: closed ${Array.isArray(tabs) ? tabs.length : 0} at once`);
+    powertoysLog(`tabs: closed ${Array.isArray(tabs) ? tabs.length : 0} at once, by ${cause || "an unnamed caller"}`);
     return data;
   },
   /** Reopens the most recently closed tab that is not open again already; returns it, or null. */
