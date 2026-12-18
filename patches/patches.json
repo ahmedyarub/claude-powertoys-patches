@@ -81,7 +81,7 @@
   {
    "path": "powertoys-mobile/mobile-relay-ext.js",
    "kind": "add",
-   "sha256": "c37103593d51d1c37af1b09ceaa2ee1aecbd53307d56da120145df0a7ee18a03"
+   "sha256": "e2a6678df2eeaf8cdc849ae21b513384e7cafcfbe8fb84cc068b0efbb0bf57f1"
   },
   {
    "path": "scripts/assemble.mjs",
@@ -173,6 +173,106 @@
       ],
       [
        "  if (git('ls-tree', '--name-only', ref, `src/vite/build/${rel}`).trim()) return git('show', `${ref}:src/vite/build/${rel}`);\n"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "path": "scripts/libdiff/apply.mjs",
+   "kind": "edit",
+   "baseSha256": "034d5a0f89d10cf8c01e480d316384cb4dc507a4985c655da6b495091c8795b8",
+   "resultSha256": "f843fa80debde9b6b8b20080388eb8f20628674c66da42d8f6763dc6d7a9030e",
+   "hunks": [
+    {
+     "at": 45,
+     "remove": 0,
+     "add": [
+      [
+       "// Names that kept code still assigns (a release's lazy initialiser that libdiff keeps, 18.57950.2 and 19.9903.1's\n"
+      ],
+      [
+       "// heavy-work worker) cannot be const imports (\"Assignment to constant variable\"): they stay declared with let.\n"
+      ],
+      [
+       "const importLocals = new Set(plan.imports.keys());\n"
+      ],
+      [
+       "const assigned = new Set();\n"
+      ],
+      [
+       "traverse(ast, {\n"
+      ],
+      [
+       "  AssignmentExpression(p) {\n"
+      ],
+      [
+       "    const left = p.node.left;\n"
+      ],
+      [
+       "    if (!t.isIdentifier(left) || !importLocals.has(left.name)) return;\n"
+      ],
+      [
+       "    const top = p.findParent((q) => q.parentPath?.isProgram());\n"
+      ],
+      [
+       "    const binding = p.scope.getBinding(left.name);\n"
+      ],
+      [
+       "    if (top && !removed.has(body.indexOf(top.node)) && (!binding || binding.scope.path.isProgram())) assigned.add(left.name);\n"
+      ],
+      [
+       "  },\n"
+      ],
+      [
+       "});\n"
+      ],
+      [
+       "\n"
+      ]
+     ]
+    },
+    {
+     "at": 49,
+     "remove": 0,
+     "add": [
+      [
+       "  if (assigned.has(local)) continue;\n"
+      ]
+     ]
+    },
+    {
+     "at": 55,
+     "remove": 1,
+     "removeSha256": "e43f975e467705c362948d3f7ebd8f2eb171e0e1e479c8f88c6ee17dd0950ca6",
+     "add": [
+      [
+       "const keptText = assigned.size ? `// Assigned by kept",
+       [
+        55,
+        41,
+        54
+       ],
+       ", so declared here instead of imported.\\nlet ${[...assigned].sort()",
+       [
+        55,
+        103,
+        115
+       ],
+       ";\\n` : '';\n"
+      ],
+      [
+       [
+        55,
+        0,
+        130
+       ],
+       "${kep",
+       [
+        55,
+        124,
+        133
+       ]
       ]
      ]
     }
@@ -6371,7 +6471,7 @@
   {
    "path": "src/vite/build/main/powertoys/0340-powertoys-store.js",
    "kind": "add",
-   "sha256": "c0cf62b40b1a816c8bb4eb892ae7c99f72ec586eaed0dfb209da2cb8731b9ca4"
+   "sha256": "38f12cfed2cf4cc5a508ae9755ec48f30ca1aab9a8bbdf7d94ac599bc33bf913"
   },
   {
    "path": "src/vite/build/main/powertoys/0341-powertoys-transcripts.js",
@@ -6381,7 +6481,7 @@
   {
    "path": "src/vite/build/main/powertoys/0342-powertoys-sessions.js",
    "kind": "add",
-   "sha256": "a2c03e70c5636d1da34d1e9a0c5aa9606e13cc13983c2b8ff567ff33746897b3"
+   "sha256": "ec43d1d547851a6b501af7f51a64bbc9d2804f69af4d4e367f220927e4cd2aee"
   },
   {
    "path": "src/vite/build/main/powertoys/0343-powertoys-hotkeys-menus.js",
@@ -6391,7 +6491,7 @@
   {
    "path": "src/vite/build/main/powertoys/0344-powertoys-ipc.js",
    "kind": "add",
-   "sha256": "cca5d6ad46deee9b348454fc3c0b25ed1a06c0d93240d12ffbb2c0a4aa1a86f8"
+   "sha256": "22e784201d42cddfe056d09ccafe67388961644f5ee0c92e4e21e344edce526a"
   },
   {
    "path": "src/vite/build/main/powertoys/0345-powertoys-system.js",
@@ -6416,7 +6516,7 @@
   {
    "path": "src/vite/build/main/powertoys/0351-powertoys-work.js",
    "kind": "add",
-   "sha256": "0ea3f9470bdbc5dd5993a31e131a04b23aad0381152b45d11aceb437bc91a885"
+   "sha256": "a11459ddf20064104d5731d4f4c102671ff5980b5d88a4b0d2baf921b21638cd"
   },
   {
    "path": "src/vite/build/main/powertoys/0352-powertoys-flow.js",
@@ -6528,7 +6628,7 @@
   {
    "path": "src/vite/build/mainView/0003-powertoys-page.js",
    "kind": "add",
-   "sha256": "db10e3fdf347857e5fe1bb30ea61712600356e7ed7540e1358b1108f793c52d3"
+   "sha256": "cc2e1c02cd15ca73d6f76e92812ad6f786073d5a604c490f16d135a4e099faac"
   },
   {
    "path": "src/vite/build/mainView/0007-window-manager-vm-bridges.js",

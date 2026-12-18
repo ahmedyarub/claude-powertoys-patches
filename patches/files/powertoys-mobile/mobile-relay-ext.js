@@ -457,6 +457,8 @@ function toItems(messages) {
         else if (block?.type === "thinking" && block.thinking) out.push({ k: "think", id: `${message.uuid}:${index}`, text: clip(block.thinking, 4000) });
         else if (block?.type === "tool_use" && /__wrap_up$/.test(block.name ?? "")) out.push(nextStep(block));
         else if (block?.type === "tool_use" && /__mark_chapter$/.test(block.name ?? "")) out.push({ k: "chapter", id: block.id, text: String(block.input?.title ?? ""), name: String(block.input?.summary ?? "") });
+        // Files sent to the user (the desktop draws them as cards): the phone draws them as cards that open its viewer.
+        else if (block?.type === "tool_use" && /(^|__)SendUserFile$/.test(block.name ?? "")) out.push({ k: "files", id: block.id, text: String(block.input?.caption ?? ""), files: (Array.isArray(block.input?.files) ? block.input.files : []).map(String) });
         else if (block?.type === "tool_use") out.push({ k: "tool", id: block.id, name: block.name, sum: clip(toolSummary(block.input), 300) });
       });
     } else if (message.type === "result") {
@@ -817,8 +819,12 @@ function listDir(ctx, sessionId, rel) {
     })
     .sort((a, b) => (a.dir === b.dir ? a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) : a.dir ? -1 : 1));
 }
+/** A file the phone names: inside the session's folder when relative, as given when absolute (as /m/file takes it). */
+function namedFile(ctx, sessionId, wanted) {
+  return path.isAbsolute(String(wanted ?? "")) ? path.resolve(String(wanted)) : insideCwd(ctx, sessionId, wanted);
+}
 function readFile(ctx, sessionId, rel) {
-  let full = insideCwd(ctx, sessionId, rel);
+  let full = namedFile(ctx, sessionId, rel);
   let size = fs.statSync(full).size;
   let fd = fs.openSync(full, "r");
   let buffer = Buffer.alloc(Math.min(size, 400 * 1024));
@@ -887,6 +893,11 @@ const MEDIA_TYPES = {
   ".mp4": "video/mp4", ".m4v": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm", ".mkv": "video/x-matroska", ".avi": "video/x-msvideo",
   ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".wav": "audio/wav", ".ogg": "audio/ogg", ".flac": "audio/flac",
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".pdf": "application/pdf",
+  ".svg": "image/svg+xml", ".ico": "image/x-icon", ".bmp": "image/bmp",
+  // The phone's HTML viewer loads a page's own styles, scripts and fonts through this route.
+  ".html": "text/html; charset=utf-8", ".htm": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".csv": "text/csv; charset=utf-8", ".xml": "application/xml; charset=utf-8",
+  ".woff": "font/woff", ".woff2": "font/woff2", ".ttf": "font/ttf", ".otf": "font/otf",
 };
 
 // --- Terminal: a shell in the session's folder through the desktop's own terminal manager. Its key is
@@ -969,8 +980,8 @@ async function clipSet(ctx, p) {
 
 // --- Open a file at a line in the desktop's editor (its own editor choice).
 async function openEditor(ctx, p) {
-  let full = insideCwd(ctx, p.id, p.path);
-  let editors = (await call(ctx, "LocalSessions", "getInstalledEditors", cwdOf(ctx, p.id)).catch(() => [])) ?? [];
+  let full = namedFile(ctx, p.id, p.path);
+  let editors = (await call(ctx, "LocalSessions", "getInstalledEditors", p.id ? cwdOf(ctx, p.id) : path.dirname(full)).catch(() => [])) ?? [];
   let editor = p.editor ?? editors[0]?.type ?? editors[0]?.id ?? editors[0];
   return await call(ctx, "LocalSessions", "openInEditor", full, editor, Number(p.line) || undefined, undefined, undefined);
 }
@@ -1096,6 +1107,13 @@ const OPS = {
     return { items: toItems(messages), hasMore: page?.hasMore === true, first: messages[0]?.uuid ?? null };
   },
   send: (ctx, p) => {
+    // "/rename" and "/rename <title>" do what they do typed on the desktop: the session is named there, by the
+    // desktop (its list, its tab, Claude Code and the phone all take it). Sent on as text, Claude Code renamed only
+    // its own transcript and the desktop and the phone kept the old name (2026-12-16).
+    let rename = /^\/rename(?:\s+([\s\S]*\S))?\s*$/.exec(String(p.text ?? "").trim());
+    if (rename && !(Array.isArray(p.images) && p.images.length)) {
+      return (rename[1] ? pt(ctx, "renameTo", p.id, rename[1]) : pt(ctx, "autoRename", p.id)).then((title) => ({ renamed: title }));
+    }
     // Pictures come as raw bytes (p.blob, one after another, sizes in p.images); the desktop's own call takes base64.
     let offset = 0;
     let images = Array.isArray(p.images) && p.blob
@@ -1114,6 +1132,8 @@ const OPS = {
   model: (ctx, p) => call(ctx, "LocalSessions", "setModel", p.id, String(p.model)),
   effort: (ctx, p) => call(ctx, "LocalSessions", "setEffort", p.id, String(p.effort)),
   mute: (ctx, p) => pt(ctx, "muteSession", p.id, p.muted === true),
+  // The session the phone has on screen (renewed while it stays; on: false when it leaves): read, never waiting.
+  viewing: (ctx, p) => pt(ctx, "phoneViewing", String(p.id), p.on !== false),
   // A user message's actions, as the desktop shows them under it: fork from it, rewind to it (edit), retry it.
   fork: async (ctx, p) => (await call(ctx, "LocalSessions", "forkSession", p.id, undefined, p.at))?.sessionId ?? null,
   rewind: (ctx, p) => call(ctx, "LocalSessions", "rewindV2", p.id, p.at),

@@ -6165,8 +6165,21 @@ function powertoysPageMain() {
   // the saved name is shown while a row still has the old one. stale is unknown when the list had no row
   // for the session at the rename: the first row read after it gives it.
   let autoRenamed = new Map();
+  // Why no sidebar row was read, logged when it changes: 0 rows left the tabs without project colors
+  // for three days with nothing in the log but the count (2026-12-15..18).
+  let noRowsReason = "";
   function readTabRows() {
     let rows = mainWorld("conversationRows", document.body) ?? tabRows;
+    if (Array.isArray(rows) && rows.length === 0) {
+      let reason = String(mainWorld("conversationRowsProbe", document.body) ?? "the probe failed");
+      if (reason !== noRowsReason) {
+        noRowsReason = reason;
+        log(`tabs: no sidebar row read: ${reason}`);
+      }
+    } else if (noRowsReason) {
+      noRowsReason = "";
+      log(`tabs: sidebar rows read again: ${rows.length}`);
+    }
     return rows.map((row) => {
       let renamed = row.kind === "code" ? autoRenamed.get(row.id) : null;
       if (!renamed) {
@@ -8422,52 +8435,89 @@ function powertoysMainWorldOperation(operation, marker, argument) {
     }
     return titles;
   }
-  if (operation === "conversationRows") {
-    let root = fiberOf(document.getElementById("root")?.firstElementChild ?? target);
-    while (root?.return) {
-      root = root.return;
+  if (operation === "conversationRows" || operation === "conversationRowsProbe") {
+    // The React roots to search, from the app's #root and from the sidebar's own rows: since claude.ai's
+    // release of 2026-12-15 the walk from #root alone found no row (the tabs lost their project colors).
+    // The sidebar list hands its rows on as ctx.allRows, or as allRows itself.
+    let starts = {
+      root: document.getElementById("root")?.firstElementChild,
+      row: document.querySelector("[data-row-key]"),
+      header: document.querySelector("[data-group-header], [data-sidebar-group-label]"),
+      target,
+    };
+    let roots = new Map(); // FiberRoot -> the start that reached it
+    for (let [name, node] of Object.entries(starts)) {
+      let fiber = fiberOf(node);
+      while (fiber?.return) {
+        fiber = fiber.return;
+      }
+      let fiberRoot = fiber?.stateNode;
+      if (fiberRoot?.current && !roots.has(fiberRoot)) {
+        roots.set(fiberRoot, name);
+      }
     }
     let rows = new Map();
-    let stack = root ? [root] : [];
+    let walked = 0;
+    // Lists found (how many rows they held), and rows read from a rendered row's own session prop.
+    let found = { ctx: 0, props: 0, listRows: 0, sessionProps: 0 };
+    let addRow = (row) => {
+      let kind = row?.ref?.kind;
+      let id = row?.ref?.id;
+      if (typeof kind !== "string" || typeof id !== "string" || rows.has(`${kind}:${id}`)) {
+        return false;
+      }
+      rows.set(`${kind}:${id}`, {
+        kind,
+        id,
+        title: String(row.title ?? ""),
+        isStarred: row.isStarred === true,
+        isRunning: row.isRunning === true || row.isResponding === true,
+        pending: row.hasPendingApproval === true,
+        unread: row.isUnread === true,
+        liveStatus: String(row.liveStatus ?? ""),
+        updatedAt: Number(row.updatedAtMs) || 0,
+        hasError: row.hasError === true,
+        project: (() => {
+          let data = row.source?.data;
+          let repo = data?.repoInfo;
+          let folder = typeof data?.cwd === "string" ? data.cwd : "";
+          if (repo?.owner && repo?.name) {
+            return { key: `${repo.owner}/${repo.name}`.toLowerCase(), name: String(repo.name), folder };
+          }
+          // E:/x and E:\x are one project (a session a claude:// link started can have either).
+          if (/^(?:[A-Za-z]:[\\/]|[\\/]{2}[^\\/])/.test(folder)) {
+            folder = folder.replace(/\//g, "\\").replace(/(?<!^[A-Za-z]:)\\+$/, "");
+          }
+          return folder ? { key: folder.toLowerCase(), name: folder.replace(/[\\/]+$/, "").split(/[\\/]/).pop(), folder } : null;
+        })(),
+      });
+      return true;
+    };
+    let stack = [...roots.keys()].map((fiberRoot) => fiberRoot.current);
     while (stack.length) {
       let fiber = stack.pop();
-      let all = fiber.memoizedProps?.ctx?.allRows;
-      if (Array.isArray(all)) {
+      walked++;
+      let props = fiber.memoizedProps;
+      let all = Array.isArray(props?.ctx?.allRows) ? props.ctx.allRows : Array.isArray(props?.allRows) ? props.allRows : null;
+      if (all) {
+        found[Array.isArray(props?.ctx?.allRows) ? "ctx" : "props"]++;
+        found.listRows += all.length;
         for (let row of all) {
-          let kind = row?.ref?.kind;
-          let id = row?.ref?.id;
-          if (typeof kind === "string" && typeof id === "string" && !rows.has(`${kind}:${id}`)) {
-            rows.set(`${kind}:${id}`, {
-              kind,
-              id,
-              title: String(row.title ?? ""),
-              isStarred: row.isStarred === true,
-              isRunning: row.isRunning === true || row.isResponding === true,
-              pending: row.hasPendingApproval === true,
-              unread: row.isUnread === true,
-              liveStatus: String(row.liveStatus ?? ""),
-              updatedAt: Number(row.updatedAtMs) || 0,
-              hasError: row.hasError === true,
-              project: (() => {
-                let data = row.source?.data;
-                let repo = data?.repoInfo;
-                let folder = typeof data?.cwd === "string" ? data.cwd : "";
-                if (repo?.owner && repo?.name) {
-                  return { key: `${repo.owner}/${repo.name}`.toLowerCase(), name: String(repo.name), folder };
-                }
-                // E:/x and E:\x are one project (a session a claude:// link started can have either).
-                if (/^(?:[A-Za-z]:[\\/]|[\\/]{2}[^\\/])/.test(folder)) {
-                  folder = folder.replace(/\//g, "\\").replace(/(?<!^[A-Za-z]:)\\+$/, "");
-                }
-                return folder ? { key: folder.toLowerCase(), name: folder.replace(/[\\/]+$/, "").split(/[\\/]/).pop(), folder } : null;
-              })(),
-            });
-          }
+          addRow(row);
         }
+      }
+      // A sidebar row is drawn as <Row session={row}>: rows in collapsed groups are not drawn, so this only
+      // adds to the lists above.
+      if (props?.session?.source && addRow(props.session)) {
+        found.sessionProps++;
       }
       for (let child = fiber.child; child; child = child.sibling) {
         stack.push(child);
       }
+    }
+    if (operation === "conversationRowsProbe") {
+      let reached = Object.entries(starts).map(([name, node]) => `${name} ${node ? (fiberOf(node) ? "fiber" : "no fiber") : "none"}`);
+      return `${rows.size} row(s); starts: ${reached.join(", ")}; ${roots.size} React root(s) (${[...roots.values()].join(", ")}), ${walked} fiber(s) walked; lists with ctx.allRows ${found.ctx}, with allRows ${found.props}, holding ${found.listRows} row(s); ${found.sessionProps} row(s) only from a drawn row's session prop`;
     }
     return [...rows.values()];
   }

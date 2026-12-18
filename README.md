@@ -25,22 +25,26 @@ patches/patches.json        the patch manifest: every file, its hashes and its e
 patches/files/...           files that are entirely new (written for Powertoys), copied in as they are
 ```
 
-`patches/patches.json` lists 61 files:
+`patches/patches.json` lists 69 files:
 
-- **20 new files** (`"kind": "add"`), all written for Powertoys:
-  - `src/vite/build/main/powertoys/0340` … `0357`: the main-process half (settings and stores, the transcript
+- **23 new files** (`"kind": "add"`), all written for Powertoys:
+  - `src/vite/build/main/powertoys/0340` … `0359`: the main-process half (settings and stores, the transcript
     reader worker, session status, hotkeys and menus, IPC, system integration, extra windows, notifications
-    inbox, restart, the newer features, link previews, the token use dashboard and Venice AI sessions).
+    inbox, restart, the newer features, link previews, the token use dashboard, Venice AI sessions, the mobile
+    relay for the Claude Powertoys phone app, and the review watch).
+  - `powertoys-mobile/mobile-relay-ext.js`: the relay's hot-reloaded half, the phone app's API (sessions,
+    transcripts, live events, permission answers, which conversation the phone has on screen).
   - `src/vite/build/mainView/0003-powertoys-page.js`: the in-page half (tabs, switcher, panels, keys, the
     windows Powertoys draws inside the app).
   - `scripts/restart-and-continue.mjs`, `scripts/swap-and-launch.mjs`, `scripts/check-syntax.mjs`:
     restarting the app from inside it, then continuing the session.
   - `scripts/powertoys-command.mjs`: asks the running app, from a session, to do what a page action does
     (add the task list to a session, connect every session to Remote Control) or queue a prompt in one.
-- **41 edits** (`"kind": "edit"`) to the app's own files: the small hooks that call into
+- **44 edits** (`"kind": "edit"`) to the app's own files: the small hooks that call into
   Powertoys, a rewrite of the Windows notification code, the build manifests (the new files, and statement counts), and the
   Electron version in `package.json`.
   They are described one by one [below](#every-change-to-the-apps-own-files).
+- **2 deletions** (`"kind": "delete"`): name lists of earlier releases this build no longer uses.
 
 ## How the patches avoid containing Claude Desktop's code
 
