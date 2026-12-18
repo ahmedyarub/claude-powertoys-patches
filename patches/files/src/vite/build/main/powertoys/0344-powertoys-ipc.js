@@ -127,6 +127,14 @@ function powertoysRegisterIpc() {
     dispatcher?.dispatchNavigate(`/epitaxy/${encodeURIComponent(sessionId)}`);
     return !!dispatcher;
   });
+  // The phone app (through the relay) reports the session it has on screen, renewed while it stays there.
+  powertoysHandle("phoneViewing", (event, sessionId, on) => {
+    if (typeof sessionId !== "string" || !/^[\w-]+$/.test(sessionId)) {
+      throw Error("bad session id");
+    }
+    powertoysSetPhoneViewing(sessionId, on !== false);
+    return true;
+  });
   powertoysHandle("openPath", (event, routePath) => {
     // A conversation, or a page that has a tab of its own (New session "/epitaxy", New chat, Settings, …).
     if (typeof routePath !== "string" || !/^\/(?:(?:epitaxy|chat|project)(?:\/[\w%.-]+){0,2}|new|projects|recents|settings(?:\/[\w%.-]+)*)\/?$/.test(routePath)) {

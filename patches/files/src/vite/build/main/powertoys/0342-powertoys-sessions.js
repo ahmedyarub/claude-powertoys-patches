@@ -8,9 +8,9 @@
 //   working    – a turn is running;  idle – anything else.
 // A session whose PR's checks failed after the person last had it on screen waits too ("CI failed").
 // Each waiting session says why (powertoysWaitReason): a question, a permission, an error, finished.
-// The session on screen while the window is focused never counts as waiting. Turns that ended
-// before the app started are not "new". Cloud and remote-control sessions are not in the local
-// manager; they appear in the Ctrl+Tab list from the recently-used record, without a state.
+// The session on screen while the window is focused, or on the phone app (which reports it), never
+// counts as waiting. Turns that ended before the app started are not "new". Cloud and remote-control
+// sessions are not in the local manager; they appear in the Ctrl+Tab list from the recently-used record, without a state.
 // ---------------------------------------------------------------------------------------------
 const POWERTOYS_STARTED_AT = Date.now();
 const powertoysSessionViews = new Map(); // local sessionId -> formatted session (formatSessionForEvent)
@@ -55,15 +55,35 @@ function powertoysNoteRecent(sessionId, title) {
   }, 2000);
 }
 
-/** The session ids on screen (the primary route and the focused pane), when the window is in front. */
+/** Sessions the phone app has on screen: sessionId -> ms its report runs out (it renews it while it shows one). */
+const powertoysPhoneViewing = new Map();
+const POWERTOYS_PHONE_VIEW_LEASE_MS = 45000;
+/** The phone shows a session (on) or stopped showing it; it counts as on screen, so its replies are read. */
+function powertoysSetPhoneViewing(sessionId, on) {
+  if (on) {
+    powertoysPhoneViewing.set(sessionId, Date.now() + POWERTOYS_PHONE_VIEW_LEASE_MS);
+  } else {
+    powertoysPhoneViewing.delete(sessionId);
+  }
+  powertoysRecomputeStatus();
+}
+/** The session ids on screen: the phone's, and (when the window is in front) the primary route and the focused pane. */
 function powertoysSessionsOnScreen() {
+  let now = Date.now();
+  let ids = [];
+  for (let [id, until] of powertoysPhoneViewing) {
+    if (until > now) {
+      ids.push(id);
+    } else {
+      powertoysPhoneViewing.delete(id);
+    }
+  }
   let window2 = mainWindow;
   if (!window2 || window2.isDestroyed() || !window2.isVisible() || !window2.isFocused()) {
-    return [];
+    return ids;
   }
-  let ids = [];
   let routeId = powertoysRouteSessionId();
-  if (routeId) {
+  if (routeId && !ids.includes(routeId)) {
     ids.push(routeId);
   }
   let focused = getFocusedCodeSessionId();
@@ -228,6 +248,8 @@ function powertoysStartSessionTracking() {
     manager.on("queryCompleted", (sessionId) => {
       powertoysTurnEndedAt.set(sessionId, Date.now());
       powertoysScheduleStatus();
+      // A session with an automatic name gets one after its first turn, and again once a ticket is found for it.
+      setTimeout(() => powertoysAutoNameAfterTurn(sessionId).catch((caught) => powertoysWarn(`naming ${sessionId} after its turn failed: ${caught?.message ?? caught}`)), 3000);
       // The next queued prompt, once the session has settled (a permission prompt or an error holds it).
       // A turn queued on its own model first returns the session to its model.
       powertoysRestoreTurnModel(sessionId)

@@ -59,6 +59,8 @@ const POWERTOYS_DEFAULT_SETTINGS = {
   messageTimes: true,
   // The ticket's status follows its PR: the session that owns the PR moves it, with its Notion tools.
   autoTicketStatus: true,
+  // A session with an automatic name is named again after its first turn and once a ticket is found for it.
+  autoNameSessions: true,
   ticketStatusOnReady: "Code Review Pending",
   ticketStatusOnMerged: "Deployed (Dev)",
   // { "ISS": "E:\\…\\project" }: the folder a ticket's new session starts in (else the current tab's project).
@@ -255,6 +257,7 @@ const POWERTOYS_SETTINGS_SECTIONS = [
       { key: "contextNudgeTokens", label: "Context size past which a finished task (commit, push, PR, release) brings a nudge to compact or start fresh, and the tab marks an expired cache (every reply re-reads all of it; 0 = off)", type: "number", min: 0, max: 2000000 },
       { key: "tabContextSize", label: "Show each conversation's context size on its tab", type: "switch" },
       { key: "autoTicketStatus", label: "Move a session's Notion ticket when its PR is marked ready or merged (the session does it, with its Notion tools)", type: "switch" },
+      { key: "autoNameSessions", label: "Name sessions automatically after their first turn and when a ticket is found: the ticket's ID and title, else what the conversation is about (one side question each time; names given by hand stay)", type: "switch" },
       { key: "ticketStatusOnReady", label: "…status when the PR is ready for review", type: "text" },
       { key: "ticketStatusOnMerged", label: "…status when the PR is merged", type: "text" },
       { key: "notificationsStayOnScreen", label: "Notifications stay on screen until dismissed (they then show through Do Not Disturb and Focus)", type: "switch" },
@@ -324,6 +327,7 @@ const POWERTOYS_SWITCHES = [
   ["foldTitleBarButtons", "Title bar buttons in the ⋯ menu"],
   ["needsInputHotkey", "Sessions waiting for you (global hotkey)"],
   ["newSessionHotkey", "New session in a recent folder (global hotkey)"],
+  ["autoNameSessions", "Name sessions automatically (ticket, else subject)"],
 ];
 
 function powertoysDir() {
