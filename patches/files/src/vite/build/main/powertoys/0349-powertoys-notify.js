@@ -123,6 +123,64 @@ function powertoysInboxAnswer(entryId, kind, value) {
   powertoysEvents.emit("inbox");
   return powertoysInboxList();
 }
+/**
+ * The person has the session on screen, here or on the phone: what its notifications told of is read. A permission or
+ * question still waiting for its answer stays as it is.
+ */
+function powertoysInboxMarkSessionRead(sessionId) {
+  let read = 0;
+  for (let entry of powertoysInbox) {
+    if (entry.sessionId === sessionId && entry.state === "shown" && !entry.requestId) {
+      entry.state = "read";
+      read++;
+    }
+  }
+  if (read > 0) {
+    powertoysLog(`inbox: ${read} notification(s) of session ${sessionId} read`);
+    powertoysEvents.emit("inbox");
+  }
+}
+/**
+ * Mark everything as read (the sidebar's session menu, the tray menu): every Code session is marked read in the sidebar
+ * through the page's own set_unread command (as its sidebar tool sends it), the replies Powertoys counts as new are seen,
+ * and the inbox's notifications are read. A permission or question still waiting stays as it is, and the page leaves a
+ * session in a hidden section unread (it refuses, so it does not drop out of sight).
+ */
+async function powertoysMarkEverythingRead() {
+  let now = Date.now();
+  // Archived sessions are not in the sidebar's lists (their section is hidden, so the page would refuse them).
+  let sessionIds = [...powertoysSessionViews.values()].filter((view) => !view.isArchived).map((view) => view.sessionId);
+  for (let sessionId of sessionIds) {
+    powertoysSeenAt.set(sessionId, now);
+  }
+  let notifications = 0;
+  for (let entry of powertoysInbox) {
+    if (entry.state === "shown" && !entry.requestId) {
+      entry.state = "read";
+      notifications++;
+    }
+  }
+  if (notifications > 0) {
+    powertoysEvents.emit("inbox");
+  }
+  powertoysScheduleStatus();
+  let { powertoysSendSidebarCommand } = require("./ccd-host-core.js");
+  let marked = 0;
+  let refused = [];
+  for (let sessionId of sessionIds) {
+    let result = await powertoysSendSidebarCommand({ kind: SidebarCommandKind.SetUnread, sessionId, unread: false });
+    if (result.ok) {
+      marked += result.changedCount ?? 0;
+    } else {
+      refused.push(`${powertoysSessionTitle(powertoysSessionViews.get(sessionId) ?? { sessionId })}: ${result.error ?? "no reason given"}`);
+    }
+  }
+  powertoysLog(`marked everything read: ${marked} session(s) in the sidebar, ${notifications} notification(s); ${refused.length} left unread`);
+  for (let line of refused) {
+    powertoysWarn(`mark everything read: ${line}`);
+  }
+  return { sessions: marked, notifications, leftUnread: refused.length };
+}
 function powertoysInboxClear() {
   for (let index = powertoysInbox.length - 1; index >= 0; index--) {
     if (!powertoysInboxAnswerable(powertoysInbox[index])) {
@@ -230,6 +288,9 @@ try {
     }
     if (operation === "clear") {
       return powertoysInboxClear();
+    }
+    if (operation === "markEverythingRead") {
+      return powertoysMarkEverythingRead();
     }
     throw Error(`unknown inbox operation ${operation}`);
   });

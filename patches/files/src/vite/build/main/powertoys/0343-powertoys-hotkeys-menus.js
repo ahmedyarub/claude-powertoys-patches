@@ -360,6 +360,10 @@ function buildPowertoysTrayMenuItems() {
     { label: "Token use dashboard…", click: () => powertoysOpenDashboard().catch((caught) => powertoysWarn(`dashboard: ${caught.message}`)) },
     { label: "Archived sessions…", click: () => powertoysCommandMainView({ type: "openArchived" }) },
     { label: "Notification inbox…", click: () => powertoysCommandMainView({ type: "openInbox" }) },
+    {
+      label: "Mark everything as read",
+      click: () => powertoysMarkEverythingRead().catch((caught) => powertoysWarn(`mark everything read failed: ${caught.message}`)),
+    },
     { label: "Workspaces", submenu: powertoysWorkspaceMenuItems() },
     { label: "Quick send…", click: () => powertoysOpenQuickSend().catch((caught) => powertoysWarn(caught.message)) },
     { label: "New Venice session in", submenu: powertoysVeniceMenuItems() },

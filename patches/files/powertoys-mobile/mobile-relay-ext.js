@@ -729,10 +729,17 @@ async function chatSend(ctx, input, emit) {
       else if (event.type === "error") emit({ t: "werror", cid: id, error: event.error?.message ?? "error" });
     }
   }
-  if (created) {
-    web(ctx, "POST", `/api/organizations/${org}/chat_conversations/${id}/title`, { message_content: String(input.text ?? ""), recent_titles: [] }).catch(() => {});
-  }
   emit({ t: "wend", cid: id });
+  // A new chat is named after its first reply, as the web page does; the phone reloads its list once the name exists.
+  if (created) {
+    try {
+      let titled = await web(ctx, "POST", `/api/organizations/${org}/chat_conversations/${id}/title`, { message_content: String(input.text ?? ""), recent_titles: [] });
+      ctx.log(`relay: chat ${id} named ${JSON.stringify(titled?.title ?? titled?.name ?? null)}`);
+      emit({ t: "wtitle", cid: id });
+    } catch (caught) {
+      ctx.warn(`relay: naming chat ${id} failed: ${caught.message}`);
+    }
+  }
   return { id };
 }
 

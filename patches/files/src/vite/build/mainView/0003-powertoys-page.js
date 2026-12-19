@@ -4281,6 +4281,47 @@ function powertoysPageMain() {
     releaseFocus = holdFocus(search, () => manager !== null && !state.renaming);
   }
 
+  // --- Mark everything as read -------------------------------------------------------------------
+  // The page's session menu (right-click a session in the sidebar, or its ⋯ button) has Mark as read / Mark as
+  // unread and Archive; "Mark everything as read" goes after the first, styled like it. The main process marks
+  // every session read through the page's own sidebar command and reads the notifications too.
+  function decorateSessionMenus() {
+    for (let menu of document.querySelectorAll('[role="menu"]')) {
+      if (menu.hasAttribute("data-closed") || menu.querySelector("[data-powertoys-read-all]")) {
+        continue;
+      }
+      let items = [...menu.querySelectorAll('[role="menuitem"]')];
+      let readItem = items.find((item) => /^Mark as (un)?read$/.test(item.textContent.trim()));
+      if (!readItem || !items.some((item) => /^(Un)?archive$/.test(item.textContent.trim()))) {
+        continue;
+      }
+      let item = readItem.cloneNode(true);
+      item.removeAttribute("id");
+      item.removeAttribute("data-highlighted");
+      item.setAttribute("data-powertoys-read-all", "");
+      let label = [...item.querySelectorAll("span, div")].reverse().find((node) => node.textContent.trim() === readItem.textContent.trim() && node.children.length === 0);
+      (label ?? item).textContent = "Mark everything as read";
+      item.addEventListener("pointerenter", () => {
+        menu.querySelectorAll("[data-highlighted]").forEach((other) => other.removeAttribute("data-highlighted"));
+        item.setAttribute("data-highlighted", "");
+      });
+      item.addEventListener("pointerleave", () => item.removeAttribute("data-highlighted"));
+      item.addEventListener("click", async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        menu.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
+        try {
+          let { sessions, notifications, leftUnread } = await call("inbox", "markEverythingRead");
+          flash(`Marked ${sessions} session${sessions === 1 ? "" : "s"} and ${notifications} notification${notifications === 1 ? "" : "s"} read${leftUnread ? ` (${leftUnread} in hidden sections left unread)` : ""}`);
+        } catch (caught) {
+          flash("Couldn't mark everything read");
+          log(`mark everything read failed: ${caught.message}`);
+        }
+      });
+      readItem.after(item);
+    }
+  }
+
   // --- "Open in" your own apps ---------------------------------------------------------------------
   // The page's Open-in menu (Open in VS Code / Cursor / …, Show in Explorer) lists a fixed set of
   // editors; the apps in openin.json are added to it, with the file's path from the menu's props.
@@ -8245,6 +8286,7 @@ function powertoysPageMain() {
         highlightCommandResults();
         updateStatusBar();
         decorateOpenInMenus();
+        decorateSessionMenus();
         decorateTitleBars();
         foldTitleBarButtons();
         decorateRewindButtons();

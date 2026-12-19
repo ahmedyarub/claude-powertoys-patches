@@ -62,6 +62,12 @@ const POWERTOYS_PHONE_VIEW_LEASE_MS = 45000;
 function powertoysSetPhoneViewing(sessionId, on) {
   if (on) {
     powertoysPhoneViewing.set(sessionId, Date.now() + POWERTOYS_PHONE_VIEW_LEASE_MS);
+    // Seen on the phone: the desktop's pop-ups about its replies go, as when the session is opened here (main view's
+    // focus handler). The phone renews this while it shows the session, so one shown meanwhile goes at the next report.
+    Promise.all([
+      notificationService.closeIdleNotificationForSession(sessionId),
+      notificationService.closeNotificationIfShownThisRun(`scheduled-${sessionId}`),
+    ]).catch((caught) => powertoysLog(`phone viewing: closing the notifications of ${sessionId} failed: ${caught?.stack ?? caught}`));
   } else {
     powertoysPhoneViewing.delete(sessionId);
   }
@@ -151,6 +157,7 @@ function powertoysRecomputeStatus() {
   let onScreen = powertoysSessionsOnScreen();
   for (let id of onScreen) {
     powertoysSeenAt.set(id, now);
+    powertoysInboxMarkSessionRead(id);
   }
   let waiting = [];
   let working = [];
