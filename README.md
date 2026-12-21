@@ -25,7 +25,7 @@ patches/patches.json        the patch manifest: every file, its hashes and its e
 patches/files/...           files that are entirely new (written for Powertoys), copied in as they are
 ```
 
-`patches/patches.json` lists 69 files:
+`patches/patches.json` lists 67 files:
 
 - **23 new files** (`"kind": "add"`), all written for Powertoys:
   - `src/vite/build/main/powertoys/0340` … `0359`: the main-process half (settings and stores, the transcript
@@ -33,14 +33,16 @@ patches/files/...           files that are entirely new (written for Powertoys),
     inbox, restart, the newer features, link previews, the token use dashboard, Venice AI sessions, the mobile
     relay for the Claude Powertoys phone app, and the review watch).
   - `powertoys-mobile/mobile-relay-ext.js`: the relay's hot-reloaded half, the phone app's API (sessions,
-    transcripts, live events, permission answers, which conversation the phone has on screen).
+    transcripts, live events, permission answers and agent questions, which conversation the phone has on screen,
+    each session's status for the fleet view, workflow progress, metric alerts, git and PRs, 3D models, search,
+    artifacts and scheduled tasks).
   - `src/vite/build/mainView/0003-powertoys-page.js`: the in-page half (tabs, switcher, panels, keys, the
     windows Powertoys draws inside the app).
   - `scripts/restart-and-continue.mjs`, `scripts/swap-and-launch.mjs`, `scripts/check-syntax.mjs`:
     restarting the app from inside it, then continuing the session.
   - `scripts/powertoys-command.mjs`: asks the running app, from a session, to do what a page action does
     (add the task list to a session, connect every session to Remote Control) or queue a prompt in one.
-- **44 edits** (`"kind": "edit"`) to the app's own files: the small hooks that call into
+- **42 edits** (`"kind": "edit"`) to the app's own files: the small hooks that call into
   Powertoys, a rewrite of the Windows notification code, the build manifests (the new files, and statement counts), and the
   Electron version in `package.json`.
   They are described one by one [below](#every-change-to-the-apps-own-files).
@@ -78,7 +80,7 @@ nothing of that file is in the patch. The patcher reconstructs the edited file f
 
 ## What the patches apply to
 
-The patches are for **Claude Desktop 19.39161.4 for Windows**, laid out as the paths in `patches.json` show.
+The patches are for **Claude Desktop 19.39161.7 for Windows**, laid out as the paths in `patches.json` show.
 Every edited file is checked by SHA-256, so the patches apply only to byte-identical files and refuse anything
 else.
 
@@ -409,9 +411,7 @@ Each hook is marked `Local change` in the patched code.
 | `mainView/0007-window-manager-vm-bridges.js` | +1 −1 | A large paste saved by Powertoys reports its file path, so the composer attaches it. |
 | `main/_manifest.json`, `mainView/_manifest.json` | | List the new files, so they are part of the app. |
 | `ccd-host-core/_manifest.json` | +1 −1 | The statement count of the fragment that holds a hook. |
-| `../../scripts/assemble.mjs` | | `--out <dir>`: builds into a staging folder while the app runs, for the in-app restart. |
-| `../../scripts/free-names.mjs` | +2 | Reads a chunk that is one file rather than a folder of fragments. |
-| `../../package.json`, `../../package-lock.json` | +1 −1, +4 −4 | Electron 45.7.0, which Claude Desktop 19.39161.4 needs. |
+| `../../package.json`, `../../package-lock.json` | +1 −1, +4 −4 | Electron 45.7.0, which Claude Desktop 19.39161.7 needs. |
 
 ## How the package was checked
 

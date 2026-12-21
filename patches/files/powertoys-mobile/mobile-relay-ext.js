@@ -347,6 +347,26 @@ function queueOf(ctx, sessionId) {
   }).filter((entry) => entry.id);
 }
 
+// What the fleet view shows of a session, from the manager's record (checked live 2026-12-21): postTurnSummary holds
+// status_category (completed / blocked / review_ready / ...), status_detail and needs_action; a side session's parent is
+// displayParentSessionId, dispatchParentId or attachedParentIdOf; pending requests live on permissionBroker.
+function fleetOf(ctx, sessionId) {
+  let manager = ctx.sessionManager?.();
+  let record = manager?.sessions?.get(sessionId);
+  if (!record) return {};
+  let summary = record.postTurnSummary ?? {};
+  let error = record.error ? String(record.error.message ?? record.error) : "";
+  return {
+    status: String(summary.status_category ?? ""),
+    detail: String(summary.status_detail ?? ""),
+    needs: String(summary.needs_action ?? ""),
+    parent: record.displayParentSessionId ?? record.dispatchParentId ?? manager.attachedParentIdOf?.(sessionId) ?? "",
+    forkedFrom: record.forkedFromSessionId ?? "",
+    error: clip(error, 200),
+    pending: (manager.permissionBroker?.getPendingRequestsForSession(sessionId) ?? []).length,
+  };
+}
+
 async function sessionList(ctx) {
   let all = await call(ctx, "LocalSessions", "getAll");
   let state = await pt(ctx, "getState").catch(() => null);
@@ -383,6 +403,8 @@ async function sessionList(ctx) {
         prs: (session.prs ?? []).map((pr) => ({ number: pr.number ?? pr.prNumber, url: pr.url ?? pr.htmlUrl, state: pr.state ?? "" })),
         todos: todos.map((todo) => ({ text: todo.content, status: todo.status, est: todo.estimate ?? 0, started: todo.startedAt ?? 0, done: todo.doneAt ?? 0 })),
         reason: extra.reason ?? "",
+        // The fleet view: the desktop's own after-turn summary, its parent (side sessions), its pending requests.
+        ...fleetOf(ctx, session.sessionId),
       };
     }),
   );
@@ -438,6 +460,7 @@ function nextStep(block) {
 /** The transcript's SDK messages as the phone's items: user, text, think, tool, next, result, end. */
 function toItems(messages) {
   let out = [];
+  let snapshots = new Map(); // tool_use_id of a `cad ... snapshot` command -> true
   for (let message of messages) {
     if (!message || message.isSidechain || message.parent_tool_use_id) continue;
     if (message.type === "user") {
@@ -445,6 +468,12 @@ function toItems(messages) {
       if (Array.isArray(content) && content.some((block) => block?.type === "tool_result")) {
         for (let block of content) {
           if (block?.type === "tool_result") out.push({ k: "result", id: block.tool_use_id, err: block.is_error === true, text: clip(textOf(block.content) || (typeof block.content === "string" ? block.content : ""), 1500), imgs: imageRefs(block.content, block.tool_use_id) });
+          // A CAD Viewer snapshot (`cad <type> snapshot`): the PNGs it wrote become a picture card, as files sent to you.
+          if (block?.type === "tool_result" && snapshots.has(block.tool_use_id) && block.is_error !== true) {
+            let text = textOf(block.content) || (typeof block.content === "string" ? block.content : "");
+            let pngs = [...new Set([...text.matchAll(/(?:[A-Za-z]:[\\/]|\/)[^\s"'<>|*?]+?\.png\b/g)].map((m) => m[0]))].slice(0, 8);
+            if (pngs.length) out.push({ k: "files", id: `${block.tool_use_id}:snapshot`, text: "CAD snapshot", files: pngs });
+          }
         }
         continue;
       }
@@ -459,7 +488,10 @@ function toItems(messages) {
         else if (block?.type === "tool_use" && /__mark_chapter$/.test(block.name ?? "")) out.push({ k: "chapter", id: block.id, text: String(block.input?.title ?? ""), name: String(block.input?.summary ?? "") });
         // Files sent to the user (the desktop draws them as cards): the phone draws them as cards that open its viewer.
         else if (block?.type === "tool_use" && /(^|__)SendUserFile$/.test(block.name ?? "")) out.push({ k: "files", id: block.id, text: String(block.input?.caption ?? ""), files: (Array.isArray(block.input?.files) ? block.input.files : []).map(String) });
-        else if (block?.type === "tool_use") out.push({ k: "tool", id: block.id, name: block.name, sum: clip(toolSummary(block.input), 300) });
+        else if (block?.type === "tool_use") {
+          if (/^(Bash|PowerShell)$/.test(block.name ?? "") && /\bcad(?:\.exe)?\s+\S+\s+snapshot\b/.test(String(block.input?.command ?? ""))) snapshots.set(block.id, true);
+          out.push({ k: "tool", id: block.id, name: block.name, sum: clip(toolSummary(block.input), 300) });
+        }
       });
     } else if (message.type === "result") {
       out.push({ k: "end", id: message.uuid, err: message.is_error === true, ms: message.duration_ms ?? 0 });
@@ -506,6 +538,17 @@ function watchUpdates() {
   }
 }
 watchUpdates();
+
+/** A tool permission request still waiting in any local session, as the session manager holds it (with its input). */
+function pendingRequest(ctx, requestId) {
+  let manager = ctx.sessionManager();
+  for (let record of manager?.sessions?.values?.() ?? []) {
+    for (let pending of manager.permissionBroker?.getPendingRequestsForSession(record.sessionId) ?? []) {
+      if (pending.requestId === requestId) return pending;
+    }
+  }
+  return null;
+}
 
 async function routeMobile(ctx, request, response, url) {
   let route = url.pathname;
@@ -606,6 +649,38 @@ async function routeMobile(ctx, request, response, url) {
         return true;
       }
       ctx.json(response, 200, { ok: true, result: result ?? null });
+      return true;
+    }
+  }
+  // An agent's question (AskUserQuestion) that is still waiting: GET gives its questions; POST { answers: [one per
+  // question: a label or typed text, or for a multi-select question a list of them] } answers it as the in-app card
+  // does (answers keyed by question text; "[No preference]" skips one).
+  if (parts[1] === "question" && parts[2]) {
+    let requestId = decodeURIComponent(parts[2]);
+    let pending = pendingRequest(ctx, requestId);
+    if (!pending || pending.toolName !== "AskUserQuestion") {
+      ctx.json(response, 404, { error: "that question is no longer waiting" });
+      return true;
+    }
+    let questions = Array.isArray(pending.input?.questions) ? pending.input.questions : [];
+    if (request.method === "GET") {
+      ctx.json(response, 200, { requestId, sessionId: pending.sessionId, questions });
+      return true;
+    }
+    if (request.method === "POST") {
+      let answers = (await readJson()).answers;
+      let text = (value) => typeof value === "string" && value.trim() !== "";
+      let valid = (answer, question) =>
+        text(answer) || (question.multiSelect === true && Array.isArray(answer) && answer.length > 0 && answer.every(text));
+      if (!Array.isArray(answers) || answers.length !== questions.length || answers.some((answer, index) => !valid(answer, questions[index]))) {
+        ctx.json(response, 400, { error: `one answer per question (${questions.length})` });
+        return true;
+      }
+      let updatedInput = { questions, answers: Object.fromEntries(questions.map((question, index) => [question.question, question.multiSelect === true && !Array.isArray(answers[index]) ? [answers[index]] : answers[index]])) };
+      ctx.log(`relay: question ${requestId}: answering from the phone`);
+      await call(ctx, "LocalSessions", "respondToToolPermission", requestId, "once", updatedInput);
+      ctx.log(`relay: question ${requestId} answered from the phone`);
+      ctx.json(response, 200, { ok: true });
       return true;
     }
   }
@@ -849,6 +924,485 @@ function saveUpload(p) {
   if (!p.blob) throw Error("no file bytes");
   fs.writeFileSync(full, p.blob);
   return full;
+}
+
+// A video clip from the phone (already uploaded): ffmpeg takes one frame a second (at most 30, 960 px wide), and the
+// frames go to the session with the message, as pictures, with the clip's path so Claude can look further.
+async function sendClip(ctx, p) {
+  let clip = String(p.path ?? "");
+  if (!clip || !fs.existsSync(clip)) throw Error("the clip is not on the desktop");
+  let dir = `${clip}.frames`;
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  await new Promise((resolve, reject) => {
+    require("child_process").execFile("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", clip, "-vf", "fps=1,scale='min(960,iw)':-2", "-frames:v", "30", "-q:v", "4", path.join(dir, "f%02d.jpg")],
+      { windowsHide: true, timeout: 120000 }, (error, _out, stderr) => (error ? reject(Error(`ffmpeg: ${String(stderr || error.message).trim().slice(0, 300)}`)) : resolve()));
+  });
+  let frames = fs.readdirSync(dir).filter((name) => name.endsWith(".jpg")).sort();
+  if (!frames.length) throw Error("ffmpeg took no frames from the clip");
+  let images = frames.map((name, i) => ({ base64: fs.readFileSync(path.join(dir, name)).toString("base64"), mimeType: "image/jpeg", filename: `frame-${i + 1}s.jpg` }));
+  let note = `Video clip from my phone: ${clip} (${frames.length} frames attached, one a second; all frames in ${dir}).`;
+  let text = [String(p.text ?? "").trim(), note].filter(Boolean).join("\n\n");
+  await call(ctx, "LocalSessions", "sendMessage", p.id, text, images);
+  return { frames: frames.length, dir };
+}
+
+
+// --- Desktop tools (wave 4, phase 3).
+const { execFile } = require("child_process");
+const run = (file, args, ms = 30000) => new Promise((resolve, reject) =>
+  execFile(file, args, { windowsHide: true, timeout: ms, maxBuffer: 8 << 20 }, (error, out, err) => (error ? reject(Error(String(err || error.message).trim().slice(0, 400))) : resolve(String(out)))));
+
+
+// --- Workflows (wave 4, phase 5). A running Workflow's progress comes to the desktop's window as task_progress and
+// task_notification messages carrying workflow_progress (workflow_phase and workflow_agent entries, each a full
+// snapshot of that phase or agent). The bridge watches what the window is sent, keeps each run's latest entries, and
+// tells the phones. Finished runs are read from the CLI's own record, <projects>/<slug>/<cli session>/workflows/*.json.
+const workflowRuns = (globalThis.__relayWorkflows ??= new Map()); // task id -> { sessionId, taskId, status, description, updatedAt, entries: Map }
+function findIn(value, test, depth = 0) {
+  if (!value || typeof value !== "object" || depth > 5) return null;
+  if (test(value)) return value;
+  for (let child of Array.isArray(value) ? value : Object.values(value)) {
+    let found = findIn(child, test, depth + 1);
+    if (found) return found;
+  }
+  return null;
+}
+function sessionIdIn(args) {
+  let holder = findIn(args, (v) => typeof v.sessionId === "string" && v.sessionId.startsWith("local_"));
+  if (holder) return holder.sessionId;
+  for (let arg of args) if (typeof arg === "string" && /^local_[0-9a-f-]{36}$/.test(arg)) return arg;
+  return null;
+}
+function workflowListener(channel, args) {
+  let message = findIn(args, (v) => Array.isArray(v.workflow_progress) && (v.subtype === "task_progress" || v.subtype === "task_notification"));
+  if (!message) return;
+  let taskId = message.task_id ?? message.taskId ?? "";
+  if (!taskId) return;
+  let run = workflowRuns.get(taskId);
+  if (!run) {
+    run = { sessionId: sessionIdIn(args), taskId, status: "running", description: "", updatedAt: 0, entries: new Map() };
+    workflowRuns.set(taskId, run);
+  }
+  run.sessionId ??= sessionIdIn(args);
+  if (message.description) run.description = message.description;
+  if (message.summary) run.summary = message.summary;
+  if (message.usage) run.usage = message.usage;
+  if (message.subtype === "task_notification") run.status = message.status ?? "completed";
+  for (let entry of message.workflow_progress) run.entries.set(`${entry.type}:${entry.index}`, { ...run.entries.get(`${entry.type}:${entry.index}`), ...entry });
+  run.updatedAt = Date.now();
+  // Runs finished an hour ago are dropped; the CLI's record has them.
+  for (let [id, other] of workflowRuns) if (other.status !== "running" && Date.now() - other.updatedAt > 3600000) workflowRuns.delete(id);
+  broadcast("relay:workflow", [{ sessionId: run.sessionId, taskId }]);
+}
+function installWorkflowListener() {
+  if (globalThis.__relayWorkflowListener) listeners.delete(globalThis.__relayWorkflowListener);
+  globalThis.__relayWorkflowListener = workflowListener;
+  listeners.add(workflowListener);
+}
+function workflowView(run) {
+  let entries = [...run.entries.values()];
+  let phases = entries.filter((e) => e.type === "workflow_phase").sort((a, b) => a.index - b.index);
+  let agents = entries.filter((e) => e.type === "workflow_agent").sort((a, b) => a.index - b.index).map((a) => ({
+    index: a.index, label: a.label ?? "", phase: a.phaseTitle ?? "", phaseIndex: a.phaseIndex ?? 0, state: a.state ?? "", model: a.model ?? "",
+    tokens: a.tokens ?? 0, toolCalls: a.toolCalls ?? 0, lastTool: a.lastToolName ?? "", durationMs: a.durationMs ?? (a.startedAt ? Date.now() - a.startedAt : 0),
+    result: clip(String(a.resultPreview ?? ""), 600), error: clip(String(a.error ?? ""), 400),
+  }));
+  return {
+    taskId: run.taskId, sessionId: run.sessionId, status: run.status, name: run.workflowName ?? run.description ?? "", summary: run.summary ?? "",
+    phases: phases.map((p) => ({ index: p.index, title: p.title ?? "", detail: p.detail ?? "" })), agents,
+    tokens: agents.reduce((sum, a) => sum + a.tokens, 0), toolCalls: agents.reduce((sum, a) => sum + a.toolCalls, 0),
+    durationMs: run.durationMs ?? 0, updatedAt: run.updatedAt, live: run.live !== false,
+  };
+}
+function finishedWorkflowRecords(session) {
+  let projects = path.join(process.env.USERPROFILE ?? "", ".claude", "projects");
+  let out = [];
+  for (let cli of new Set([session?.cliSessionId, ...(session?.cliSessionIds ?? [])].filter(Boolean))) {
+    let dir;
+    try {
+      dir = fs.readdirSync(projects).map((p) => path.join(projects, p, cli, "workflows")).find((d) => fs.existsSync(d));
+    } catch {}
+    if (!dir) continue;
+    for (let name of fs.readdirSync(dir).filter((n) => n.endsWith(".json"))) {
+      try {
+        let record = JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"));
+        let run = { sessionId: session.sessionId, taskId: record.taskId ?? record.runId, status: record.status ?? "completed", description: record.summary ?? "",
+          workflowName: record.workflowName, summary: record.summary, durationMs: record.durationMs, updatedAt: Date.parse(record.timestamp) || 0, live: false,
+          entries: new Map((record.workflowProgress ?? []).map((e) => [`${e.type}:${e.index}`, e])) };
+        out.push(workflowView(run));
+      } catch {}
+    }
+  }
+  return out;
+}
+async function workflows(ctx, p) {
+  let sm = ctx.sessionManager();
+  let session = p.id ? sm.sessions?.get?.(p.id) : null;
+  let live = [...workflowRuns.values()].filter((run) => !p.id || run.sessionId === p.id).map(workflowView);
+  let done = session ? finishedWorkflowRecords(session).filter((d) => !live.some((l) => l.taskId === d.taskId)) : [];
+  return [...live, ...done].sort((a, b) => (a.status === "running") - (b.status === "running") || a.updatedAt - b.updatedAt).reverse().slice(0, 20);
+}
+async function workflowStop(ctx, p) {
+  if (!p.id || !p.taskId) throw Error("no session or task");
+  await ctx.sessionManager().sendTaskCommand(p.id, { subtype: "stop_task", task_id: String(p.taskId) });
+  return true;
+}
+
+// --- Metrics and notify rules (wave 4, phase 5). A rule: a session (or every session), a regex with one number group
+// over assistant text and tool results, and a condition. New messages are scanned every 30 s; the series and rules
+// live in metrics.json, and a rule that fires raises a phone alert.
+const METRICS = path.join(process.env.APPDATA ?? "", "Claude", "powertoys", "mobile", "metrics.json");
+function readMetrics() {
+  try {
+    let data = JSON.parse(fs.readFileSync(METRICS, "utf8"));
+    return { rules: data.rules ?? [], series: data.series ?? {}, seen: data.seen ?? {} };
+  } catch {
+    return { rules: [], series: {}, seen: {} };
+  }
+}
+function writeMetrics(data) {
+  fs.mkdirSync(path.dirname(METRICS), { recursive: true });
+  fs.writeFileSync(METRICS, JSON.stringify(data));
+}
+function messageText(message) {
+  let content = message?.message?.content;
+  if (typeof content === "string") return message.type === "assistant" ? content : "";
+  if (!Array.isArray(content)) return "";
+  return content.map((block) => {
+    if (block?.type === "text" && message.type === "assistant") return block.text ?? "";
+    if (block?.type === "tool_result") return typeof block.content === "string" ? block.content : Array.isArray(block.content) ? block.content.map((c) => c?.text ?? "").join("\n") : "";
+    return "";
+  }).join("\n");
+}
+function fires(rule, value, previous) {
+  let limit = Number(rule.value);
+  switch (rule.condition) {
+    case "below": return value < limit;
+    case "above": return value > limit;
+    case "changed": return previous != null && value !== previous;
+    case "regression": return previous != null && value - previous > (Number.isFinite(limit) ? limit : 0);
+    default: return false;
+  }
+}
+let metricsBusy = false;
+async function metricsTick(ctx) {
+  if (metricsBusy) return;
+  let data = readMetrics();
+  if (!data.rules.length) return;
+  metricsBusy = true;
+  try {
+    let sessions = ((await call(ctx, "LocalSessions", "getAll").catch(() => [])) ?? []).filter((s) => !s.isArchived);
+    let changed = false;
+    for (let session of sessions) {
+      let rules = data.rules.filter((r) => !r.sessionId || r.sessionId === session.sessionId);
+      if (!rules.length) continue;
+      let mark = data.seen[session.sessionId];
+      let activity = session.lastActivityAt ?? 0;
+      if (mark && mark.activity >= activity) continue;
+      let page = await call(ctx, "LocalSessions", "getTranscriptTail", session.sessionId, mark ? 80 : 20).catch(() => null);
+      let messages = page?.messages ?? [];
+      // Only what came after the last message seen; the first look at a session only marks where it is.
+      let start = mark ? messages.findIndex((m) => m.uuid === mark.uuid) + 1 : messages.length;
+      if (mark && start === 0) start = Math.max(0, messages.findIndex((m) => String(m.timestamp ?? "") > (mark.at ?? "")));
+      for (let message of messages.slice(start)) {
+        let text = messageText(message);
+        if (!text) continue;
+        for (let rule of rules) {
+          let regex;
+          try { regex = new RegExp(rule.regex, "gi"); } catch { continue; }
+          let last = null;
+          for (let match of text.matchAll(regex)) {
+            let group = match.slice(1).find((g) => g != null) ?? match[0];
+            let value = Number(String(group).replace(/,/g, ""));
+            if (Number.isFinite(value)) last = value;
+          }
+          if (last == null) continue;
+          let series = (data.series[rule.id] ??= []);
+          let previous = series.length ? series[series.length - 1].v : null;
+          series.push({ t: Date.parse(message.timestamp) || Date.now(), v: last, s: session.sessionId });
+          if (series.length > 500) series.splice(0, series.length - 500);
+          changed = true;
+          if (fires(rule, last, previous)) {
+            ctx.events.emit("alert", {
+              key: `metric:${rule.id}:${message.uuid ?? Date.now()}`,
+              title: `${rule.name}: ${last}`,
+              text: `${session.title || "Code session"} · ${rule.condition}${rule.condition === "changed" ? "" : ` ${rule.value}`}${previous != null ? ` (was ${previous})` : ""}`,
+              sessionId: session.sessionId,
+            });
+          }
+        }
+      }
+      let tail = messages.filter((m) => m.uuid).pop(); // system messages at the end carry no uuid
+      data.seen[session.sessionId] = { uuid: tail?.uuid ?? mark?.uuid, at: tail?.timestamp ?? mark?.at, activity };
+      changed = true;
+    }
+    if (changed) writeMetrics(data);
+  } catch (caught) {
+    ctx.warn(`relay: metrics: ${caught.message}`);
+  } finally {
+    metricsBusy = false;
+  }
+}
+function metricsSave(p) {
+  let data = readMetrics();
+  if (p.remove) {
+    data.rules = data.rules.filter((r) => r.id !== p.remove);
+    delete data.series[p.remove];
+  } else {
+    let rule = p.rule ?? {};
+    new RegExp(rule.regex); // a bad pattern is refused here, with its error
+    if (!String(rule.name ?? "").trim()) throw Error("the rule needs a name");
+    if (!["below", "above", "changed", "regression"].includes(rule.condition)) throw Error("unknown condition");
+    let entry = { id: rule.id || `m${Date.now().toString(36)}`, name: String(rule.name).trim(), regex: String(rule.regex), sessionId: rule.sessionId || null,
+      condition: rule.condition, value: Number(rule.value ?? 0) };
+    data.rules = [...data.rules.filter((r) => r.id !== entry.id), entry];
+  }
+  writeMetrics(data);
+  return data.rules;
+}
+
+// --- Git and PRs (wave 4, phase 6).
+// gh runs with each account's token in GH_TOKEN, so the active account is never switched. Tokens stay in memory.
+const GH_ACCOUNTS = [];
+const ghTokens = new Map();
+async function ghToken(account) {
+  if (!ghTokens.has(account)) ghTokens.set(account, (await run("gh", ["auth", "token", "--user", account], 15000)).trim());
+  return ghTokens.get(account);
+}
+const ghAs = (account, args, ms = 30000) => ghToken(account).then((token) => new Promise((resolve, reject) =>
+  execFile("gh", args, { windowsHide: true, timeout: ms, maxBuffer: 16 << 20, env: { ...process.env, GH_TOKEN: token } },
+    (error, out, err) => (error ? reject(Error(String(err || error.message).trim().slice(0, 400))) : resolve(String(out))))));
+const git = (cwd, args, ms = 20000) => run("git", ["-C", cwd, ...args], ms);
+
+/** The checklist in a PR body: every "- [ ]" / "- [x]" line, and whether the two manual-testing boxes are ticked. */
+function checklistOf(body) {
+  let items = [...String(body ?? "").matchAll(/^\s*[-*]\s*\[( |x|X)\]\s*(.+)$/gm)].map((m) => ({ done: m[1] !== " ", text: m[2].trim() }));
+  let manual = items.filter((i) => /tested in local|dev environment|manual verification/i.test(i.text));
+  return { items, manualTicked: manual.length > 0 && manual.every((i) => i.done), manualFound: manual.length };
+}
+function rollup(checks) {
+  let list = (checks ?? []).map((c) => ({ name: c.name ?? c.context ?? "", state: String(c.conclusion || c.state || c.status || "").toLowerCase(), url: c.detailsUrl ?? c.targetUrl ?? "" }));
+  let failed = list.filter((c) => /failure|error|cancelled|timed_out|action_required/.test(c.state)).length;
+  let pending = list.filter((c) => /pending|queued|in_progress|expected|waiting/.test(c.state) || c.state === "").length;
+  return { checks: list, failed, pending, passed: list.length - failed - pending };
+}
+let inboxCache = null;
+async function prInbox(ctx, p) {
+  if (inboxCache && !p.refresh && Date.now() - inboxCache.at < 120000) return inboxCache.value;
+  let bound = new Map(); // url -> { sessionId, autoFix, title }
+  for (let session of (await call(ctx, "LocalSessions", "getAll").catch(() => [])) ?? []) {
+    for (let pr of session.prs ?? []) {
+      let url = String(pr.url ?? pr.htmlUrl ?? "").toLowerCase();
+      if (url) bound.set(url, { sessionId: session.sessionId, autoFix: pr.autoFix === true, title: session.title ?? "" });
+    }
+  }
+  let out = [], problems = [];
+  for (let account of GH_ACCOUNTS) {
+    let found;
+    try {
+      found = JSON.parse(await ghAs(account, ["search", "prs", "--author", "@me", "--state", "open", "--limit", "60", "--json", "number,title,url,repository,isDraft,labels,updatedAt,body"]));
+    } catch (error) {
+      problems.push(`${account}: ${error.message}`);
+      continue;
+    }
+    let details = await Promise.all(found.map((pr) => ghAs(account, ["pr", "view", pr.url, "--json", "statusCheckRollup,reviewDecision,mergeStateStatus,comments"], 30000)
+      .then((t) => JSON.parse(t)).catch(() => ({}))));
+    found.forEach((pr, i) => {
+      if (out.some((o) => o.url === pr.url)) return;
+      let labels = (pr.labels ?? []).map((l) => l.name);
+      let checklist = checklistOf(pr.body);
+      let checks = rollup(details[i].statusCheckRollup);
+      let link = bound.get(pr.url.toLowerCase());
+      out.push({
+        account, url: pr.url, number: pr.number, title: pr.title, repo: pr.repository?.nameWithOwner ?? "", draft: pr.isDraft === true, labels, updatedAt: pr.updatedAt,
+        checklist: checklist.items, review: details[i].reviewDecision ?? "", mergeState: details[i].mergeStateStatus ?? "", comments: (details[i].comments ?? []).length,
+        checks: checks.checks, failed: checks.failed, pending: checks.pending, passed: checks.passed,
+        flags: [!pr.isDraft && "not a draft", !labels.includes("self reviewed") && "no \"self reviewed\" label", checklist.manualFound && !checklist.manualTicked && "manual-testing boxes not ticked"].filter(Boolean),
+        sessionId: link?.sessionId ?? null, sessionTitle: link?.title ?? "", autoFix: link?.autoFix ?? false,
+      });
+    });
+  }
+  let value = { prs: out.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))), problems };
+  inboxCache = { at: Date.now(), value };
+  return value;
+}
+async function prDetail(p) {
+  let data = JSON.parse(await ghAs(p.account, ["pr", "view", String(p.url), "--json", "title,body,comments,reviews,statusCheckRollup,isDraft,labels,headRefName,baseRefName"]));
+  return {
+    title: data.title, body: clip(data.body ?? "", 20000), draft: data.isDraft, head: data.headRefName, base: data.baseRefName,
+    labels: (data.labels ?? []).map((l) => l.name), checks: rollup(data.statusCheckRollup).checks,
+    comments: [...(data.comments ?? []).map((c) => ({ who: c.author?.login ?? "", at: c.createdAt, text: clip(c.body ?? "", 4000), kind: "comment" })),
+      ...(data.reviews ?? []).filter((r) => r.body || r.state !== "COMMENTED").map((r) => ({ who: r.author?.login ?? "", at: r.submittedAt, text: clip(r.body ?? "", 4000), kind: r.state.toLowerCase() }))]
+      .sort((a, b) => String(a.at).localeCompare(String(b.at))),
+  };
+}
+async function prReady(p) {
+  await ghAs(p.account, ["pr", "ready", String(p.url)]);
+  inboxCache = null;
+  return true;
+}
+
+/** Session details: the repo's owner, the gh account that can push there, ahead/behind its upstream and the last push. */
+async function repoState(ctx, p) {
+  let cwd = cwdOf(ctx, p.id);
+  let branch = (await git(cwd, ["rev-parse", "--abbrev-ref", "HEAD"]).catch(() => "")).trim();
+  if (!branch) return { repo: "" };
+  let url = (await git(cwd, ["config", "--get", "remote.origin.url"]).catch(() => "")).trim();
+  let repo = /[:/]([^/:]+\/[^/]+?)(?:\.git)?$/.exec(url)?.[1] ?? "";
+  let upstream = (await git(cwd, ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"]).catch(() => "")).trim();
+  // No upstream set: the same branch on origin, when there is one.
+  if (!upstream && (await git(cwd, ["rev-parse", "--verify", "--quiet", `refs/remotes/origin/${branch}`]).catch(() => "")).trim()) upstream = `origin/${branch}`;
+  let [behind, ahead] = upstream ? (await git(cwd, ["rev-list", "--left-right", "--count", `${upstream}...HEAD`]).catch(() => "0 0")).trim().split(/\s+/).map(Number) : [0, 0];
+  let pushLine = upstream ? (await git(cwd, ["reflog", "show", "--date=iso-strict", "-n", "30", "--format=%gd|%gs", `refs/remotes/${upstream}`]).catch(() => "")).split("\n").find((l) => /update by push/.test(l)) : "";
+  let lastPush = /\{([^}]+)\}/.exec(pushLine ?? "")?.[1] ?? "";
+  let accounts = [];
+  if (/github\.com/i.test(url) && repo) {
+    for (let account of GH_ACCOUNTS) {
+      let push = await ghAs(account, ["api", `repos/${repo}`, "--jq", ".permissions.push"], 15000).then((t) => t.trim() === "true").catch(() => false);
+      accounts.push({ account, push });
+    }
+  }
+  let active = (await run("gh", ["api", "user", "--jq", ".login"], 15000).catch(() => "")).trim();
+  return { repo, owner: repo.split("/")[0] ?? "", url: url.replace(/\/\/[^@/]+@/, "//"), branch, upstream, ahead, behind, lastPush, accounts, activeAccount: active,
+    pushesAs: accounts.find((a) => a.push && a.account === active)?.account ?? accounts.find((a) => a.push)?.account ?? "" };
+}
+
+/** The repo's history with the graph lanes; each commit's signature state. */
+async function gitLog(ctx, p) {
+  let cwd = cwdOf(ctx, p.id);
+  let out = await git(cwd, ["log", "--graph", "--date-order", "-n", String(Math.min(Number(p.limit) || 200, 400)), "--format=\x1f%H\x1f%h\x1f%G?\x1f%an\x1f%aI\x1f%s\x1f%D", ...(p.all ? ["--all"] : [])], 30000);
+  return out.split(/\r?\n/).map((line) => {
+    let [graph, sha, short, sig, author, at, subject, refs] = line.split("\x1f");
+    return sha ? { graph: graph.replace(/\s+$/, ""), sha, short, sig, author, at, subject, refs } : { graph: line.replace(/\s+$/, "") };
+  });
+}
+async function gitShow(ctx, p) {
+  let cwd = cwdOf(ctx, p.id);
+  let sha = String(p.sha ?? "");
+  if (!/^[0-9a-f]{4,40}$/i.test(sha)) throw Error("not a commit id");
+  let [head, stat] = await Promise.all([
+    git(cwd, ["show", "-s", "--format=%H%n%an <%ae>%n%aI%n%G? %GS%n%B", sha]),
+    git(cwd, ["show", "--format=", "--numstat", sha]),
+  ]);
+  let [full, author, at, signature, ...message] = head.split(/\r?\n/);
+  let files = stat.trim().split("\n").filter(Boolean).map((l) => { let [add, del, ...rest] = l.split("\t"); return { path: rest.join("\t"), add: Number(add) || 0, del: Number(del) || 0 }; });
+  let patch = "";
+  if (p.path) patch = clip(await git(cwd, ["show", "--format=", sha, "--", String(p.path)], 30000), 200000);
+  return { sha: full, author, at, signature, message: message.join("\n").trim(), files, patch };
+}
+async function gitFileAt(ctx, p) {
+  let cwd = cwdOf(ctx, p.id);
+  let sha = String(p.sha ?? "");
+  if (!/^[0-9a-f]{4,40}$/i.test(sha)) throw Error("not a commit id");
+  let text = await git(cwd, ["show", `${sha}:${String(p.path).replace(/\\/g, "/")}`], 30000);
+  return { text: clip(text, 400000), clipped: text.length > 400000, size: text.length };
+}
+
+// --- CAD (wave 4, phase 7). The phone draws STL, 3MF and GLB itself; a STEP is turned into a GLB here first, by the
+// text-to-cad cad tool (`cad step export`), cached by path, size and time. The bytes go to the phone as a blob.
+const CAD_CACHE = path.join(process.env.LOCALAPPDATA ?? "", "Claude", "powertoys", "cad-meshes");
+async function cadMesh(ctx, p) {
+  let full = namedFile(ctx, p.id || null, String(p.path ?? ""));
+  let ext = path.extname(full).toLowerCase();
+  let stat = fs.statSync(full);
+  if (stat.size > 80 * 1024 * 1024) throw Error(`the file is ${Math.round(stat.size / 1048576)} MB; the phone takes up to 80 MB`);
+  if ([".stl", ".3mf", ".glb"].includes(ext)) return { meta: { kind: ext.slice(1), name: path.basename(full), size: stat.size }, bytes: fs.readFileSync(full) };
+  if (![".step", ".stp"].includes(ext)) throw Error(`not a model the phone can show: ${ext || "no extension"}`);
+  let key = require("crypto").createHash("sha1").update(`${full}|${stat.size}|${stat.mtimeMs}`).digest("hex").slice(0, 16);
+  let glb = path.join(CAD_CACHE, `${key}.glb`);
+  if (!fs.existsSync(glb)) {
+    fs.mkdirSync(CAD_CACHE, { recursive: true });
+    await run("cad", ["step", "export", full, glb], 300000);
+  }
+  return { meta: { kind: "glb", name: path.basename(full), from: "step", size: fs.statSync(glb).size }, bytes: fs.readFileSync(glb) };
+}
+
+// --- Sessions (wave 4, phase 8): search with filters, artifacts, the desktop's scheduled tasks.
+/** The desktop's search, then by project, date range, your own messages only, and sessions that used a tool. */
+async function searchFiltered(ctx, p) {
+  let q = String(p.q ?? "").trim();
+  if (!q && !p.tool) return [];
+  let sessions = new Map(((await call(ctx, "LocalSessions", "getAll").catch(() => [])) ?? []).map((s) => [s.sessionId, s]));
+  let hits = q ? ((await call(ctx, "LocalSessions", "searchSessions", q)) ?? []).map((hit) => ({ id: hit.sessionId, at: hit.lastActivityAt ?? 0, snippet: hit.snippet ?? "" }))
+    : [...sessions.values()].map((s) => ({ id: s.sessionId, at: s.lastActivityAt ?? 0, snippet: "" }));
+  let from = Number(p.from) || 0, to = Number(p.to) || Infinity;
+  let project = String(p.project ?? "").toLowerCase();
+  hits = hits.filter((hit) => {
+    let session = sessions.get(hit.id);
+    return hit.at >= from && hit.at <= to && (!project || String(session?.cwd ?? "").toLowerCase() === project);
+  });
+  hits.sort((a, b) => b.at - a.at);
+  if (!p.mine && !p.tool) return hits.slice(0, 100);
+  // Your own messages, or a tool's use: read each session's latest 400 messages.
+  let tool = String(p.tool ?? "").toLowerCase();
+  let needle = q.toLowerCase();
+  let out = [];
+  for (let hit of hits.slice(0, 60)) {
+    let page = await call(ctx, "LocalSessions", "getTranscriptTail", hit.id, 400).catch(() => null);
+    let messages = page?.messages ?? [];
+    if (tool && !messages.some((m) => m.type === "assistant" && (m.message?.content ?? []).some?.((b) => b?.type === "tool_use" && String(b.name ?? "").toLowerCase().includes(tool)))) continue;
+    if (p.mine && needle) {
+      let mineHit = messages.find((m) => m.type === "user" && !m.isMeta && userText(m).toLowerCase().includes(needle));
+      if (!mineHit) continue;
+      let text = userText(mineHit);
+      let at = text.toLowerCase().indexOf(needle);
+      hit = { ...hit, snippet: text.slice(Math.max(0, at - 60), at + 120) };
+    }
+    out.push(hit);
+  }
+  return out;
+}
+async function artifactsList(ctx) {
+  let all = (await call(ctx, "CoworkArtifacts", "getAllArtifacts").catch(() => [])) ?? [];
+  let list = Array.isArray(all) ? all : all.artifacts ?? [];
+  return Promise.all(list.slice(0, 60).map(async (a) => ({
+    id: String(a.id ?? a.artifactId ?? ""), name: String(a.name ?? a.title ?? a.id ?? ""), updatedAt: a.updatedAt ?? a.lastModifiedAt ?? a.createdAt ?? 0,
+    starred: a.starred === true, sessionId: a.lastModifiedSessionId ?? a.sessionId ?? null,
+    thumbnail: await call(ctx, "CoworkArtifacts", "getArtifactThumbnail", String(a.id ?? a.artifactId ?? "")).then((t) => (typeof t === "string" && t.startsWith("data:image") && t.length < 400000 ? t : null)).catch(() => null),
+  })));
+}
+/** The next time a 5-field cron expression fires after `after` (local time), or 0 when none within a year. */
+function cronNext(expression, after = Date.now()) {
+  let fields = String(expression ?? "").trim().split(/\s+/);
+  if (fields.length !== 5) return 0;
+  let ranges = [[0, 59], [0, 23], [1, 31], [1, 12], [0, 6]];
+  let sets = fields.map((field, i) => {
+    let set = new Set();
+    for (let part of field.split(",")) {
+      let [range, step] = part.split("/");
+      let [lo, hi] = range === "*" ? ranges[i] : range.split("-").map(Number);
+      if (hi === undefined) hi = step ? ranges[i][1] : lo;
+      for (let v = lo; v <= hi; v += Number(step) || 1) set.add(i === 4 && v === 7 ? 0 : v);
+    }
+    return set;
+  });
+  let restrictedDay = fields[2] !== "*", restrictedWeekday = fields[4] !== "*";
+  let t = new Date(after);
+  t.setSeconds(0, 0);
+  t.setMinutes(t.getMinutes() + 1);
+  for (let i = 0; i < 527040; i++) {
+    let dayOk = restrictedDay && restrictedWeekday ? sets[2].has(t.getDate()) || sets[4].has(t.getDay()) : sets[2].has(t.getDate()) && sets[4].has(t.getDay());
+    if (sets[3].has(t.getMonth() + 1) && dayOk && sets[1].has(t.getHours()) && sets[0].has(t.getMinutes())) return t.getTime();
+    t.setMinutes(t.getMinutes() + 1);
+  }
+  return 0;
+}
+async function scheduledTasks(ctx) {
+  let all = (await call(ctx, "CCDScheduledTasks", "getAllScheduledTasks")) ?? [];
+  let sessions = ((await call(ctx, "LocalSessions", "getAll").catch(() => [])) ?? []);
+  return (Array.isArray(all) ? all : all.tasks ?? []).map((task) => {
+    let runs = sessions.filter((s) => s.scheduledTaskId === task.id).sort((a, b) => (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0));
+    let last = runs[0];
+    return {
+      id: task.id, name: task.displayName ?? task.id, description: task.description ?? "", cron: task.cronExpression ?? "", enabled: task.enabled === true,
+      lastRunAt: task.lastRunAt ?? "", nextRunAt: task.enabled ? cronNext(task.cronExpression) : 0, cwd: task.cwd ?? "",
+      lastSession: last ? { id: last.sessionId, title: last.title ?? "", status: fleetStatus(last) } : null, runs: runs.length,
+    };
+  });
+}
+function fleetStatus(session) {
+  return session.postTurnSummary?.status_category ?? (session.error ? "error" : session.turnRunning ? "running" : "");
 }
 
 /** The session's subagents (Agent/Task calls), from its message buffer: what each does, its steps, its last move. */
@@ -1101,6 +1655,7 @@ function startTimers(ctx) {
       ctx.warn(`relay: schedules: ${caught.message}`);
     }
     alertTick(ctx).catch((caught) => ctx.warn(`relay: alerts: ${caught.message}`));
+    metricsTick(ctx);
   }, 30000);
 }
 
@@ -1223,6 +1778,24 @@ const OPS = {
   dir: (ctx, p) => listDir(ctx, p.id, p.path),
   read: (ctx, p) => readFile(ctx, p.id, p.path),
   upload: (ctx, p) => saveUpload(p),
+  sendClip: (ctx, p) => sendClip(ctx, p),
+  workflows: (ctx, p) => workflows(ctx, p),
+  workflowStop: (ctx, p) => workflowStop(ctx, p),
+  metrics: () => { let d = readMetrics(); return { rules: d.rules, series: d.series }; },
+  metricsSave: (ctx, p) => metricsSave(p),
+  prInbox: (ctx, p) => prInbox(ctx, p),
+  prDetail: (ctx, p) => prDetail(p),
+  prReady: (ctx, p) => prReady(p),
+  repoState: (ctx, p) => repoState(ctx, p),
+  gitLog: (ctx, p) => gitLog(ctx, p),
+  gitShow: (ctx, p) => gitShow(ctx, p),
+  gitFileAt: (ctx, p) => gitFileAt(ctx, p),
+  cadMesh: (ctx, p) => cadMesh(ctx, p),
+  searchFiltered: (ctx, p) => searchFiltered(ctx, p),
+  artifacts: (ctx) => artifactsList(ctx),
+  artifactHtml: async (ctx, p) => clip(String((await call(ctx, "CoworkArtifacts", "getArtifactHtml", String(p.id))) ?? ""), 4000000),
+  scheduledTasks: (ctx) => scheduledTasks(ctx),
+  scheduledStatus: (ctx, p) => call(ctx, "CCDScheduledTasks", "updateScheduledTaskStatus", String(p.id), p.enabled === true ? "enabled" : "disabled"),
 };
 
 // --- A minimal WebSocket server (RFC 6455): text frames of JSON, pings, close. The core checked the pairing.
@@ -1505,5 +2078,14 @@ exports.handle = async (request, response, url, ctx) => {
 };
 
 exports.ops = OPS;
-exports.init = (ctx) => startTimers(ctx);
+exports.init = (ctx) => {
+  startTimers(ctx);
+  // Workflow progress needs the window's messages teed even when no phone is connected.
+  try {
+    teeEvents(ctx);
+  } catch (caught) {
+    ctx.warn(`relay: tee: ${caught.message}`);
+  }
+  installWorkflowListener();
+};
 exports.chatSend = chatSend;

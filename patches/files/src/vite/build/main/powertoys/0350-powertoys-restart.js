@@ -425,6 +425,8 @@ const POWERTOYS_COMMANDS = {
   unarchiveRemoteSessions: (request) => powertoysUnarchiveRemoteSessions(request.sessionIds),
   // -> the new title: names the session as /rename with no title does (0351); fails with every attempt's reason.
   autoRename: (request) => powertoysAutoRename(String(request.sessionId ?? "")),
+  // -> { sessions, notifications, leftUnread }: what the menus' Mark everything as read does (0349).
+  markEverythingRead: () => powertoysMarkEverythingRead(),
 };
 function powertoysTakeCommandRequest() {
   let file = powertoysFile(POWERTOYS_COMMAND_REQUEST_FILE);

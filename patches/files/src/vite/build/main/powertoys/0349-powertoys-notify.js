@@ -226,7 +226,7 @@ function powertoysPendingPermissions() {
   }
   let pending = [];
   for (let record of manager.sessions.values()) {
-    for (let request of manager.getPendingRequestsForSession?.(record.sessionId) ?? []) {
+    for (let request of manager.permissionBroker?.getPendingRequestsForSession(record.sessionId) ?? []) {
       let allowable =
         request.toolName !== "AskUserQuestion" &&
         request.defaultToNo !== true &&

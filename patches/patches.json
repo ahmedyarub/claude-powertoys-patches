@@ -1,5 +1,5 @@
 {
- "app": "Claude Desktop 19.39161.4 for Windows",
+ "app": "Claude Desktop 19.39161.7 for Windows",
  "files": [
   {
    "path": "package-lock.json",
@@ -81,7 +81,7 @@
   {
    "path": "powertoys-mobile/mobile-relay-ext.js",
    "kind": "add",
-   "sha256": "069cdfe00fbf0c9a86cf22136e082fdc5b1b1bf826a78d2b11811f522bfafe66"
+   "sha256": "a47abfa9f81101430a279e1b4c1e11d124d03ef467e4cb8c8b9a526b219350f9"
   },
   {
    "path": "scripts/check-syntax.mjs",
@@ -101,7 +101,7 @@
   {
    "path": "scripts/powertoys-command.mjs",
    "kind": "add",
-   "sha256": "879f6d5a29dcc2c6f8024dbd1e9589048432ed0db6f0c5d99076c863282868d2"
+   "sha256": "cb6b3380871ffd2ac1dcc3e2b6f8dbc796c2b754a137e50f3922f193240d7e5d"
   },
   {
    "path": "scripts/restart-and-continue.mjs",
@@ -214,8 +214,8 @@
   {
    "path": "src/vite/build/ccd-local-session-manager/0017-ccd.js",
    "kind": "edit",
-   "baseSha256": "b810ec7f14fcddbf72049a9711bf94088183d6f067bc7a11934a3a03632b746b",
-   "resultSha256": "3eb27698f7872c736ec9915a802e5b134824611b09c185f811d80aebfd9cf93f",
+   "baseSha256": "490b8559c35dd2bc978cc6861b36d198c3eaf30392447e4646b062136aeed0e0",
+   "resultSha256": "a22b6d9e3186841f16ba71b48c59f98b27647e26921c7110ba2d12b596a5f852",
    "hunks": [
     {
      "at": 1375,
@@ -833,8 +833,8 @@
   {
    "path": "src/vite/build/ccd-local-session-manager/0079-local-session-manager.js",
    "kind": "edit",
-   "baseSha256": "babd0a589b053a3138faf3ec23590a467144db418155d597e28b34e4744ba6d4",
-   "resultSha256": "cabcdbf3af4844e5907bc1e424486c2f4df70294e4a2e39e3df7e658a14836f9",
+   "baseSha256": "569f031b90b0f49ba214ff60733f30ae710260a01605fc2fac6a63818bf3eba3",
+   "resultSha256": "3b60165534d4ababe8cd35ce19008ad3c8b358e6d4f44087828f03982a9e92ee",
    "hunks": [
     {
      "at": 13390,
@@ -1109,8 +1109,8 @@
   {
    "path": "src/vite/build/ccd-session-runtime-core/0001-ccd.js",
    "kind": "edit",
-   "baseSha256": "c19db207f3a5e4e34b8194e54d2ed05e860eebfed0942f0363055407f0e2080b",
-   "resultSha256": "6416edd762be02ae65571567d6177f54919dbadbbab9b2e9c2aa0dcc44f64709",
+   "baseSha256": "ea70bd0625e293ea73e517e8406eb13637c7546b175d15fc0eba0e2339c04539",
+   "resultSha256": "0ea80ea583b48ef7a417418c888a9d9b65fb9c59ad7b1f3606711cb361205135",
    "hunks": [
     {
      "at": 1822,
@@ -1387,8 +1387,8 @@
   {
    "path": "src/vite/build/ccd-start-errors-turn-plan.js",
    "kind": "edit",
-   "baseSha256": "12c99caf85509080ed39460ba89f1a2ff1031ce6941778a44600de5afa32bdd8",
-   "resultSha256": "f23df6242ca5170491c8208842d8825b47dac66b9d9795be635ff03fb3ea24fc",
+   "baseSha256": "b83c8e93148027bad241720d40874422bc51b35791f402fc961e857d324bcd3c",
+   "resultSha256": "f1de90bf4c1d34dab448d9cd85e0ddf7f2c0b0f990c75dbbe417b27e4b3d71eb",
    "hunks": [
     {
      "at": 243,
@@ -1493,8 +1493,8 @@
   {
    "path": "src/vite/build/claude-json-workspace-trust-config.js",
    "kind": "edit",
-   "baseSha256": "aeed7feb1fc4b27c3d2a78d5e70c988de47e7fc6942817cd038d60df758fa7b8",
-   "resultSha256": "f2f1b06aa3fe085f63bfda21e08d305cefd682fe5b7e31a4b87a4468e877b969",
+   "baseSha256": "bb6de9386d22548fe3600f7d7c7e33b8f9a029362b0061a324c00092dc044295",
+   "resultSha256": "97264945c05e41993a6157d31262995cb3004f1cb0110c6f6ae0ba7db83eba75",
    "hunks": [
     {
      "at": 1194,
@@ -1549,8 +1549,8 @@
   {
    "path": "src/vite/build/git-worktree-manager/0002-worktree.js",
    "kind": "edit",
-   "baseSha256": "f0856550b9e8126be902d9f0ef3057f9baeec888754d829f269b7e732974967e",
-   "resultSha256": "7a5f562fe354fabb79362536436a05b18cf72fefe0824b45b1b197a250d95f58",
+   "baseSha256": "aab9baeec0cab113775ff125fd137837207d14f87855bdc56fb1e1a0914d3f02",
+   "resultSha256": "7918c96f01786828934e98b7742f7b4835fd41f3dc0086498c63a666ab65851e",
    "hunks": [
     {
      "at": 11,
@@ -1620,8 +1620,8 @@
   {
    "path": "src/vite/build/git-worktree-manager/0007-create-worktree.js",
    "kind": "edit",
-   "baseSha256": "f5687b2c8eeebf3b15a1c56929d0bcf5cca15b0cb2ae66722a9de4a68a307c29",
-   "resultSha256": "f5306887e81f3d2449caa50f568c01512bfaa13b58c5d5e1d32def142167f7da",
+   "baseSha256": "78a5b83933c903ea357bb1e8e1406f22a51b3cb20222ed7614201b120e848a5f",
+   "resultSha256": "5bd9cec848d1ad768d5b432766221ced92c4693778f0125ec243c2d463145e1f",
    "hunks": [
     {
      "at": 1068,
@@ -1749,8 +1749,8 @@
   {
    "path": "src/vite/build/main/0255-build-permission-description.js",
    "kind": "edit",
-   "baseSha256": "0d036803d3281db08770f5e2520f942ca7ff3128387b369f6e0f021433f7adc0",
-   "resultSha256": "a687d4c678ae1b3f74f9cce2bd9639977adb071cc33be96ea45770da6485c66b",
+   "baseSha256": "bbb602e0ee992d3563f819dcd7d03f20835b028f3ef8c7b77525484c4d94afad",
+   "resultSha256": "630a27adfae8c590b4c307a0f6ca6bf7fdcc4e3449cfd6f29cfa5bcd9c005121",
    "hunks": [
     {
      "at": 172,
@@ -3932,8 +3932,8 @@
   {
    "path": "src/vite/build/main/0262-cli-bundle.js",
    "kind": "edit",
-   "baseSha256": "91f5a2dfe8ad0cc5425f6c5e76d0034857cdc6b90377e47b36a927c60864788f",
-   "resultSha256": "1021d2d1ed7565241826f8c14def88744b276de91b030af8c3da9772480bb5f9",
+   "baseSha256": "83fcad63f7f06af7eaee76de10c7a4bb4949c1e4d98ee5b78b5b6c8a8f7392bc",
+   "resultSha256": "1199d64a0dab90cead08e63329e62c0db406aeb0aa033560b3db3d5835e45b0d",
    "hunks": [
     {
      "at": 43,
@@ -3970,8 +3970,8 @@
   {
    "path": "src/vite/build/main/0306-custom-3p.js",
    "kind": "edit",
-   "baseSha256": "10e7b5fabe59abd37d72ebecda7f71f3f27603d7267746c272ba723e27984c32",
-   "resultSha256": "3398e08a13baea5dfff14f79bcaa8d47a44fa2bad85bf4606ac3d527cd19f687",
+   "baseSha256": "6b2187238b0f9f3bdef61e9c67b92b2a8d770fe4c8f019629360590eb4fed1c9",
+   "resultSha256": "cc0f5ff759b516de4388f73a5ef91efeefd62414b87e7c68b35204d661a5c935",
    "hunks": [
     {
      "at": 825,
@@ -3999,8 +3999,8 @@
   {
    "path": "src/vite/build/main/0328-name-on-mapped-drive.js",
    "kind": "edit",
-   "baseSha256": "60f55451043f2c671520ebdf3ddb2323bf95d2f110194e42ce2810567c66cd23",
-   "resultSha256": "98225f9d72160aac05c94eeed3b9d454649d2f0f6cbce1678499057bfa358656",
+   "baseSha256": "b7367f223846971cfa814fa079d0e0709a6b644c5d608cd0886c6e0226387053",
+   "resultSha256": "21cef5f4b91f6987fe32994849376abe3ef4e858e98b99c03607ea9d68ac34c3",
    "hunks": [
     {
      "at": 200,
@@ -4061,8 +4061,8 @@
   {
    "path": "src/vite/build/main/0358-vm-client.js",
    "kind": "edit",
-   "baseSha256": "719a571a3f1fd3a4f01356b79436f20d9273e2e1752c05650a52c0bdb11df4e4",
-   "resultSha256": "f681265bb6c9e873fe3d33253248cede17d3e51440a28331b7d07e17a2c9b4e5",
+   "baseSha256": "9e727c6fb783aeb98e8eeb8e568429130a195ab4c822ad9fe7f1a6f08abd4fa8",
+   "resultSha256": "736166b3d5b57e73efdb3c1e38862c0a1a7461208d993655e01be3359b19c905",
    "hunks": [
     {
      "at": 1397,
@@ -4087,8 +4087,8 @@
   {
    "path": "src/vite/build/main/0359-vm-diagnostics.js",
    "kind": "edit",
-   "baseSha256": "7325ecf851cccf7b8f098ba1ce02198426d6ad2c7b5fab06be0e9a0e17485d9f",
-   "resultSha256": "bc2e8332df8655d9a22d24a8216e582bbba1b058b55e03ad9914ca807c92e609",
+   "baseSha256": "dfd5d900df9027642de609a8c445c6cf913da2f078919a07efff3cfc1c7fe1a8",
+   "resultSha256": "b9f60d8be09f5bea08a360bfee7a58677180a285092653b4d977ea52b606ff72",
    "hunks": [
     {
      "at": 1348,
@@ -4119,8 +4119,8 @@
   {
    "path": "src/vite/build/main/0393-get-mcp-config-with-init.js",
    "kind": "edit",
-   "baseSha256": "3d7198cf70a8d0b478d4812f218ceb891249ebf9293692928df6d9f9d865431b",
-   "resultSha256": "e223b3d85c606e2c316dbb709374cbff6a7180daad758e1a67e154ca6367a607",
+   "baseSha256": "f66d0a519cbd3b5a88e55857423e2657a1962c044db80a9a2cac10536d9840e1",
+   "resultSha256": "64dd67acd52e8719c5429fc8dbc1a9dd4af6a25796578bc47bf43653baab5eb2",
    "hunks": [
     {
      "at": 870,
@@ -4139,8 +4139,8 @@
   {
    "path": "src/vite/build/main/0414-cowork-memory.js",
    "kind": "edit",
-   "baseSha256": "2c7fa7ffbf5f992825e780dc2428d8dabbf05dd1c712b6befe0641e2c6ecfaf1",
-   "resultSha256": "90ae97e5294295cdafccef56dab50f8eff3c3aef649c42ac2cf2d21259ce0b2b",
+   "baseSha256": "2993bd9a3217ef37c52bd86e6c465a03cd4fe20dcaddb4915b74faab7f51b363",
+   "resultSha256": "d1d3796a6e32214cf0dfb4584e15e8eabf9cc29802a965ac7d9483ff67b95d6c",
    "hunks": [
     {
      "at": 233,
@@ -4216,8 +4216,8 @@
   {
    "path": "src/vite/build/main/0418-main-view.js",
    "kind": "edit",
-   "baseSha256": "9d6d4b1505bb8c745fd0e5b372a3346a19fe1d7b83f83481b4f74eaa5404014c",
-   "resultSha256": "41db816787f4fa21acd180798f4d1c22a4a42851eab2f0a02fce1ab84401cd88",
+   "baseSha256": "85788bde70374a41d7c2621f06a978ea85e67ef6c689f627ac829af01f7981a4",
+   "resultSha256": "53215b467de048034783fcb4fbedb1bb8c31329c41bc7ce44aa1272cc8df24bc",
    "hunks": [
     {
      "at": 1442,
@@ -4299,8 +4299,8 @@
   {
    "path": "src/vite/build/main/0426-skerry-burdock.js",
    "kind": "edit",
-   "baseSha256": "9f8a129fe511bc6014166fdb68cc32d9c4b6ce738525b335cb6c91a91bef5969",
-   "resultSha256": "6d946c499505375ad973ef35c3bc9483c7170b21f5a88c731db6fbb0012134f0",
+   "baseSha256": "413744412a0a4fc1275ec45a6af0ad3e887d557112dead00ff97adb7749b0454",
+   "resultSha256": "f268fbf55b2f7a67c237b928f090625dde0165e06bb7ad2727d2216968846f88",
    "hunks": [
     {
      "at": 123,
@@ -4728,8 +4728,8 @@
   {
    "path": "src/vite/build/main/_manifest.json",
    "kind": "edit",
-   "baseSha256": "448b8d34155d36f8b50d7ffa7d43dd5b52d7a2586cfa2a89655f28901f04e3b3",
-   "resultSha256": "d965dd30d1c82ebcd0c5fc8687ba4577e665f16f7ad2d7493d5c2b87ef1aa9fa",
+   "baseSha256": "3feff6c7a45209e0a95dfa7bdcd9e2ee66f63216887096c140748ae1fa946184",
+   "resultSha256": "55d265029f500f6299abc3026914e636adefa5672f8ad17393f9cadd5941cf67",
    "hunks": [
     {
      "at": 1682,
@@ -5024,8 +5024,8 @@
   {
    "path": "src/vite/build/main/app/0254-session-notifications.js",
    "kind": "edit",
-   "baseSha256": "29bf5113d06a39cfdf4033697d8eedff910659712059e6313d2eeedb5260b121",
-   "resultSha256": "e3bd8b970785ae17097722debcbca78f4e9f8b452af87850bc37d44fc4045810",
+   "baseSha256": "fd491761c49e6b9f618cb04244288444085720348d2eedb8d0792f840da659a8",
+   "resultSha256": "fdb2a8f6c58e6eda17e1b6cb916d4bd0957ce4133642ffe8e80c524d5854e306",
    "hunks": [
     {
      "at": 1056,
@@ -5710,8 +5710,8 @@
   {
    "path": "src/vite/build/main/app/0403-help-menu-logs-handoff.js",
    "kind": "edit",
-   "baseSha256": "8a015e16bb30dcbadf05d16016c75b9e28e80a256ca9fef1ddfccf9685531802",
-   "resultSha256": "e24ea35d08ffcae4ca65a9726cd2eee2f264e744dd477dfc4408f64ab9542412",
+   "baseSha256": "8a8656f0a686f542e46ebef13c5de8421e00f35e60620ffbc12645d7e7626832",
+   "resultSha256": "04a563f868b910c669cf91183899ad369d6bd7a24e2f0f12a7586cb774b95574",
    "hunks": [
     {
      "at": 1209,
@@ -5739,8 +5739,8 @@
   {
    "path": "src/vite/build/main/app/0425-main-window-squirrel.js",
    "kind": "edit",
-   "baseSha256": "9604025b67476358f7e06068491804500aff408da7a4b05bfc1b15402314583e",
-   "resultSha256": "6ca9ceb2d7664fdba39c7ae0d9ba0bd6bfe15a954b802a3c059abfd0c0f5552a",
+   "baseSha256": "c6d6b5b7d06ff748fc3e24f59fbdaead18ddf111cf3e460668952d9c51fc4777",
+   "resultSha256": "9ae919e8edff042371c0b70f0a704146ff1ecebe1f3b3f1a026804ef10c2b212",
    "hunks": [
     {
      "at": 1732,
@@ -5849,8 +5849,8 @@
   {
    "path": "src/vite/build/main/app/0427-app-main-tray.js",
    "kind": "edit",
-   "baseSha256": "741ef8639a1758ce9b94bcd9a0ed1ef897d991d2be6ec244fd3ad68bd68dffb6",
-   "resultSha256": "4c85185e713f70cb8c3175181bccd05757a1d9e4a860b2395276650712eee629",
+   "baseSha256": "c4a1fe3a335fe631eed0a19bdb4968572ae063a45523db5b410eef3b6f87d8d7",
+   "resultSha256": "fbfbe9b6f72af74be5f4903d3a49fd639eead3eb38edb7c99f0b752394a55a81",
    "hunks": [
     {
      "at": 443,
@@ -5944,8 +5944,8 @@
   {
    "path": "src/vite/build/main/import/0424-import-sign-in.js",
    "kind": "edit",
-   "baseSha256": "634050aa7cd3b60f72a838929ccea476570808b562738de2a46fdb20a287c0eb",
-   "resultSha256": "1c7164519bd5b9ab099e39f58425cadb718b15c830869c6d7eb3c51d7fc8ac6e",
+   "baseSha256": "0c228d8983f8073d2d47b6da9e5bb94b02ea97b37ed18b964d6dcc019796d70a",
+   "resultSha256": "22b39a7adfbe4805ef61d6410ba924604d34246ea089d368ce9e59b10d45eed6",
    "hunks": [
     {
      "at": 868,
@@ -6020,12 +6020,12 @@
   {
    "path": "src/vite/build/main/powertoys/0349-powertoys-notify.js",
    "kind": "add",
-   "sha256": "88ef556c843d3bae458069adc86769cc3f297da7fcec754aad3d10cecfb09e0b"
+   "sha256": "5c9fdc904c2afb45a82b45dbf7b40e553fb976bbd00e5dd88c525a2443cd894c"
   },
   {
    "path": "src/vite/build/main/powertoys/0350-powertoys-restart.js",
    "kind": "add",
-   "sha256": "b99b94b238ff45cb0c9e5d4be63f54e5ffd1b827f2e77dc206bf750c07e8f888"
+   "sha256": "0ad2ef2e420172e23d7be47e040f27a717acbe675e174bb02f66715ad28cd2aa"
   },
   {
    "path": "src/vite/build/main/powertoys/0351-powertoys-work.js",
@@ -6070,8 +6070,8 @@
   {
    "path": "src/vite/build/main/settings/0251-supported-features.js",
    "kind": "edit",
-   "baseSha256": "c971b7be233eb37b899ecf38b138ead5c4d0ad050c1d53de2bb28087876177ee",
-   "resultSha256": "6165436e8f98ee2b3981a034c51ea4aa1468487024939fb29680c007a23d63b3",
+   "baseSha256": "9c96099c562f1519e07fad17426c72333f37fbd2af2ecb6421f7336c5b99a576",
+   "resultSha256": "31d952955bcd9712fd38e0ad42699c78660f007f8bb0f9f625ef53fb310ea47e",
    "hunks": [
     {
      "at": 201,
@@ -6111,8 +6111,8 @@
   {
    "path": "src/vite/build/main/windows/0270-session-handoff-activity.js",
    "kind": "edit",
-   "baseSha256": "46be9d119160a7c151d84778552f8eec7df991c78443887b8331df284745aea8",
-   "resultSha256": "0d0cd2917846b3cfccfbc3db2be87beb51f0efc0fb61711e16a8e3adaf78d79b",
+   "baseSha256": "199934b564ce0af93522b0cc335daaec1dfec115a9314afd0cf2043c9182a519",
+   "resultSha256": "a878f05d9ba8c9218a91e123524e5bf42cd0258f6da86dfdffc525de3fb48f4b",
    "hunks": [
     {
      "at": 733,
@@ -6142,8 +6142,8 @@
   {
    "path": "src/vite/build/mainView/0007-window-manager-vm-bridges.js",
    "kind": "edit",
-   "baseSha256": "6c5f52ee8118fbf5ae814a3b425eb1421bd105a1b678c1d4e42652276eaf5b24",
-   "resultSha256": "2b096866b9bef4785be88b947bd98b4ded9022d39523547b74f7625eff2cbddb",
+   "baseSha256": "62d060418a41ada3f4034a6d736c6f07783d103a91867ec13b8201be18465c86",
+   "resultSha256": "fb9254095655d5c359733ec647875048595f563353a31c2074e078204df72a17",
    "hunks": [
     {
      "at": 722,
