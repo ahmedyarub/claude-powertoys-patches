@@ -1128,7 +1128,7 @@ function powertoysPickTicket(topic, title, view) {
   };
 }
 /**
- * The ticket prefixes a session's project takes: with ticketProjects set ({ "ISS": "E:\\…\\lscore" }), those mapped
+ * The ticket prefixes a session's project takes: with ticketProjects set ({ "ISS": "E:\\…\\my-app" }), those mapped
  * to its folder (none for any other project); with none set, any (null).
  */
 function powertoysTicketPrefixes(view) {
@@ -1275,7 +1275,12 @@ async function powertoysSendQueued(sessionId, why) {
   if (view.turnRunning || powertoysStateOf(view) === "needsYou") {
     return;
   }
-  if (view.error) {
+  // One with a time waits for it, and then goes even after an error (a limit that has reset by then) (0362).
+  let item = powertoysNextQueued(list);
+  if (!item) {
+    return;
+  }
+  if (view.error && !item.sendAt) {
     powertoysLog(`prompt queue: ${sessionId} stopped with an error; ${list.length} queued prompt(s) wait`);
     return;
   }
@@ -1283,18 +1288,18 @@ async function powertoysSendQueued(sessionId, why) {
   try {
     let manager = powertoysSessionManager();
     let own = manager.sessions.get(sessionId)?.model;
-    if (list[0].model && (!own || stripModelDateSuffix(own) !== stripModelDateSuffix(list[0].model))) {
-      await manager.setModel(sessionId, list[0].model);
-      powertoysTurnModels.set(sessionId, { model: list[0].model, back: own });
-      powertoysLog(`prompt queue: ${sessionId} runs its next turn on ${list[0].model} (its own: ${own ?? "the default model"})`);
+    if (item.model && (!own || stripModelDateSuffix(own) !== stripModelDateSuffix(item.model))) {
+      await manager.setModel(sessionId, item.model);
+      powertoysTurnModels.set(sessionId, { model: item.model, back: own });
+      powertoysLog(`prompt queue: ${sessionId} runs its next turn on ${item.model} (its own: ${own ?? "the default model"})`);
     }
-    let result = await manager.sendMessage(sessionId, list[0].text).catch((caught) => ({ delivered: false, reason: caught.message }));
+    let result = await manager.sendMessage(sessionId, item.text).catch((caught) => ({ delivered: false, reason: caught.message }));
     if (result?.delivered === false) {
       powertoysWarn(`prompt queue: the next prompt to ${sessionId} was not delivered: ${result.reason}`);
       await powertoysRestoreTurnModel(sessionId);
       return;
     }
-    powertoysQueueChange(sessionId, "remove", list[0].id);
+    powertoysQueueChange(sessionId, "remove", item.id);
     powertoysLog(`prompt queue: sent the next prompt to ${sessionId} (${why}); ${list.length - 1} left`);
   } finally {
     powertoysQueueSending.delete(sessionId);

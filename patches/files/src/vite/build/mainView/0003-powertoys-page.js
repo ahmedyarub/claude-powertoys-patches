@@ -611,6 +611,15 @@ function powertoysPageMain() {
     .settings .langs label { display: flex; gap: 6px; align-items: center; padding: 2px 0; font-size: 12.5px; }
     button.action { padding: 5px 12px; border-radius: 6px; cursor: pointer; color: inherit; font: inherit;
       border: 1px solid hsl(var(--border-300, 52 12% 87%) / 0.2); background: hsl(var(--bg-200, 0 0% 7%)); }
+    .care .care-head { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid hsl(var(--border-300, 52 12% 87%) / 0.12); }
+    .care .care-title { flex: 1; font-weight: 600; font-size: 14px; }
+    .care .list { max-height: 72vh; }
+    .care .row { white-space: normal; align-items: center; }
+    .care .care-text { flex: 1; min-width: 0; overflow-wrap: anywhere; user-select: text; }
+    .care .care-acts { display: flex; gap: 6px; flex: none; }
+    .care button.action:disabled { opacity: 0.5; cursor: default; }
+    .care-picks { display: flex; gap: 8px; padding: 4px 14px 10px; }
+    .care-picks select { flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid hsl(var(--border-300, 52 12% 87%) / 0.18); background: hsl(var(--bg-100, 0 0% 8%)); color: inherit; font: inherit; }
     .inbox .row { display: grid; grid-template-columns: 4.8em minmax(0, 1fr) auto; column-gap: 12px; white-space: normal; align-items: start; }
     .inbox .row .body { color: hsl(var(--text-300, 55 9% 74%)); font-size: 12.5px; max-height: 3.4em; overflow: hidden; }
     .inbox .row .acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center; max-width: 340px; }
@@ -952,12 +961,15 @@ function powertoysPageMain() {
       return;
     }
     peekArmed = false;
-    // The page opens its floating sidebar from the Show sidebar button's hover handler; calling that
-    // handler (after its leave handler, which clears "suppressed until the pointer leaves") opens it
-    // at once. The sidebar then closes by itself when the pointer leaves it.
-    if (!mainWorld("openPeek", button)) {
-      log("auto-hide: the floating sidebar trigger was not found");
-    }
+    // The page opens its floating sidebar when the pointer comes over the Show sidebar button; the same events
+    // sent to the button (a leave first, which clears "suppressed until the pointer leaves") open it at once.
+    // The sidebar then closes by itself when the pointer leaves it.
+    mainWorld("openPeek", button);
+    setTimeout(() => {
+      if (button.isConnected && button.getAttribute("aria-expanded") !== "true") {
+        log("auto-hide: the sidebar did not open for the pointer events sent to its button");
+      }
+    }, 500);
   }
 
   // --- Ctrl+Tab session switcher -------------------------------------------------------------
@@ -2235,6 +2247,17 @@ function powertoysPageMain() {
         render: () => {
           let wrap = element("span", "two");
           wrap.appendChild(element("span", "", `${index + 1}. ${item.text.replace(/\s+/g, " ").slice(0, 160)}`));
+          let time = element("span", "dim", `⏰  ${panels.timeOf(item) || "set a time"}`);
+          time.style.cursor = "pointer";
+          time.addEventListener("mousedown", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            panels.setQueuedTime(sessionId, item, (queue) => {
+              promptQueue = queue;
+              showPromptQueue(sessionId, title);
+            });
+          });
+          wrap.appendChild(time);
           let remove = element("span", "dim", "  ×  remove");
           remove.style.cursor = "pointer";
           remove.addEventListener("mousedown", (event) => {
@@ -4993,6 +5016,7 @@ function powertoysPageMain() {
       ["Go to the session that has waited longest for you", goToMostUrgent, "Ctrl+Shift+U"],
       ["Today's timeline: when each session worked and waited", showTimeline],
       ["Worktrees: PR state, changes, last use", showWorktrees],
+      ...panels.commands,
       ["Reopen closed tab", reopenClosedTab, "Ctrl+Shift+T"],
       ["Save tabs and splits as a workspace", saveWorkspace],
       ...workspaces.map((workspace) => [`Workspace: open “${workspace.name}”`, () => call("workspaces", "restore", workspace.name).catch((caught) => flash(caught.message))]),
@@ -5174,6 +5198,7 @@ function powertoysPageMain() {
   }
   function applyLook() {
     document.documentElement.dataset.ptCopyPathBackslashes = settings.copyPathBackslashes === false ? "0" : "1";
+    document.documentElement.dataset.ptHtmlAsPreview = settings.htmlAsPreview === false ? "0" : "1";
     let rules = [];
     if (settings.hideSurvey) {
       rules.push('.epitaxy-hint-fade-in:has([aria-label="Rate this session"], [aria-label="Feedback follow-up"]) { display: none !important; }');
@@ -5879,6 +5904,15 @@ function powertoysPageMain() {
     let spacer = document.createElement("span");
     spacer.style.cssText = "flex:1 1 auto;";
     parts.push(spacer);
+    for (let [text, title, panel, urgent] of show.plan ? panels.statusParts(info.system) : []) {
+      part([text], `${title}${sharedNote}`, urgent);
+      let node = parts.at(-1);
+      node.style.cursor = "pointer";
+      if (urgent) {
+        node.style.color = "hsl(var(--danger-100, 0 72% 65%))";
+      }
+      node.addEventListener("click", () => panels.open(panel));
+    }
     for (let [key, label, name] of [
       ["fiveHour", "5 h", "5-hour"],
       ["sevenDay", "week", "Weekly"],
@@ -6623,6 +6657,24 @@ function powertoysPageMain() {
     }
   }
   setInterval(colorSidebarProjects, 1500);
+
+  // --- Files pane: HTML files open as a preview -------------------------------------------------------
+  // The page starts every file it can draw as a preview except HTML, which it starts as code. Every way to open
+  // a file goes through the pane store's openFileTab; a popped-out Files window has a store of its own, made
+  // when it opens, so the stores are looked for again on a timer (a walk takes about 2 ms).
+  let htmlPreviewState = "";
+  function openHtmlAsPreview() {
+    if (settings?.htmlAsPreview === false || document.visibilityState !== "visible") {
+      return;
+    }
+    let result = mainWorld("htmlAsPreview");
+    let state = !result ? "failed" : result.stores ? "on" : "no pane store found";
+    if (result?.hooked || state !== htmlPreviewState) {
+      htmlPreviewState = state;
+      log(`HTML as preview: ${state}${result ? `, ${result.hooked} of ${result.stores} pane store(s) newly hooked` : ""}`);
+    }
+  }
+  setInterval(openHtmlAsPreview, 1500);
 
   // --- Sidebar: start with every environment / folder group collapsed --------------------------------
   // The toggle sits in the label's heading (3.6556.1: label > h3 > button; it was the label's child).
@@ -7644,8 +7696,24 @@ function powertoysPageMain() {
     '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="5.5" cy="5.5" r="2.2"/><circle cx="11" cy="6.5" r="1.8"/><path d="M1.8 13c.4-2.2 1.9-3.5 3.7-3.5S8.8 10.8 9.2 13"/><path d="M9.6 10.2c.4-.4 1-.7 1.6-.7 1.4 0 2.6 1.1 2.9 2.9"/></svg>';
   const EDIT_ICON =
     '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z"/><path d="M9 4l3 3"/></svg>';
+  /**
+   * Each session title bar: { end, menuButton, anchor }. `end` holds its buttons on the right. `menuButton` opens the
+   * menu that takes the folded ones: ⋯ (View options), or, where the page has none (19.39161.7), the ▾ beside
+   * the session's title. `anchor` is a button of the page's own in `end`; the agents button goes before it.
+   */
+  function titleBars() {
+    return [...document.querySelectorAll(".epitaxy-titlebar-end")].flatMap((end) => {
+      let viewOptions = end.querySelector('button[aria-label="View options"]');
+      let menuButton = viewOptions ?? end.closest(".epitaxy-titlebar")?.querySelector("button[data-title-caret]");
+      let anchor = viewOptions ?? [...end.querySelectorAll("button")].find((button) => !button.hasAttribute("data-powertoys-item") && !button.closest('[role="menu"]'));
+      return menuButton && anchor ? [{ end, menuButton, anchor }] : [];
+    });
+  }
   function iconButtonLike(template, label, svg) {
     let button = template.cloneNode(true);
+    for (let name of ["aria-pressed", "aria-keyshortcuts", "data-cds-pressed-variant", "data-powertoys-folded"]) {
+      button.removeAttribute(name);
+    }
     button.removeAttribute("id");
     button.removeAttribute("aria-expanded");
     button.removeAttribute("aria-haspopup");
@@ -7659,27 +7727,27 @@ function powertoysPageMain() {
     return button;
   }
   function decorateTitleBars() {
-    for (let viewOptions of document.querySelectorAll('button[aria-label="View options"]')) {
-      if (viewOptions.parentElement?.querySelector(':scope > [data-powertoys-agents]')) {
+    for (let { end, anchor } of titleBars()) {
+      if (end.querySelector("[data-powertoys-agents]")) {
         continue;
       }
-      let button = iconButtonLike(viewOptions, "Agents and background tasks", AGENTS_ICON);
+      let button = iconButtonLike(anchor, "Agents and background tasks", AGENTS_ICON);
       button.setAttribute("data-powertoys-agents", "");
       button.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
-        let current = button.parentElement?.querySelector('button[aria-label="View options"]');
+        let current = titleBars().find((bar) => bar.end === end)?.anchor;
         if (!current || !mainWorld("toggleTasks", current)) {
           log("agents: the session pane store was not found");
           flash("Couldn't open the agents pane");
         }
       });
-      viewOptions.before(button);
+      anchor.before(button);
     }
   }
-  // --- The title bar's buttons in its ⋯ (View options) menu --------------------------------------
+  // --- The title bar's buttons in its ⋯ (View options) or ▾ (title) menu --------------------------
   // The buttons on the right of the title bar take the room the tabs need. With foldTitleBarButtons
-  // they stay in the page, folded out of sight so they keep working, and the View options menu lists
+  // they stay in the page, folded out of sight so they keep working, and the menu (titleBars) lists
   // them: an entry per button, added when the menu opens, that closes the menu and clicks the button.
   let foldCss = null;
   function applyFoldCss() {
@@ -7699,11 +7767,10 @@ function powertoysPageMain() {
   let foldedLogged = "";
   function foldTitleBarButtons() {
     let want = applyFoldCss();
-    for (let viewOptions of document.querySelectorAll('.epitaxy-titlebar-end button[aria-label="View options"]')) {
-      let end = viewOptions.closest(".epitaxy-titlebar-end");
+    for (let { end, menuButton } of titleBars()) {
       let folded = [];
       for (let button of end.querySelectorAll("button")) {
-        if (button !== viewOptions && !button.closest('[role="menu"]')) {
+        if (button !== menuButton && !button.closest('[role="menu"]')) {
           button.toggleAttribute("data-powertoys-folded", want);
           folded.push(buttonLabel(button));
         }
@@ -7711,13 +7778,13 @@ function powertoysPageMain() {
       // Which buttons there are differs between releases and sessions; main.log says what was folded.
       if (want && folded.join("|") !== foldedLogged) {
         foldedLogged = folded.join("|");
-        log(`title bar buttons in the View options menu: ${folded.join(", ") || "none"}`);
+        log(`title bar buttons in the "${buttonLabel(menuButton)}" menu: ${folded.join(", ") || "none"}`);
       }
-      if (!viewOptions.hasAttribute("data-powertoys-fold-hook")) {
-        viewOptions.setAttribute("data-powertoys-fold-hook", "");
+      if (!menuButton.hasAttribute("data-powertoys-fold-hook")) {
+        menuButton.setAttribute("data-powertoys-fold-hook", "");
         let opening = () => settings?.topTabs && settings?.foldTitleBarButtons && addFoldedToMenu(end);
-        viewOptions.addEventListener("pointerdown", opening, true);
-        viewOptions.addEventListener("keydown", (event) => ["Enter", " ", "ArrowDown"].includes(event.key) && opening(), true);
+        menuButton.addEventListener("pointerdown", opening, true);
+        menuButton.addEventListener("keydown", (event) => ["Enter", " ", "ArrowDown"].includes(event.key) && opening(), true);
       }
     }
   }
@@ -7744,8 +7811,15 @@ function powertoysPageMain() {
       // the same container as the real items. A shallow copy on the menu's root showed bare, unhighlighted text.
       // The items can be checkbox or radio items (menuitemcheckbox / menuitemradio), not only plain ones.
       let items = [...menu.querySelectorAll('[role^="menuitem"]')].filter((candidate) => !candidate.hasAttribute("data-powertoys-folded-item"));
-      let template = items.find((candidate) => candidate.getAttribute("role") === "menuitem" && !candidate.querySelector('[role="switch"], input')) ?? items.find((candidate) => !candidate.querySelector('[role="switch"], input')) ?? items[0];
+      // Not one that opens a submenu: its copy would carry the arrow (the ▾ menu starts with "Open in").
+      let template = items.find((candidate) => candidate.getAttribute("role") === "menuitem" && !candidate.hasAttribute("aria-haspopup") && !candidate.querySelector('[role="switch"], input')) ?? items.find((candidate) => !candidate.querySelector('[role="switch"], input')) ?? items[0];
       let container = template?.parentElement ?? menu;
+      // The ▾ menu has some of the buttons as entries of its own (Share).
+      let listed = new Set(items.map((candidate) => (candidate.querySelector(".truncate") ?? candidate).textContent.trim()));
+      let wanted = folded.filter((button) => !listed.has(buttonLabel(button)));
+      if (!wanted.length) {
+        return;
+      }
       if (!menu.hasAttribute("data-powertoys-template-logged")) {
         menu.setAttribute("data-powertoys-template-logged", "");
         log(template ? `View options menu: folded entries copy ${template.outerHTML.replace(/\s+/g, " ").slice(0, 400)}` : `View options menu: no item to copy; the menu is ${menu.outerHTML.replace(/\s+/g, " ").slice(0, 800)}`);
@@ -7756,13 +7830,14 @@ function powertoysPageMain() {
         container.appendChild(separator);
       }
       let unhighlight = () => container.querySelectorAll("[data-powertoys-folded-item][data-highlighted]").forEach((other) => other.removeAttribute("data-highlighted"));
-      for (let button of folded) {
+      for (let button of wanted) {
         let item = template ? template.cloneNode(true) : document.createElement("div");
         for (let node of [item, ...item.querySelectorAll("*")]) {
           node.removeAttribute("id");
           node.removeAttribute("data-highlighted");
           node.removeAttribute("aria-checked");
           node.removeAttribute("aria-keyshortcuts");
+          node.removeAttribute("data-testid");
         }
         // The item's parts (4.23118.0): an icon slot holding a glyph of the icon font (span[data-cds=Icon], text, not
         // an svg), the label (span.truncate), and a trailing slot with the check mark and the shortcut
@@ -8113,6 +8188,27 @@ function powertoysPageMain() {
   }
 
   // --- Wiring ------------------------------------------------------------------------------------
+  // The health check and the panels of 0360-0362 (0004-powertoys-panels.js).
+  const panels = powertoysPanels({
+    call, log, flash, element, openPopup, closePopup, listPopup, askText, placeCentred, holdFocus, ipcError, ago, clock,
+    mainWorld, panes, paneEditor, paneSessionId, activePane, showSidebarButton, titleBars, sidebarGearButton, chinRow,
+    openSession: (sessionId) => openConversation({ kind: "code", id: sessionId }),
+    get settings() {
+      return settings;
+    },
+    get tabRows() {
+      return tabRows;
+    },
+    get noRowsReason() {
+      return noRowsReason;
+    },
+    get tabsNode() {
+      return tabsNode;
+    },
+    get tabsOutcome() {
+      return tabsOutcome;
+    },
+  });
   function applySettings(next) {
     settings = next;
     tabsKey = "";
@@ -8209,6 +8305,8 @@ function powertoysPageMain() {
       openSettings();
     } else if (command?.type === "openInbox") {
       openInbox();
+    } else if (command?.type === "openPanel") {
+      panels.open(command.panel);
     } else if (command?.type === "saveWorkspace") {
       saveWorkspace();
     } else if (command?.type === "openPalette") {
@@ -8296,6 +8394,9 @@ function powertoysPageMain() {
       }
     };
     setInterval(decorate, 300);
+    if (settings.healthCheck) {
+      panels.startHealthCheck();
+    }
     setInterval(() => refreshTabExtras().catch((caught) => log(`tab extras failed: ${caught.message}`)), 5000);
     // Task lists search the page's text, so once a second.
     setInterval(() => {
@@ -8563,18 +8664,19 @@ function powertoysMainWorldOperation(operation, marker, argument) {
     }
     return [...rows.values()];
   }
+  if (operation === "peekProbe") {
+    // The button that opens the floating sidebar on hover has the page's own pointer-over handler (19.39161.7).
+    // Read from the element's current props: its fiber can be React's previous copy, without the handler.
+    let key = Object.keys(target).find((name) => name.startsWith("__reactProps$"));
+    return typeof target[key]?.onPointerOver === "function";
+  }
   if (operation === "openPeek") {
-    for (let fiber = fiberOf(target), depth = 0; fiber && depth < 30; fiber = fiber.return, depth++) {
-      let props = fiber.memoizedProps;
-      if (props && "data-peek-owner" in props && typeof props.onPointerEnter === "function" && fiber.stateNode instanceof Element) {
-        let rect = target.getBoundingClientRect();
-        let at = (x) => ({ clientX: x, clientY: rect.top + rect.height / 2, pointerType: "mouse" });
-        props.onPointerLeave?.({ pointerType: "mouse", nativeEvent: new PointerEvent("pointerleave", at(rect.right + 400)) });
-        props.onPointerEnter({ currentTarget: fiber.stateNode, target, pointerType: "mouse", nativeEvent: new PointerEvent("pointerenter", at(rect.left + 4)) });
-        return true;
-      }
-    }
-    return false;
+    let rect = target.getBoundingClientRect();
+    let send = (type, x) =>
+      target.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true, cancelable: true, pointerType: "mouse", buttons: 0, clientX: x, clientY: rect.top + rect.height / 2, relatedTarget: document.body }));
+    send("pointerout", rect.right + 400);
+    send("pointerover", rect.left + 4);
+    return true;
   }
   if (operation === "menuFilePath") {
     // The Open-in menu's component has the file's path in its props (React keeps a portal's parents).
@@ -8588,7 +8690,46 @@ function powertoysMainWorldOperation(operation, marker, argument) {
     }
     return null;
   }
-  if (operation === "toggleTasks") {
+  if (operation === "htmlAsPreview") {
+    // `rendered: true` is the page's own mark for "start as a preview". An opener that sets it either way is
+    // left alone, and the page still shows the code when the file is opened at a line or a search match.
+    let fiber = fiberOf(document.getElementById("root")?.firstElementChild);
+    while (fiber?.return) {
+      fiber = fiber.return;
+    }
+    let stores = new Set();
+    let stack = fiber?.stateNode?.current ? [fiber.stateNode.current] : [];
+    while (stack.length) {
+      let current = stack.pop();
+      let value = current.memoizedProps?.value;
+      for (let store of [value, value?.store]) {
+        if (typeof store?.getState === "function" && typeof store.setState === "function" && !stores.has(store) && typeof store.getState()?.openFileTab === "function") {
+          stores.add(store);
+        }
+      }
+      for (let child = current.child; child; child = child.sibling) {
+        stack.push(child);
+      }
+    }
+    let hooked = 0;
+    for (let store of stores) {
+      let open = store.getState().openFileTab;
+      if (open.powertoysHtmlAsPreview) {
+        continue;
+      }
+      let openFileTab = function (view, ...rest) {
+        if (document.documentElement.dataset.ptHtmlAsPreview !== "0" && view && view.rendered === undefined && /\.html?$/i.test(view.path ?? "")) {
+          view = { ...view, rendered: true };
+        }
+        return open.call(this, view, ...rest);
+      };
+      openFileTab.powertoysHtmlAsPreview = true;
+      store.setState({ openFileTab });
+      hooked++;
+    }
+    return { stores: stores.size, hooked };
+  }
+  if (operation === "toggleTasks" || operation === "tasksProbe") {
     // The session pane store is a context value above the pane's own controls.
     for (let fiber = fiberOf(target), depth = 0; fiber && depth < 500; fiber = fiber.return, depth++) {
       let value = fiber.memoizedProps?.value;
@@ -8596,13 +8737,18 @@ function powertoysMainWorldOperation(operation, marker, argument) {
         try {
           let state = typeof store?.getState === "function" ? store.getState() : null;
           if (state && typeof state.toggleSidePane === "function") {
-            state.toggleSidePane("tasks");
+            if (operation === "toggleTasks") {
+              state.toggleSidePane("tasks");
+            }
             return true;
           }
         } catch {}
       }
     }
     return false;
+  }
+  if (operation === "scrollProbe") {
+    return scrollHandles().length > 0;
   }
   let props = target ? paneProps(target) : null;
   if (operation === "pane") {

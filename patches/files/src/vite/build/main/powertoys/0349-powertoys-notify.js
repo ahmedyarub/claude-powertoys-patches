@@ -192,6 +192,57 @@ function powertoysInboxClear() {
   return powertoysInboxList();
 }
 
+// --- A finished turn's notification: the next-step box's question and buttons ----------------------
+const POWERTOYS_NEXT_STEP_ACTIONS = {
+  commit: "Commit…",
+  create_pr: "Create PR…",
+  merge: "Merge…",
+  fix_ci: "Fix CI…",
+  address_comments: "Address comments…",
+  resolve_conflicts: "Resolve conflicts…",
+  verify: "Verify…",
+  archive: "Archive…",
+  new_session: "New session…",
+};
+/**
+ * What showIdleNotification adds for a turn that ended with a question in its next-step box
+ * (turnWrapUp.nextStep, ccd-start-errors-turn-plan.js): the question as the text and its buttons.
+ * A reply is sent as the person's message, as the box's own button does; an app action (commit, PR)
+ * is the page's to run, so it opens the session. The app drops turnWrapUp as soon as a message is
+ * sent, so a button whose box is no longer the session's opens the session instead of answering.
+ */
+function powertoysNextStepNotification(record) {
+  let box = record?.turnWrapUp;
+  let nextStep = box?.nextStep;
+  if (!nextStep) {
+    return undefined;
+  }
+  let { sessionId } = record;
+  return {
+    body: sanitizeNotificationText(nextStep.ask),
+    actions: nextStep.actions.map(({ label, action }, index) => ({
+      type: `next-step-${index}`,
+      text: label ?? POWERTOYS_NEXT_STEP_ACTIONS[action] ?? "Open",
+    })),
+    onAction: async (type) => {
+      let { label, action } = nextStep.actions[Number(type.slice("next-step-".length))];
+      let manager = powertoysSessionManager();
+      if (label === undefined || manager?.sessions.get(sessionId)?.turnWrapUp !== box) {
+        powertoysLog(`next step: ${sessionId} opened (${label === undefined ? `app action ${action}` : "its box was already answered or replaced"})`);
+        powertoysOpenSession(sessionId);
+        return;
+      }
+      let result = await manager.sendMessage(sessionId, label).catch((caught) => ({ delivered: false, reason: caught.message }));
+      if (result?.delivered === false) {
+        powertoysWarn(`next step: the answer to ${sessionId} was not delivered: ${result.reason}`);
+        powertoysOpenSession(sessionId);
+        return;
+      }
+      powertoysLog(`next step: ${sessionId} answered from its notification`);
+    },
+  };
+}
+
 // --- Per-session mute: the settings key mutedSessions lists session ids ---------------------------
 function powertoysSessionMuted(sessionId) {
   if (typeof sessionId !== "string" || !sessionId) {

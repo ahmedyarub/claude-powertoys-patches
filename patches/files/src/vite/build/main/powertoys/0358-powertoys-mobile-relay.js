@@ -29,7 +29,7 @@
 // ---------------------------------------------------------------------------------------------
 const POWERTOYS_RELAY_VERSION = 1;
 const POWERTOYS_RELAY_DEFAULT_PORT = 47821;
-const POWERTOYS_RELAY_DEFAULT_PUBLIC_HOST = "";
+let POWERTOYS_RELAY_DEFAULT_PUBLIC_HOST = "";
 const powertoysHttps = require("node:https");
 var powertoysRelayServer = null;
 var powertoysRelayTls = null; // { cert, key, fingerprint }

@@ -25,24 +25,26 @@ patches/patches.json        the patch manifest: every file, its hashes and its e
 patches/files/...           files that are entirely new (written for Powertoys), copied in as they are
 ```
 
-`patches/patches.json` lists 67 files:
+`patches/patches.json` lists 76 files:
 
-- **23 new files** (`"kind": "add"`), all written for Powertoys:
-  - `src/vite/build/main/powertoys/0340` … `0359`: the main-process half (settings and stores, the transcript
+- **28 new files** (`"kind": "add"`), all written for Powertoys:
+  - `src/vite/build/main/powertoys/0340` … `0362`: the main-process half (settings and stores, the transcript
     reader worker, session status, hotkeys and menus, IPC, system integration, extra windows, notifications
     inbox, restart, the newer features, link previews, the token use dashboard, Venice AI sessions, the mobile
-    relay for the Claude Powertoys phone app, and the review watch).
+    relay for the Claude Powertoys phone app, the review watch, and the care panels: health, what sessions load,
+    and what needs a hand).
   - `powertoys-mobile/mobile-relay-ext.js`: the relay's hot-reloaded half, the phone app's API (sessions,
     transcripts, live events, permission answers and agent questions, which conversation the phone has on screen,
     each session's status for the fleet view, workflow progress, metric alerts, git and PRs, 3D models, search,
     artifacts and scheduled tasks).
   - `src/vite/build/mainView/0003-powertoys-page.js`: the in-page half (tabs, switcher, panels, keys, the
-    windows Powertoys draws inside the app).
+    windows Powertoys draws inside the app), and `0004-powertoys-panels.js`, the health check and the care panels.
   - `scripts/restart-and-continue.mjs`, `scripts/swap-and-launch.mjs`, `scripts/check-syntax.mjs`:
     restarting the app from inside it, then continuing the session.
   - `scripts/powertoys-command.mjs`: asks the running app, from a session, to do what a page action does
     (add the task list to a session, connect every session to Remote Control) or queue a prompt in one.
-- **42 edits** (`"kind": "edit"`) to the app's own files: the small hooks that call into
+  - `scripts/test-next-step-notification.mjs`: tests the next-step buttons on a finished turn's notification.
+- **46 edits** (`"kind": "edit"`) to the app's own files: the small hooks that call into
   Powertoys, a rewrite of the Windows notification code, the build manifests (the new files, and statement counts), and the
   Electron version in `package.json`.
   They are described one by one [below](#every-change-to-the-apps-own-files).
@@ -169,6 +171,8 @@ pastes). Every feature has a switch in the Powertoys settings window (tray menu 
   tried again (4 tries), and each failure is logged in `main.log` with the step that refused it. Claude's own
   tools (open in your editor, show in Explorer, send a file, previews it opens) still stay inside the session's
   folders.
+- **HTML files open as a preview** in the Files pane, as Markdown does, however they are opened (a setting, on by
+  default).
 - **Links written from the shell's folder:** a relative link Claude wrote while its shell was in a subfolder
   (`../../models/panel.png` from `slicer\orca\kanji`) opens from the folders the shell was in, most recent first,
   instead of showing "This file is outside the working directory".
@@ -266,6 +270,22 @@ pastes). Every feature has a switch in the Powertoys settings window (tray menu 
   `%APPDATA%\Claude\powertoys\remote-control-sweep.json`. `unarchiveRemoteSessions` unarchives the Remote Control
   sessions the sweep connected.
 
+**Looking after it** (panels in the command palette)
+
+- **Health check:** once after each start, whether every Powertoys feature still finds what it hooks into on the
+  page; what is missing is listed, and a session can be started to repair it.
+- **What sessions load:** connectors, MCP servers, plugins and skills all add text to every request. New sessions can
+  leave out the ones their project doesn't use (`load-profiles.json`). A few rarely used built-in tools load on demand.
+  A session keeps the set it started with.
+- **Memory:** Windows' committed memory in the status bar, with a warning before it runs out (Windows then ends
+  programs without a word); idle sessions can be paused.
+- **MCP servers that failed**, each with its reason and a reconnect; for one that runs in Docker inside WSL, WSL is
+  started first.
+- **Blocked actions:** steps auto mode or a safety check refused, and files Windows Application Control blocked.
+- **Loose ends:** uncommitted changes, unpushed commits and draft PRs across your sessions' projects.
+- **Model comparison:** one prompt on two models, each in its own worktree from the same commit.
+- **Timed prompts:** a queued prompt can wait for a time, or for the 5-hour limit to reset.
+
 **Progress**
 
 - **The task list for every session:** the app gives a session its task list (its plan tool, with the wrap-up
@@ -309,8 +329,10 @@ pastes). Every feature has a switch in the Powertoys settings window (tray menu 
 **App and system**
 
 - **Actionable Windows notifications:** permission notifications have the in-app card's buttons, and question
-  notifications have a button per option plus a reply box. They follow Windows' notification settings, and
-  can stay on screen.
+  notifications have a button per option plus a reply box. A finished turn whose next-step box asks something shows
+  that question with the box's buttons: a reply is sent as your message without opening the app; an app action
+  (commit, create PR) opens the session, and so does a button whose question was already answered or replaced. They
+  follow Windows' notification settings, and can stay on screen.
 - **Notification inbox:** replays the buttons of notifications you missed.
 - **Mark everything as read:** in a session's right-click menu in the sidebar and in the tray menu: every session
   is marked read in the sidebar, the replies Powertoys counts as new are seen, and the inbox's notifications are read.
@@ -374,7 +396,7 @@ Each hook is marked `Local change` in the patched code.
 | File (under `src/vite/build/`) | Lines | What it does |
 |---|---|---|
 | `main/app/0254-session-notifications.js` | +138 −12 | Builds Windows notifications here instead of through Electron, so they can carry the in-app card's buttons (Allow once, Always allow …, Deny; a button per question option, a reply box, Skip, Submit). Can keep them on screen, respects Windows' settings, records them in the Powertoys inbox, and holds "finished" ones for the digest. After a restart, shows only the notifications that were on screen before it. |
-| `main/0255-build-permission-description.js` | +391 −43 | The rest of the notification code above, where this release moved it: the permission and question layouts, the per-session mute, and what the card buttons send back. |
+| `main/0255-build-permission-description.js` | +399 −44 | The rest of the notification code above, where this release moved it: the permission and question layouts, the per-session mute, and what the card buttons send back; the next-step box's buttons on a finished turn's notification. |
 | `ccd-local-session-manager/0030-ccd.js` | +4 −1 | A saved queue restored at launch drops the messages the transcript shows as already sent, also after a clean exit. |
 | `ccd-local-session-manager/0037-ccd.js` | +66 −15 | A slash command the app handles itself (`/remote-control`) no longer stays "queued" in the page, whether or not a turn is running, and its id is kept for the next row. A second `/compact` for the conversation while one is queued or running is refused (see below). |
 | `ccd-local-session-manager/0038-local-session-manager.js` | +8 | Remove / Clear all on such a command take it out of the page's queue instead of answering "too late". |
@@ -385,9 +407,12 @@ Each hook is marked `Local change` in the patched code.
 | `ccd-local-session-manager/0017-ccd.js` | +2 | Powertoys' additions to a session's environment (no feedback survey). |
 | `ccd-local-session-manager/0015-ccd.js` | +5 | A Venice session uses the local proxy's key instead of asking to sign in. |
 | `claude-json-workspace-trust-config.js` | +8 | Folder trust off: the trust lookups count every folder as trusted while the Powertoys setting is on. |
-| `ccd-start-errors-turn-plan.js` | +13 −3 | The plan tool takes an estimate in minutes per step, its description asks for them when the setting is on, and its answer reports how long finished steps really took. |
+| `ccd-local-session-manager/0013-ccd.js` | +1 | A later connector update from the page keeps to what the session loads. |
+| `ccd-local-session-manager/0016-ccd.js` | +14 −2 | Leaves the plugins, servers and skills a project doesn't use out of a new session, and loads some built-in tools on demand. |
+| `ccd-local-session-manager/0052-ccd.js` | +2 | What a session loads is part of the check that hands it a process started ahead of time. |
+| `ccd-start-errors-turn-plan.js` | +25 −3 | Keeps the next-step box's question and buttons with the turn, for its notification. The plan tool takes an estimate in minutes per step, its description asks for them when the setting is on, and its answer reports how long finished steps really took. |
 | `ccd-session-runtime-core/0001-ccd.js` | +66 −1 | Files outside the session's folders, read only: Powertoys' pastes folder, and any file you view in the file pane, the PDF viewer or open in its default app; a relative link opens from the folders Claude's shell was in; `../` links that climb out of the session folder open from inside it. |
-| `ccd-local-sessions-api/0002-local-sessions-api-core.js` | +20 −32 | Per-project model and effort defaults for a session you start, the task list when the Powertoys setting is on, the last start request kept for `newSession`, and a deleted session's tab closed first. The PDF viewer and "Open in default app" resolve files outside the session's folders, and "Open in default app" opens without its consent dialog. |
+| `ccd-local-sessions-api/0002-local-sessions-api-core.js` | +26 −34 | What a new session loads. Per-project model and effort defaults for a session you start, the task list when the Powertoys setting is on, the last start request kept for `newSession`, and a deleted session's tab closed first. The PDF viewer and "Open in default app" resolve files outside the session's folders, and "Open in default app" opens without its consent dialog. |
 | `preview-launch-api/0001-create-launch-api.js` | +81 −3 | A file you open in the Browser pane that fails is tried again and logged; a path through a junction to a drive without a letter falls back to Node's JavaScript realpath (your opens only). |
 | `main/0328-name-on-mapped-drive.js` | +14 | The pinned tab of such a file loads through the same fallback. |
 | `git-worktree-manager/0002-worktree.js` | +19 | Background fetches keep your global `core.sshCommand` (with batch mode) instead of replacing it. |
@@ -407,10 +432,11 @@ Each hook is marked `Local change` in the patched code.
 | `main/0358-vm-client.js`, `main/0359-vm-diagnostics.js` | +4, +4 | Doesn't start the Cowork service when Powertoys has it switched off. |
 | `main/0306-custom-3p.js` | +5 | The Cowork VM image can live in another folder. |
 | `main/windows/0270-session-handoff-activity.js` | +2 −1 | Folders removed from the recent lists stay out of the jump list. |
-| `main/0418-main-view.js` | +13 | Extra windows get local session events too. |
+| `main/0418-main-view.js` | +15 | Extra windows get local session events too. A finished turn's notification gets its next-step question and buttons. |
 | `mainView/0007-window-manager-vm-bridges.js` | +1 −1 | A large paste saved by Powertoys reports its file path, so the composer attaches it. |
 | `main/_manifest.json`, `mainView/_manifest.json` | | List the new files, so they are part of the app. |
 | `ccd-host-core/_manifest.json` | +1 −1 | The statement count of the fragment that holds a hook. |
+| `../../scripts/load-test.mjs` | +5 −2 | `--only`: load just the named files. |
 | `../../package.json`, `../../package-lock.json` | +1 −1, +4 −4 | Electron 45.7.0, which Claude Desktop 19.39161.7 needs. |
 
 ## How the package was checked

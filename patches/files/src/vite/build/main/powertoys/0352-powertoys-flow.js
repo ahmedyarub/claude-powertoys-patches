@@ -491,7 +491,8 @@ let powertoysDigestFirst = null; // the session whose "finished" started the win
  */
 function powertoysDigestHold(options) {
   let minutes = Number(powertoysSetting("finishedDigestMinutes")) || 0;
-  if (minutes <= 0 || !/^idle/.test(String(options?.data?.type ?? ""))) {
+  // One with buttons (the next-step box's question) is never held: a summary would lose them.
+  if (options?.actions?.length || minutes <= 0 || !/^idle/.test(String(options?.data?.type ?? ""))) {
     return false;
   }
   let sessionId = powertoysNotificationSessionId(options);

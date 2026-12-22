@@ -55,6 +55,8 @@ const POWERTOYS_DEFAULT_SETTINGS = {
   keepDraftTab: true,
   // "Copy path" / "Copy absolute path" copies a Windows path with backslashes.
   copyPathBackslashes: true,
+  // HTML files open in the Files pane as a preview, as Markdown does (the page starts them as code).
+  htmlAsPreview: true,
   // The time a message was sent, above it while the pointer is on it.
   messageTimes: true,
   // The ticket's status follows its PR: the session that owns the PR moves it, with its Notion tools.
@@ -77,6 +79,15 @@ const POWERTOYS_DEFAULT_SETTINGS = {
   contextNudgeTokens: 300000,
   // Each tab shows its conversation's context size (warning colour past contextNudgeTokens).
   tabContextSize: true,
+  // Windows' committed memory: shown in the status bar, with a warning at this level (percent; 0 = none) (0360).
+  memoryGuard: true,
+  memoryWarnPercent: 90,
+  // Once per start, checks that everything Powertoys hooks into on the page is still there (0360).
+  healthCheck: true,
+  // New sessions leave out what their project doesn't use (load-profiles.json, 0361).
+  loadProfiles: true,
+  // The WSL distro Docker runs in, started to repair an MCP server that runs in Docker (0362).
+  dockerWslDistro: "Ubuntu",
   // { "<project key>": { folder, text, enabled } }: added to every new session's system prompt in that folder.
   projectInstructions: {},
   hidePromptSuggestions: false,
@@ -255,6 +266,11 @@ const POWERTOYS_SETTINGS_SECTIONS = [
       { key: "costWarnUsd", label: "Notify once a session costs more than this many dollars (0 = off)", type: "number", min: 0, max: 10000 },
       { key: "contextWarnPercent", label: "Notify once a session's context is this full, in % (0 = off)", type: "number", min: 0, max: 100 },
       { key: "contextNudgeTokens", label: "Context size past which a finished task (commit, push, PR, release) brings a nudge to compact or start fresh, and the tab marks an expired cache (every reply re-reads all of it; 0 = off)", type: "number", min: 0, max: 2000000 },
+      { key: "memoryGuard", label: "Show Windows' committed memory in the status bar and warn before it runs out (Windows then ends programs without a word)", type: "switch" },
+      { key: "memoryWarnPercent", label: "…warn at this level, in % (0 = never)", type: "number", min: 0, max: 99 },
+      { key: "healthCheck", label: "Check once after each start that every Powertoys feature still finds its place on the page", type: "switch" },
+      { key: "loadProfiles", label: "New sessions leave out the connectors, plugins and skills their project doesn't use (command palette: \"What sessions load\")", type: "switch" },
+      { key: "dockerWslDistro", label: "WSL distro that runs Docker (started to repair an MCP server)", type: "text" },
       { key: "tabContextSize", label: "Show each conversation's context size on its tab", type: "switch" },
       { key: "autoTicketStatus", label: "Move a session's Notion ticket when its PR is marked ready or merged (the session does it, with its Notion tools)", type: "switch" },
       { key: "autoNameSessions", label: "Name sessions automatically after their first turn and when a ticket is found: the ticket's ID and title, else what the conversation is about (one side question each time; names given by hand stay)", type: "switch" },
@@ -563,8 +579,11 @@ function powertoysPromptQueue() {
       .filter(([, list]) => list.length),
   );
 }
-/** change: "add" (argument: the text), "remove" / "first" (argument: an item's id), "clear". */
-function powertoysQueueChange(sessionId, change, argument, model) {
+/**
+ * change: "add" (argument: the text), "remove" / "first" (argument: an item's id), "when" (argument: { id, sendAt,
+ * onReset }: the time it waits for, 0 for none), "clear". An added item can carry its time (0362).
+ */
+function powertoysQueueChange(sessionId, change, argument, model, time) {
   if (typeof sessionId !== "string" || !sessionId) {
     throw Error("A queued prompt needs a session");
   }
@@ -581,12 +600,16 @@ function powertoysQueueChange(sessionId, change, argument, model) {
       powertoysLog(`compact: refused to queue a second /compact for ${sessionId}: one is ${busy}`);
       throw Error(POWERTOYS_SECOND_COMPACT);
     }
-    list.push({ id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, text, at: Date.now(), ...(model ? { model } : {}) });
+    list.push({ id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, text, at: Date.now(), ...(model ? { model } : {}), ...(time?.sendAt ? { sendAt: time.sendAt, onReset: time.onReset === true } : {}) });
   } else if (change === "remove") {
     list = list.filter((item) => item.id !== argument);
   } else if (change === "first") {
     let item = list.find((each) => each.id === argument);
     list = item ? [item, ...list.filter((each) => each !== item)] : list;
+  } else if (change === "when") {
+    list = list.map(({ sendAt, onReset, ...item }) =>
+      item.id !== argument.id ? { ...item, ...(sendAt ? { sendAt, onReset } : {}) } : { ...item, ...(argument.sendAt ? { sendAt: argument.sendAt, onReset: argument.onReset === true } : {}) },
+    );
   } else if (change === "clear") {
     list = [];
   } else {

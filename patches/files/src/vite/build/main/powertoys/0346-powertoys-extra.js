@@ -164,7 +164,7 @@ async function powertoysStatusInfo(sessionId) {
   let manager = powertoysSessionManager();
   let record = sessionId ? manager?.sessions.get(sessionId) : null;
   let view = sessionId ? powertoysSessionViews.get(sessionId) : null;
-  let info = { profile: process.env.POWERTOYS_PROFILE ?? "", plan: await powertoysPlanUsage() };
+  let info = { profile: process.env.POWERTOYS_PROFILE ?? "", plan: await powertoysPlanUsage(), system: powertoysSystemInfo() };
   if (!record) {
     return info;
   }

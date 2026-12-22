@@ -212,17 +212,48 @@ function channelFor(ctx, iface, method) {
 const call = (ctx, iface, method, ...args) => invoke(ctx, channelFor(ctx, iface, method), args);
 const pt = (ctx, name, ...args) => invoke(ctx, `powertoys:${name}`, args);
 
-function gitInfo(cwd) {
+/**
+ * The folder's branch and origin repository, read from its .git files. Never by running git: the phone asks for
+ * every session's folder at once, and each process launch holds the main process ~100 ms, so two per folder froze
+ * the desktop app for 3-6 s about once a minute (measured 2026-12-21).
+ */
+function gitInfo(ctx, cwd) {
   let hit = gitCache.get(cwd);
   if (hit && Date.now() - hit.at < 60000) return hit.promise;
-  let run = (args) =>
-    new Promise((resolve) => require("child_process").execFile("git", ["-C", cwd, ...args], { timeout: 2000, windowsHide: true }, (error, out) => resolve(error ? "" : String(out).trim())));
-  let promise = Promise.all([run(["rev-parse", "--abbrev-ref", "HEAD"]), run(["config", "--get", "remote.origin.url"])]).then(([branch, url]) => {
-    let match = /[:/]([^/:]+\/[^/]+?)(?:\.git)?$/.exec(url);
-    return { branch, repo: match ? match[1].toLowerCase() : "" };
+  // One folder that cannot be read must not cost the phone its whole list.
+  let promise = readGitInfo(cwd).catch((caught) => {
+    ctx.warn(`relay: reading the git data of ${cwd} failed: ${caught.message}`);
+    return { branch: "", repo: "" };
   });
   gitCache.set(cwd, { at: Date.now(), promise });
   return promise;
+}
+/** A file's text, or null when there is no such file. */
+const gitFileText = (file) =>
+  fs.promises.readFile(file, "utf8").catch((caught) => {
+    if (["ENOENT", "ENOTDIR", "EISDIR"].includes(caught.code)) return null;
+    throw caught;
+  });
+async function readGitInfo(cwd) {
+  let none = { branch: "", repo: "" };
+  if (!cwd) return none;
+  for (let folder = path.resolve(cwd); ; folder = path.dirname(folder)) {
+    let gitDir = path.join(folder, ".git");
+    // In a worktree or submodule .git is a file: "gitdir: <folder>".
+    let link = /^gitdir: (.+)$/m.exec((await gitFileText(gitDir)) ?? "");
+    if (link) gitDir = path.resolve(folder, link[1].trim());
+    let head = await gitFileText(path.join(gitDir, "HEAD"));
+    if (head !== null) {
+      // A worktree shares the main repository's config; "commondir" says where that is.
+      let common = await gitFileText(path.join(gitDir, "commondir"));
+      let config = (await gitFileText(path.join(common ? path.resolve(gitDir, common.trim()) : gitDir, "config"))) ?? "";
+      let branch = /^ref: refs\/heads\/(.+)$/m.exec(head)?.[1].trim() ?? "HEAD";
+      let url = /^\s*url\s*=\s*(.+?)\s*$/m.exec(/^\[remote "origin"\]([^[]*)/m.exec(config)?.[1] ?? "")?.[1] ?? "";
+      let match = /[:/]([^/:]+\/[^/]+?)(?:\.git)?$/.exec(url);
+      return { branch, repo: match ? match[1].toLowerCase() : "" };
+    }
+    if (path.dirname(folder) === folder) return none;
+  }
 }
 
 function settingFor(map, key) {
@@ -375,7 +406,7 @@ async function sessionList(ctx) {
   let veniceIds = new Set(readVeniceIds());
   return Promise.all(
     live.map(async (session) => {
-      let git = session.folderExists === false ? { branch: "", repo: "" } : await gitInfo(session.cwd);
+      let git = session.folderExists === false ? { branch: "", repo: "" } : await gitInfo(ctx, session.cwd);
       let key = git.repo || String(session.cwd ?? "").toLowerCase();
       let extra = extras?.[session.sessionId] ?? {};
       let todos = extra.todos?.items ?? [];
@@ -562,7 +593,7 @@ async function routeMobile(ctx, request, response, url) {
   if (route === "/m/file" && request.method === "GET") {
     let sessionId = url.searchParams.get("id");
     let wanted = url.searchParams.get("path") ?? "";
-    let full = sessionId && !path.isAbsolute(wanted) ? insideCwd(ctx, sessionId, wanted) : path.resolve(wanted);
+    let full = sessionId ? namedFile(ctx, sessionId, wanted) : path.resolve(wanted);
     let stat;
     try {
       stat = fs.statSync(full);
@@ -901,9 +932,11 @@ function listDir(ctx, sessionId, rel) {
     })
     .sort((a, b) => (a.dir === b.dir ? a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) : a.dir ? -1 : 1));
 }
-/** A file the phone names: inside the session's folder when relative, as given when absolute (as /m/file takes it). */
+/** A file the phone names: relative to the session's folder (a link may climb out of it with ..), or as given when
+ * absolute. Absolute paths reach any file, so refusing a relative one that leaves the folder protected nothing. */
 function namedFile(ctx, sessionId, wanted) {
-  return path.isAbsolute(String(wanted ?? "")) ? path.resolve(String(wanted)) : insideCwd(ctx, sessionId, wanted);
+  let rel = String(wanted ?? "");
+  return path.isAbsolute(rel) ? path.resolve(rel) : path.resolve(cwdOf(ctx, sessionId), rel);
 }
 function readFile(ctx, sessionId, rel) {
   let full = namedFile(ctx, sessionId, rel);
@@ -1164,7 +1197,7 @@ function metricsSave(p) {
 
 // --- Git and PRs (wave 4, phase 6).
 // gh runs with each account's token in GH_TOKEN, so the active account is never switched. Tokens stay in memory.
-const GH_ACCOUNTS = [];
+const GH_ACCOUNTS = []; // your accounts, as `gh auth status` lists them
 const ghTokens = new Map();
 async function ghToken(account) {
   if (!ghTokens.has(account)) ghTokens.set(account, (await run("gh", ["auth", "token", "--user", account], 15000)).trim());
@@ -1792,6 +1825,8 @@ const OPS = {
   gitFileAt: (ctx, p) => gitFileAt(ctx, p),
   cadMesh: (ctx, p) => cadMesh(ctx, p),
   searchFiltered: (ctx, p) => searchFiltered(ctx, p),
+  // The Code models the desktop's picker offers, newest first (the renderer hands them to main on load).
+  models: (ctx) => ctx.sessionManager().availableCodeModelIds ?? [],
   artifacts: (ctx) => artifactsList(ctx),
   artifactHtml: async (ctx, p) => clip(String((await call(ctx, "CoworkArtifacts", "getArtifactHtml", String(p.id))) ?? ""), 4000000),
   scheduledTasks: (ctx) => scheduledTasks(ctx),
@@ -2080,6 +2115,9 @@ exports.handle = async (request, response, url, ctx) => {
 exports.ops = OPS;
 exports.init = (ctx) => {
   startTimers(ctx);
+  // A phone connected before this reload is served by the previous copy of this file for as long as it stays
+  // connected (seen 2026-12-21: a fix here did not reach it). Its connection ends; the app reconnects by itself.
+  for (let entry of sockets) entry.socket.end();
   // Workflow progress needs the window's messages teed even when no phone is connected.
   try {
     teeEvents(ctx);

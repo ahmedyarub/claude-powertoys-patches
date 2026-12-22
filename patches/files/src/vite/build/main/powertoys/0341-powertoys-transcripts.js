@@ -180,6 +180,53 @@ function powertoysTranscriptWorkerMain() {
     return newest.file;
   }
 
+  function readTail(file, bytes) {
+    let handle = fs.openSync(file, "r");
+    try {
+      let { size } = fs.fstatSync(handle);
+      let buffer = Buffer.alloc(Math.min(size, bytes));
+      let read = fs.readSync(handle, buffer, 0, buffer.length, size - buffer.length);
+      let text = buffer.toString("utf8", 0, read);
+      return size > bytes ? text.slice(text.indexOf("\n") + 1) : text;
+    } finally {
+      fs.closeSync(handle);
+    }
+  }
+  // "… classifier. Reason: <reason>. If you …" or "… safety check, not by the user. <reason> …".
+  const DENIAL = /^Permission for this (?:action|command) was denied by (the Claude Code auto mode classifier|a built-in Claude Code safety check)(?:, not by the user)?\.\s*(?:Reason:\s*)?(.*?)(?:\.\s+(?:If you|IMPORTANT)|$)/s;
+  function deniedSteps(text, since) {
+    if (!text.includes("Permission for this ")) {
+      return [];
+    }
+    let uses = new Map();
+    let steps = [];
+    for (let line of text.split("\n")) {
+      if (!line.includes('"tool_use"') && !line.includes("Permission for this ")) {
+        continue;
+      }
+      let entry;
+      try {
+        entry = JSON.parse(line);
+      } catch {
+        continue; // the line being written now
+      }
+      for (let block of Array.isArray(entry.message?.content) ? entry.message.content : []) {
+        if (block?.type === "tool_use") {
+          uses.set(block.id, block);
+        } else if (block?.type === "tool_result") {
+          let answer = typeof block.content === "string" ? block.content : (Array.isArray(block.content) ? block.content : []).map((part) => part?.text ?? "").join("");
+          let denial = DENIAL.exec(answer.trim());
+          let at = timestampOf(entry);
+          if (denial && at > since) {
+            let use = uses.get(block.tool_use_id);
+            let input = use?.input?.command ?? use?.input?.file_path ?? use?.input?.url ?? (use ? JSON.stringify(use.input) : "");
+            steps.push({ at, by: denial[1].includes("classifier") ? "auto mode" : "safety check", reason: (denial[2] ?? "").trim().slice(0, 600), tool: use?.name ?? "", input: String(input).slice(0, 2000) });
+          }
+        }
+      }
+    }
+    return steps;
+  }
   function lastAnswer(parts) {
     let last = parts.findLast((part) => !part.fromUser && part.endsTurn);
     if (!last) {
@@ -1336,6 +1383,18 @@ function powertoysTranscriptWorkerMain() {
         if (file) {
           let { contextTokens, turnStartedAt, ended, lastResponseAt, cacheTtlMs, workDoneAt, compactedAt, contextEstimated } = tail(file);
           result[id] = { contextTokens, turnStartedAt, ended, lastResponseAt, cacheTtlMs, workDoneAt, compactedAt, contextEstimated };
+        }
+      }
+      return result;
+    },
+    /** Steps auto mode or a safety check refused, from the last 2 MB of each transcript: { [cliSessionId]: [{ at, by, reason, tool, input }] }. */
+    denied({ root, cliSessionIds, since }) {
+      let result = {};
+      for (let cliSessionId of cliSessionIds) {
+        let file = findTranscript(root, cliSessionId);
+        let steps = file ? deniedSteps(readTail(file, 2 * 1024 * 1024), since) : [];
+        if (steps.length) {
+          result[cliSessionId] = steps;
         }
       }
       return result;
