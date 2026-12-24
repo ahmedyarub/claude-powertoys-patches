@@ -426,6 +426,12 @@ function powertoysRelayUpgrade(request, socket, head) {
   }
 }
 
+/** What the phone's notification service is told: only what it should notify of (powertoysForPhone, 0349). */
+function powertoysRelayEvent(status) {
+  let { waiting, permissions } = powertoysForPhone(status.waiting, powertoysPendingPermissions());
+  return { status: { ...status, waiting }, sessions: powertoysRelaySessions(), permissions };
+}
+
 async function powertoysRelayHandle(request, response) {
   let config = powertoysRelayConfig();
   let url = new URL(request.url ?? "/", "http://relay.local");
@@ -517,12 +523,18 @@ async function powertoysRelayHandle(request, response) {
   }
   if (path === "/desktop/events" && request.method === "GET") {
     response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" });
-    let send = (status) => response.write(`event: status\ndata: ${JSON.stringify({ status, sessions: powertoysRelaySessions(), permissions: powertoysPendingPermissions() })}\n\n`);
+    let send = (status) => response.write(`event: status\ndata: ${JSON.stringify(powertoysRelayEvent(status))}\n\n`);
     send(powertoysStatusSnapshot);
     let ping = setInterval(() => response.write(`: ping\n\n`), 25000);
     powertoysEvents.on("status", send);
     // Alerts the relay raises (usage, context): { key, title, text, sessionId? }.
-    let sendAlert = (alert) => response.write(`event: alert\ndata: ${JSON.stringify({ alert })}\n\n`);
+    let sendAlert = (alert) => {
+      if (powertoysPhoneNotified()) {
+        response.write(`event: alert\ndata: ${JSON.stringify({ alert })}\n\n`);
+      } else {
+        powertoysPhoneHeldAlerts.set(alert.key, alert);
+      }
+    };
     powertoysEvents.on("alert", sendAlert);
     response.on("close", () => {
       clearInterval(ping);

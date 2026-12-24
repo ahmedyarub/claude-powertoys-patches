@@ -11,6 +11,12 @@ import { fileURLToPath } from 'node:url';
 
 const BUILD = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'vite', 'build');
 const read = (file) => fs.readFileSync(path.join(BUILD, file), 'utf8');
+/** One of the app's own files by its name: every release gives it another number (and folder). */
+const appFile = (name) => {
+  const found = fs.readdirSync(path.join(BUILD, 'main'), { recursive: true }).filter((file) => path.basename(file).replace(/^\d+-/, '') === name);
+  assert.equal(found.length, 1, `${name}: ${found.length} files`);
+  return read(path.join('main', found[0]));
+};
 /** The source from the line starting with `start` up to and including the first `end` line after it. */
 function slice(source, start, end) {
   const from = source.indexOf(`\n${start}`);
@@ -63,6 +69,7 @@ function app(turnWrapUp, sendResult = { delivered: true }) {
     powertoysLog: () => {},
     powertoysWarn: () => {},
     powertoysSessionMuted: () => false,
+    powertoysPersonLooking: () => true,
     powertoysSetting: () => false,
     getNotificationLevel: () => ({ banner: true }),
     getIdleNotificationTag: (id) => `idle-${id}`,
@@ -71,17 +78,18 @@ function app(turnWrapUp, sendResult = { delivered: true }) {
     isNotificationSoundDisabled: () => false,
     logEvent: () => {},
     logger: { debug() {}, warn() {} },
-    ero: 1,
-    $no: 1,
     vW: undefined,
     performance,
   };
+  const service = appFile('build-permission-description.js');
   const code = [
+    // Its own number constants (their minified names change with every release).
+    ...service.match(/^const [\w$]+ = \d+;$/gm),
     slice(read('main/powertoys/0349-powertoys-notify.js'), 'const POWERTOYS_NEXT_STEP_ACTIONS', '};'),
     slice(read('main/powertoys/0349-powertoys-notify.js'), 'function powertoysNextStepNotification', '}'),
-    slice(read('main/app/0254-session-notifications.js'), 'const WINDOWS_TOAST_MAX_BUTTONS', '}'),
-    slice(read('main/app/0254-session-notifications.js'), 'function buildWindowsToastXml', '}'),
-    `const service = {${slice(read('main/0255-build-permission-description.js'), '  showIdleNotification(request) {', '  }')}};`,
+    slice(appFile('session-notifications.js'), 'const WINDOWS_TOAST_MAX_BUTTONS', '}'),
+    slice(appFile('session-notifications.js'), 'function buildWindowsToastXml', '}'),
+    `const service = {${slice(service, '  showIdleNotification(request) {', '  }')}};`,
     'return { powertoysNextStepNotification, buildWindowsToastXml, service };',
   ].join('\n');
   const made = new Function(...Object.keys(names), code)(...Object.values(names));
@@ -92,6 +100,8 @@ function app(turnWrapUp, sendResult = { delivered: true }) {
     pendingClickCallbacks: new Map(),
     idleNotificationKinds: new Map(),
     messageAlertedAt: new Map(),
+    messageDueBy: new Map(),
+    turnEndAlertedAt: new Map(),
     idleShowAskedAt: new Map(),
     bumpShowGeneration: () => 1,
     reachabilityProps: () => ({}),

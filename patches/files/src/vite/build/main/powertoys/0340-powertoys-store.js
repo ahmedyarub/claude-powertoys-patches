@@ -126,6 +126,8 @@ const POWERTOYS_DEFAULT_SETTINGS = {
   quickSendHotkeyKeys: "Super+Alt+Q",
   /** On returning after this many minutes away, summarize what the sessions did (0 = off). */
   awaySummaryMinutes: 15,
+  /** The phone is notified once the PC has had no input for this many minutes, or for one minute when locked (0 = always). */
+  phoneAfterIdleMinutes: 10,
   commandPalette: true,
   /** Color each project's sidebar header and its tabs. */
   colorProjects: true,
@@ -197,7 +199,7 @@ const POWERTOYS_SETTINGS_SECTIONS = [
       { key: "tabPreviewOpacity", label: "…the preview's opacity (%)", type: "number", min: 20, max: 100 },
       { key: "restoreSplitsAfterRestart", label: "After a restart from here, reopen the conversations side by side as they were", type: "switch" },
       { key: "openRecentOnLaunch", label: "Open the most recent code conversation at launch", type: "switch" },
-      { key: "statusBar", label: "Status in the row under the prompt box (folder, branch, context, plan usage)", type: "switch" },
+      { key: "statusBar", label: "Status in the row under the prompt box (permission mode, folder, branch, context, plan usage)", type: "switch" },
       { key: "outlineButton", label: "Conversation outline button", type: "switch" },
       { key: "autoHideSidebar", label: "Auto-hide sidebar (touch the left edge; only while the window is maximized)", type: "switch" },
       { key: "removeResizeHandle", label: "Remove the sidebar resize handle", type: "switch" },
@@ -277,6 +279,7 @@ const POWERTOYS_SETTINGS_SECTIONS = [
       { key: "ticketStatusOnReady", label: "…status when the PR is ready for review", type: "text" },
       { key: "ticketStatusOnMerged", label: "…status when the PR is merged", type: "text" },
       { key: "notificationsStayOnScreen", label: "Notifications stay on screen until dismissed (they then show through Do Not Disturb and Focus)", type: "switch" },
+      { key: "phoneAfterIdleMinutes", label: "Notify the phone only after this many minutes without mouse or keyboard, or one minute after the PC is locked (0 = always)", type: "number", min: 0, max: 240 },
       { key: "awaySummaryMinutes", label: "\"While you were away\" summary after this many minutes away (0 = off)", type: "number", min: 0, max: 1440 },
       { key: "scratchArchiveDays", label: "Archive scratch-folder sessions idle for this many days (0 = never)", type: "number", min: 0, max: 365 },
       { key: "archiveIdleDays", label: "Archive any other finished session idle for this many days (0 = never; not starred, open in a tab, scheduled or waiting for you)", type: "number", min: 0, max: 365 },

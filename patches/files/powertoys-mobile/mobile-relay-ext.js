@@ -391,6 +391,7 @@ function fleetOf(ctx, sessionId) {
     status: String(summary.status_category ?? ""),
     detail: String(summary.status_detail ?? ""),
     needs: String(summary.needs_action ?? ""),
+    suggestion: String(record.promptSuggestion ?? ""), // the next message Claude Code suggests, grey in the desktop's empty box
     parent: record.displayParentSessionId ?? record.dispatchParentId ?? manager.attachedParentIdOf?.(sessionId) ?? "",
     forkedFrom: record.forkedFromSessionId ?? "",
     error: clip(error, 200),
@@ -513,7 +514,7 @@ function toItems(messages) {
       if (text || imgs.length) out.push({ k: "user", id: message.uuid, text, at: message.timestamp, imgs });
     } else if (message.type === "assistant") {
       (message.message?.content ?? []).forEach((block, index) => {
-        if (block?.type === "text" && block.text.trim()) out.push({ k: "text", id: `${message.uuid}:${index}`, mid: message.message?.id, text: block.text });
+        if (block?.type === "text" && block.text.trim()) out.push({ k: "text", id: `${message.uuid}:${index}`, mid: message.message?.id, text: block.text, at: message.timestamp });
         else if (block?.type === "thinking" && block.thinking) out.push({ k: "think", id: `${message.uuid}:${index}`, text: clip(block.thinking, 4000) });
         else if (block?.type === "tool_use" && /__wrap_up$/.test(block.name ?? "")) out.push(nextStep(block));
         else if (block?.type === "tool_use" && /__mark_chapter$/.test(block.name ?? "")) out.push({ k: "chapter", id: block.id, text: String(block.input?.title ?? ""), name: String(block.input?.summary ?? "") });
@@ -764,9 +765,18 @@ async function web(ctx, method, path, body) {
     headers: { "content-type": "application/json", origin: base, referer: `${base}/`, "anthropic-client-platform": "web_claude_ai" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!response.ok) throw Error(`claude.ai ${method} ${path.split("?")[0]}: HTTP ${response.status}`);
+  if (!response.ok) throw Error(`claude.ai ${method} ${path.split("?")[0]}: ${await refusal(response)}`);
   let text = await response.text();
   return text ? JSON.parse(text) : null;
+}
+/** Why claude.ai refused a request: its own words (the API's error.message, or a Connect error's), after the status. */
+async function refusal(response) {
+  let body = null;
+  try {
+    body = JSON.parse(await response.text());
+  } catch {}
+  let reason = body?.error?.message ?? body?.details?.find((detail) => detail.debug?.message)?.debug.message ?? body?.message;
+  return `HTTP ${response.status}${reason ? `, ${reason}` : ""}`;
 }
 async function orgId(ctx) {
   let account = await ctx.account();
@@ -792,59 +802,137 @@ async function chatOpen(ctx, id) {
   let path = [];
   for (let at = byId.get(chat.current_leaf_message_uuid); at; at = byId.get(at.parent_message_uuid)) path.unshift(at);
   if (!path.length) path = chat.chat_messages;
-  return { id, title: chat.name || "Untitled", model: chat.model ?? "", leaf: path.at(-1)?.uuid ?? null, messages: path.map((message) => ({ id: message.uuid, role: message.sender === "human" ? "user" : "assistant", text: chatText(message), at: Date.parse(message.created_at) || 0 })) };
+  return { id, title: chat.name || "Untitled", model: chat.model ?? "", leaf: path.at(-1)?.uuid ?? null, messages: path.map((message) => ({ id: message.uuid, role: message.sender === "human" ? "user" : "assistant", text: chatText(message), at: Date.parse(message.created_at) || 0, files: [...(message.files ?? []), ...(message.attachments ?? [])].map((file) => file.file_name).filter(Boolean) })) };
 }
-/** Sends a web chat message and streams the reply as events; creates the chat first when id is empty. */
-async function chatSend(ctx, input, emit) {
-  let org = await orgId(ctx);
-  let id = input.id;
-  let created = false;
-  if (!id) {
-    id = require("crypto").randomUUID();
-    await web(ctx, "POST", `/api/organizations/${org}/chat_conversations`, { uuid: id, name: "", ...(input.model ? { model: input.model } : {}) });
-    created = true;
-  }
-  emit({ t: "wstart", cid: id, created });
+// Chats are sent to through claude.ai's ConversationService, as its own page does. The older /completion call answers
+// 409 "conversation_upgraded" for a chat that has moved to the new experience (seen 2026-12-23: 54 of the last 60);
+// the service takes every chat, old or new, and names a new one itself. It speaks Connect, in JSON.
+const CHAT_SERVICE = "/claudeai-rpc/anthropic.bard.api.v1alpha.ConversationService/";
+async function chatFetch(ctx, org, path, init, headers = {}) {
   let base = ctx.claudeAiUrl().replace(/\/$/, "");
-  let response = await ctx.electron.net.fetch(`${base}/api/organizations/${org}/chat_conversations/${id}/completion`, {
+  return ctx.electron.net.fetch(`${base}${path}`, {
+    ...init,
     method: "POST",
-    headers: { "content-type": "application/json", accept: "text/event-stream", origin: base, referer: `${base}/chat/${id}`, "anthropic-client-platform": "web_claude_ai" },
-    body: JSON.stringify({ prompt: String(input.text ?? ""), parent_message_uuid: input.parent || "00000000-0000-4000-8000-000000000000", timezone: input.timezone || "America/Sao_Paulo", attachments: [], files: [], sync_sources: [], rendering_mode: "messages", ...(input.model ? { model: input.model } : {}) }),
+    headers: { origin: base, referer: `${base}/`, "anthropic-client-platform": "web_claude_ai", "x-organization-uuid": org, ...headers },
   });
-  if (!response.ok || !response.body) throw Error(`completion: HTTP ${response.status}`);
-  let reader = response.body.getReader();
-  let decoder = new TextDecoder();
-  let buffer = "";
-  for (;;) {
-    let { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    let cut;
-    while ((cut = buffer.indexOf("\n\n")) >= 0) {
-      let block = buffer.slice(0, cut);
-      buffer = buffer.slice(cut + 2);
-      let data = block.split("\n").filter((line) => line.startsWith("data:")).map((line) => line.slice(5).trim()).join("");
-      if (!data) continue;
-      let event;
-      try {
-        event = JSON.parse(data);
-      } catch {
-        continue;
-      }
-      if (event.type === "content_block_delta" && event.delta?.type === "text_delta") emit({ t: "wdelta", cid: id, text: event.delta.text });
-      else if (event.type === "error") emit({ t: "werror", cid: id, error: event.error?.message ?? "error" });
+}
+/** Asks the service for one action (sendMessage, stopGeneration, ...) in a chat. */
+function chatAction(ctx, org, id, action, header = {}) {
+  let mutationId = { sessionId: require("crypto").randomUUID(), version: "1" };
+  return chatFetch(ctx, org, `${CHAT_SERVICE}PerformAction`, { body: JSON.stringify({ header: { mutationId, conversationId: id, ...header }, ...action }) },
+    { "content-type": "application/json", "connect-protocol-version": "1", "anthropic-chat-conversation-uuid": id });
+}
+/** Stops a chat's reply; claude.ai keeps what was written. The turn's own stream then ends, and chatSend says so (wend). */
+async function chatStop(ctx, id) {
+  let response = await chatAction(ctx, await orgId(ctx), id, { stopGeneration: { intent: 1 } });
+  if (!response.ok) throw Error(`Not stopped: ${await refusal(response)}`);
+}
+/** The phone's files, one after another in the frame's bytes, uploaded to claude.ai: their ids there, in order. */
+async function chatUpload(ctx, org, files, blob) {
+  let at = 0;
+  return Promise.all(files.map(async (file) => {
+    let form = new FormData();
+    form.append("file", new Blob([blob.subarray(at, (at += file.size))], { type: file.type }), file.name);
+    let response = await chatFetch(ctx, org, `/api/${org}/upload`, { body: form });
+    if (!response.ok) throw Error(`${file.name} was not attached: ${await refusal(response)}`);
+    return { id: (await response.json()).file_uuid, fileName: file.name };
+  }));
+}
+/** The events of one StreamTimeline connection, until the server closes it. Each frame: a flag byte, a 4-byte length, JSON. */
+async function* chatTimeline(ctx, org, id) {
+  let body = Buffer.from(JSON.stringify({ conversationId: id }));
+  let head = Buffer.alloc(5);
+  head.writeUInt32BE(body.length, 1);
+  let response = await chatFetch(ctx, org, `${CHAT_SERVICE}StreamTimeline`, { body: Buffer.concat([head, body]) },
+    { "content-type": "application/connect+json", "connect-protocol-version": "1", "anthropic-chat-conversation-uuid": id });
+  if (!response.ok || !response.body) throw Error(`the reply could not be read: ${await refusal(response)}`);
+  let pending = Buffer.alloc(0);
+  for await (let chunk of response.body) {
+    pending = Buffer.concat([pending, chunk]);
+    while (pending.length >= 5 && pending.length >= 5 + pending.readUInt32BE(1)) {
+      let end = 5 + pending.readUInt32BE(1);
+      let frame = JSON.parse(pending.subarray(5, end).toString("utf8"));
+      pending = pending.subarray(end);
+      if (frame.error) throw Error(frame.error.message ?? frame.error.code ?? "the reply's stream failed");
+      if (frame.event) yield frame.event;
     }
   }
-  emit({ t: "wend", cid: id });
-  // A new chat is named after its first reply, as the web page does; the phone reloads its list once the name exists.
-  if (created) {
-    try {
-      let titled = await web(ctx, "POST", `/api/organizations/${org}/chat_conversations/${id}/title`, { message_content: String(input.text ?? ""), recent_titles: [] });
-      ctx.log(`relay: chat ${id} named ${JSON.stringify(titled?.title ?? titled?.name ?? null)}`);
-      emit({ t: "wtitle", cid: id });
-    } catch (caught) {
-      ctx.warn(`relay: naming chat ${id} failed: ${caught.message}`);
-    }
+}
+/**
+ * Sends a web chat message (a new chat when id is empty), with files, and streams the reply as events: wstart once
+ * claude.ai has the message in the chat, wdelta, then wend, or werror with the reason. A message that was not taken
+ * fails the call instead, with nothing emitted.
+ */
+async function chatSend(ctx, input, emit) {
+  let crypto = require("crypto");
+  let org = await orgId(ctx);
+  let created = !input.id;
+  let id = input.id || crypto.randomUUID();
+  let files = input.files ?? [];
+  let attachments = await chatUpload(ctx, org, files, input.blob);
+  let messageId = crypto.randomUUID();
+  let assistantMessageId = crypto.randomUUID();
+  let text = String(input.text ?? "");
+  let timezone = input.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  let parentMessageId = created ? null : input.parent || (await chatOpen(ctx, id)).leaf;
+  let response = await chatAction(ctx, org, id, {
+    sendMessage: { messageId, assistantMessageId, text, timezone, locale: "en-US", ...(parentMessageId && { parentMessageId }), ...(attachments.length && { attachments }) },
+  }, { timezone });
+  if (!response.ok) throw Error(`Not sent: ${await refusal(response)}`);
+  let at = Number((await response.json()).serverReceivedAtMs) || 0;
+
+  let started = false;
+  let start = () => {
+    if (started) return;
+    started = true;
+    emit({ t: "wstart", cid: id, created, message: { id: messageId, role: "user", text, at, files: files.map((file) => file.name) } });
+  };
+  let groups = new Map(); // display group -> its message
+  let blocks = new Map(); // text block of the reply -> its text, in the order they came
+  let shown = "";
+  let show = () => {
+    let whole = [...blocks.values()].filter(Boolean).join("\n\n");
+    // Only what is new goes out: a reopened stream starts again from the whole text.
+    if (!whole.startsWith(shown) || whole === shown) return;
+    emit({ t: "wdelta", cid: id, text: whole.slice(shown.length) });
+    shown = whole;
+  };
+  try {
+    let follow = async () => {
+      // The server closes the stream now and then ("cadence"); a new one starts with the chat's whole state.
+      for (let idle = 0; idle < 5; idle++) {
+        if (idle) await new Promise((resolve) => setTimeout(resolve, 500));
+        for await (let event of chatTimeline(ctx, org, id)) {
+          if (event.append && blocks.has(event.append.contentBlockId)) {
+            blocks.set(event.append.contentBlockId, blocks.get(event.append.contentBlockId) + (event.append.textDelta ?? ""));
+            idle = 0;
+            show();
+          }
+          if (event.error) throw Error(event.error.displayMessage || event.error.message || "Claude could not answer");
+          let { conversation, displayGroups = [], contentBlocks = [] } = event.update ?? {};
+          for (let group of displayGroups) groups.set(group.id, group.messageId);
+          let leaf = conversation?.currentLeafMessageId;
+          if (leaf === messageId || leaf === assistantMessageId) start();
+          for (let block of contentBlocks) {
+            if (block.textFormat && groups.get(block.displayGroupId) === assistantMessageId) blocks.set(block.id, block.text ?? "");
+          }
+          if (contentBlocks.length) show();
+          if (!started || !conversation?.status) continue;
+          if (conversation.status === "STATUS_RUNNING") idle = 0;
+          else if (leaf === assistantMessageId && conversation.status === "STATUS_IDLE") return;
+          else throw Error(conversation.statusTitle || conversation.statusDetail || "Claude did not answer");
+        }
+      }
+      throw Error(started ? "The reply stopped arriving" : "claude.ai did not add the message to the chat");
+    };
+    await follow();
+    // The phone reads the chat again on wend: only once claude.ai serves the finished reply.
+    for (let tries = 0; tries < 20 && (await chatOpen(ctx, id)).leaf !== assistantMessageId; tries++) await new Promise((resolve) => setTimeout(resolve, 300));
+    emit({ t: "wend", cid: id });
+  } catch (caught) {
+    if (!started) throw caught;
+    ctx.warn(`relay: chat ${id}: ${caught.message}`);
+    emit({ t: "werror", cid: id, error: caught.message });
   }
   return { id };
 }
@@ -937,6 +1025,28 @@ function listDir(ctx, sessionId, rel) {
 function namedFile(ctx, sessionId, wanted) {
   let rel = String(wanted ?? "");
   return path.isAbsolute(rel) ? path.resolve(rel) : path.resolve(cwdOf(ctx, sessionId), rel);
+}
+/**
+ * Where a file named in a conversation is: as given when the session's folder has it, else the full path of the newest
+ * file of that name the conversation wrote, read or sent. Claude often names a file it made elsewhere (a temporary
+ * folder) by its bare name, which the phone shows as a link.
+ */
+async function whereFile(ctx, sessionId, wanted) {
+  if (fs.existsSync(namedFile(ctx, sessionId, wanted))) return wanted;
+  let plain = (file) => file.replace(/\\/g, "/").toLowerCase();
+  let tail = `/${plain(wanted).replace(/^(\.\/)+/, "")}`;
+  let { messages = [] } = (await call(ctx, "LocalSessions", "getTranscriptTail", sessionId, 400)) ?? {};
+  for (let message of [...messages].reverse()) {
+    let content = message?.message?.content;
+    for (let block of Array.isArray(content) ? content : []) {
+      if (block?.type !== "tool_use") continue;
+      let { file_path, files } = block.input ?? {};
+      for (let file of [file_path, ...(Array.isArray(files) ? files : [])]) {
+        if (typeof file === "string" && path.isAbsolute(file) && plain(file).endsWith(tail) && fs.existsSync(file)) return file;
+      }
+    }
+  }
+  throw Error(`${wanted} is not in this session's folder, and the conversation has no such file elsewhere`);
 }
 function readFile(ctx, sessionId, rel) {
   let full = namedFile(ctx, sessionId, rel);
@@ -1777,6 +1887,7 @@ const OPS = {
   unqueue: (ctx, p) => call(ctx, "LocalSessions", "cancelQueuedMessage", p.id, String(p.uuid)),
   chats: (ctx) => chatList(ctx),
   chat: (ctx, p) => chatOpen(ctx, p.id),
+  "chat.stop": (ctx, p) => chatStop(ctx, p.id),
   files: (ctx, p) => findFiles(ctx, p.id, p.q),
   agents: (ctx, p) => agentsOf(ctx, p.id),
   ptyWrite: (ctx, p) => call(ctx, "LocalSessions", "writeShellPty", String(p.key), String(p.data ?? "")),
@@ -1810,6 +1921,7 @@ const OPS = {
   },
   dir: (ctx, p) => listDir(ctx, p.id, p.path),
   read: (ctx, p) => readFile(ctx, p.id, p.path),
+  where: (ctx, p) => whereFile(ctx, p.id, String(p.path ?? "")),
   upload: (ctx, p) => saveUpload(p),
   sendClip: (ctx, p) => sendClip(ctx, p),
   workflows: (ctx, p) => workflows(ctx, p),

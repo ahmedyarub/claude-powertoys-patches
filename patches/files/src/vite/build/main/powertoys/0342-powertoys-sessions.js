@@ -85,6 +85,10 @@ function powertoysSessionsOnScreen() {
     }
   }
   let window2 = mainWindow;
+  // With nobody at the PC the open session is not being read: it waits, and the phone hears of it.
+  if (powertoysPersonAway()) {
+    return ids;
+  }
   if (!window2 || window2.isDestroyed() || !window2.isVisible() || !window2.isFocused()) {
     return ids;
   }

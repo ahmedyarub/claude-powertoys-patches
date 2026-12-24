@@ -5826,12 +5826,39 @@ function powertoysPageMain() {
   // The row under each prompt box (the app's: permission mode … model, usage ring) gets this pane's
   // session folder, branch, context size, how long Claude has been working, and the plan's 5-hour and
   // weekly usage, between the mode on the left and the model on the right. Mode and model are the
-  // app's own, so they aren't repeated.
+  // app's own, so they aren't repeated; but since 19.39161 the page can leave the mode's place empty and
+  // keep it in the Add (+) menu only, and then this row shows it.
   const statusCache = new Map(); // sessionId -> { at, info }
   const STATUS_STYLE = "display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto;overflow:hidden;white-space:nowrap;" +
     "margin:0 12px;font-size:12px;color:hsl(var(--text-400, 48 5% 57%));";
   function chinRow(pane) {
     return pane.root.querySelector('[data-cds="ChatComposerChin"] [data-size="xs"]');
+  }
+  const MODE_LABELS = { auto: "Auto", default: "Manual", acceptEdits: "Accept edits", plan: "Plan", bypassPermissions: "Bypass permissions" };
+  /** Opens the app's own mode list: "Permission mode" in this pane's Add (+) menu. */
+  async function openModeMenu(sessionId) {
+    let pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    let trigger = () => document.querySelector('[data-testid="tucked-mode-trigger"]');
+    let pane = panes().find((candidate) => paneSessionId(candidate) === sessionId);
+    let add = [...(pane?.root.querySelectorAll('button[aria-label="Add"]') ?? [])].find(isShown);
+    if (!trigger()) {
+      add?.click();
+    }
+    for (let waited = 0; !trigger() && waited < 1500; waited += 50) {
+      await pause(50);
+    }
+    if (!trigger()) {
+      log(`permission mode: the Add menu ${add ? "has no Permission mode item" : "button was not found"}`);
+      return;
+    }
+    trigger().click();
+    // Once the menu is gone the row reads the mode the session has now.
+    while (trigger()) {
+      await pause(200);
+    }
+    await pause(300);
+    statusCache.delete(sessionId);
+    updateStatusBar();
   }
   function meterNode(percent) {
     let wrap = document.createElement("span");
@@ -5867,6 +5894,18 @@ function powertoysPageMain() {
       }
       parts.push(node);
     };
+    if (info.permissionMode && show.mode) {
+      let label = MODE_LABELS[info.permissionMode] ?? info.permissionMode;
+      part([label], `Permission mode: ${label} (click to change it)`, true);
+      let node = parts.at(-1);
+      node.setAttribute("data-powertoys-mode", info.permissionMode);
+      node.style.flex = "none";
+      node.style.cursor = "pointer";
+      if (info.permissionMode === "bypassPermissions") {
+        node.style.color = "hsl(var(--danger-100, 0 72% 65%))";
+      }
+      node.addEventListener("click", () => openModeMenu(info.sessionId));
+    }
     let topic = info.sessionId ? topicParts(info.sessionId) : [];
     if (topic.length) {
       part([topic.join(" · ")], "This conversation's topic: its ticket, progress and PR (click for all of it)", true);
@@ -5968,6 +6007,9 @@ function powertoysPageMain() {
           ? { profile: last, plan: last, folder: sharedFolder ? last : true, sharedFolder: sharedFolder && last, shared: last }
           : { profile: true, folder: true, plan: true, shared: false };
         let node = row.querySelector(":scope > [data-powertoys-status]");
+        // The mode's own place is the row's first item: empty when the app keeps the mode in its Add menu.
+        let place = row.firstElementChild;
+        show.mode = !place || place === node || !place.textContent.trim();
         if (!node) {
           node = document.createElement("div");
           node.setAttribute("data-powertoys-status", "");
@@ -7074,10 +7116,12 @@ function powertoysPageMain() {
     call("tabs", "close", row.kind, row.id, cause).catch((caught) => log(`tabs: closing failed: ${caught.message}`));
   }
   /**
-   * The floating sidebar's strip in the top bar (dframe-chrome-peek-band) covers the bar's left part
-   * while it is open. The tabs are drawn above the page, so the part under the strip is clipped
-   * away: the sidebar covers them and they stay where they are. The strip fades and slides, so the
-   * clip follows it frame by frame for a moment after the sidebar opens or closes.
+   * The floating sidebar's strip in the top bar covers the bar's left part while it is open. The tabs
+   * are drawn above the page, so the part under the strip is clipped away: the sidebar covers them and
+   * they stay where they are. The strip is .kf-top, the sidebar's own top row, which widens at once when
+   * the sidebar opens (measured 2026-12-23: 0..134 closed, 0..317 open), or, in the shell before it,
+   * .dframe-chrome-peek-band, which fades (it is still on the page, never shown). The clip follows them
+   * frame by frame for a moment after the sidebar opens or closes.
    */
   function updateTabsClip() {
     if (!tabsNode) {
@@ -7085,15 +7129,21 @@ function powertoysPageMain() {
     }
     // The strip's own (animated) opacity says how much of it is there: the covered part of the tabs
     // fades out as it fades in, and back as it fades out.
-    let band = document.querySelector(".dframe-chrome-peek-band");
     let covered = 0;
     let shown = 0;
-    if (band) {
-      let rect = band.getBoundingClientRect();
-      shown = rect.width > 0 ? Number(getComputedStyle(band).opacity) || 0 : 0;
-      covered = Math.max(0, rect.right - tabsNode.getBoundingClientRect().left);
+    for (let strip of document.querySelectorAll(".kf-top, .dframe-chrome-peek-band")) {
+      let rect = strip.getBoundingClientRect();
+      let opacity = rect.width > 0 ? Number(getComputedStyle(strip).opacity) || 0 : 0;
+      let over = rect.right - tabsNode.getBoundingClientRect().left;
+      if (opacity > 0.001 && over > covered) {
+        covered = over;
+        shown = opacity;
+      }
     }
-    if (covered > 0 && shown > 0.001) {
+    // A mask only hides: the hidden tabs would still take the clicks meant for the sidebar's buttons
+    // (Chats / Code) under them. The clip gives those through.
+    tabsNode.style.clipPath = covered > 0 && shown >= 0.999 ? `inset(0 0 0 ${Math.round(covered)}px)` : "";
+    if (covered > 0 && shown < 0.999) {
       let alpha = Math.max(0, 1 - shown).toFixed(3);
       let mask = `linear-gradient(to right, rgba(0,0,0,${alpha}) 0, rgba(0,0,0,${alpha}) ${Math.round(covered)}px, #000 ${Math.round(covered)}px)`;
       tabsNode.style.maskImage = mask;

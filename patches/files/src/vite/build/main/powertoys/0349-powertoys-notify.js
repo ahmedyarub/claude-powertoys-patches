@@ -243,6 +243,82 @@ function powertoysNextStepNotification(record) {
   };
 }
 
+// --- Is someone at the PC? -----------------------------------------------------------------------
+// The app counts a session as seen whenever its window is in front with the session open, also with nobody there: a
+// permission request then waited without a sound. Here it counts only with recent mouse or keyboard input.
+const POWERTOYS_LOOKING_SECONDS = 30;
+const POWERTOYS_UNSEEN_CHECK_MS = 5000;
+const powertoysUnseenChecks = new Map(); // requestId -> the timer that looks at it again
+function powertoysPersonLooking() {
+  return !isUserIdleOrScreenLocked(POWERTOYS_LOOKING_SECONDS);
+}
+/**
+ * Whether the person has left the PC, which is when the phone is notified: Slack's rule, no input for 10 minutes
+ * (phoneAfterIdleMinutes, 0 = always notify the phone) or for one minute with the screen locked.
+ */
+function powertoysPersonAway() {
+  let minutes = Number(powertoysSetting("phoneAfterIdleMinutes"));
+  return minutes > 0 && getSystemIdleSeconds() >= (isScreenLocked() ? Math.min(minutes, 1) : minutes) * 60;
+}
+/** A request whose card was in view when it came: its notification shows once it is no longer seen and still waits. */
+function powertoysNotifyOnceUnseen(service, { requestId, product, sessionId }, show) {
+  clearInterval(powertoysUnseenChecks.get(requestId));
+  let stop = () => {
+    clearInterval(timer);
+    powertoysUnseenChecks.delete(requestId);
+  };
+  let timer = setInterval(() => {
+    if (!service.blockingRequestIds.has(requestId)) {
+      stop();
+    } else if (!powertoysPersonLooking() || !service.isCardInView(product, sessionId)) {
+      stop();
+      powertoysLog(`notifications: ${requestId} of ${sessionId} still waits and is no longer in view: shown now`);
+      show();
+    }
+  }, POWERTOYS_UNSEEN_CHECK_MS);
+  powertoysUnseenChecks.set(requestId, timer);
+}
+
+// --- The phone is told only while nobody is at the PC, as Slack does -------------------------------
+// The phone app notifies from /desktop/events (0358) alone, so what is left out there makes no sound. What it was told
+// of stays listed until it is answered or read, also after the person is back: leaving it out takes the notification away.
+const powertoysPhoneTold = new Set();
+const powertoysPhoneHeldAlerts = new Map(); // alert key -> the latest alert held back
+function powertoysPhoneNotified() {
+  return powertoysPersonAway() || !(Number(powertoysSetting("phoneAfterIdleMinutes")) > 0);
+}
+/** The waiting sessions and permission requests the phone hears of now. */
+function powertoysForPhone(waiting, permissions) {
+  let notify = powertoysPhoneNotified();
+  let waitKey = (item) => `${item.sessionId}:${item.state}:${item.reason}:${item.turnStartedAt}`;
+  let told = {
+    waiting: waiting.filter((item) => notify || powertoysPhoneTold.has(waitKey(item))),
+    permissions: permissions.filter((request) => notify || powertoysPhoneTold.has(request.requestId)),
+  };
+  powertoysPhoneTold.clear();
+  for (let key of [...told.waiting.map(waitKey), ...told.permissions.map((request) => request.requestId)]) {
+    powertoysPhoneTold.add(key);
+  }
+  return told;
+}
+var powertoysWasAway = false;
+/** Leaving the PC tells the phone what still waits; both ways the lists are made again. */
+function powertoysCheckAway() {
+  let away = powertoysPersonAway();
+  if (away === powertoysWasAway) {
+    return;
+  }
+  powertoysWasAway = away;
+  powertoysLog(`away: ${away ? "nobody at the PC, the phone is notified" : "back at the PC, the phone is not notified"}`);
+  powertoysRecomputeStatus();
+  if (away) {
+    let held = [...powertoysPhoneHeldAlerts.values()];
+    powertoysPhoneHeldAlerts.clear();
+    held.forEach((alert) => powertoysEvents.emit("alert", alert));
+  }
+}
+electron.app.whenReady().then(() => setInterval(powertoysCheckAway, 5000));
+
 // --- Per-session mute: the settings key mutedSessions lists session ids ---------------------------
 function powertoysSessionMuted(sessionId) {
   if (typeof sessionId !== "string" || !sessionId) {
