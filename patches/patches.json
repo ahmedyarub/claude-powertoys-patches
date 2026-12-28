@@ -1,5 +1,5 @@
 {
- "app": "Claude Desktop 20.3155.1 for Windows",
+ "app": "Claude Desktop 20.3155.2 for Windows",
  "files": [
   {
    "path": "package-lock.json",
@@ -136,8 +136,8 @@
   {
    "path": "src/vite/build/ccd-host-core/0007-part.js",
    "kind": "edit",
-   "baseSha256": "b284a6296758d4e9cf241f0a006f1ea74539bd4aa2a2b139aee7908dafc0379c",
-   "resultSha256": "76495be73572098adf549b9c2dc1660bf0dca9c600948d36ec460988aff357d4",
+   "baseSha256": "65efaddc24803cbb37d9f949f128a64b0acc15e5a69ffcfe8ec1fc4325dce5bc",
+   "resultSha256": "2bba7c127b2597730ecb33290a6970de9aa7405baf32facd7ae2480e8e21011f",
    "hunks": [
     {
      "at": 865,
@@ -179,8 +179,8 @@
   {
    "path": "src/vite/build/ccd-local-session-manager/0014-ccd.js",
    "kind": "edit",
-   "baseSha256": "29e56524c2d8141ddfdd0282b885e44210a7a0dc914ac1517a6d3da92ab3b34f",
-   "resultSha256": "3d27913a2a06c11371bf6356d17236413663abf52d13c1d2d3be20af476d97a4",
+   "baseSha256": "cf605cf048aa086356c7b9b965417ba858a1831ce950d474ed147cdd3d5860a3",
+   "resultSha256": "25c44345253147c811c3e22bbdb28ccd436a8d802842022ac409833fd1309011",
    "hunks": [
     {
      "at": 1855,
@@ -199,8 +199,8 @@
   {
    "path": "src/vite/build/ccd-local-session-manager/0015-ccd.js",
    "kind": "edit",
-   "baseSha256": "e844ed269c14a435394290a2034223a21c6af0adacaf5930aa75712bff44ac8c",
-   "resultSha256": "ac299d32a639a9321683afb0df1eca337443acdc54a6b284c3736e4a44a54d57",
+   "baseSha256": "387c2ecda8742dec5ce9dfce3357e4b8ad7f987463575b87362a0496654cc2f3",
+   "resultSha256": "cbb4e10cbac362977454a383eaa9fcd3061d1b1d74ef49e04676cb1f07920c2d",
    "hunks": [
     {
      "at": 584,
@@ -216,8 +216,8 @@
   {
    "path": "src/vite/build/ccd-local-session-manager/0018-ccd.js",
    "kind": "edit",
-   "baseSha256": "0d60bad000278fa32654085f5914bfd95a2f919eaef19b4e7202b2766d890f8b",
-   "resultSha256": "f395d1f38bfe36ccd8b71ffc1d4e9634a804cef920300e0a878286537af27cc3",
+   "baseSha256": "00f55a54ee7cf99e6363c569342e9aaa34cb7610f9593b512b960125b0c219ab",
+   "resultSha256": "468b2a953ee36fa7afe2049cf441af9036e21af258ad3a1f45e02e10fec6d7c5",
    "hunks": [
     {
      "at": 1217,
@@ -251,8 +251,8 @@
   {
    "path": "src/vite/build/ccd-local-session-manager/0019-ccd.js",
    "kind": "edit",
-   "baseSha256": "68ab1c0c800b6ed4e31e8d926adee7e01509146d47357e5981365ab1ef901509",
-   "resultSha256": "52f6d36977f6da19d3ff40267cf456bfd7c4bee39430104109820cc86d26b189",
+   "baseSha256": "99a9e1a485ace8c4d7133b5cfd296718e6c6f871f4478f97ed871a773fa9a669",
+   "resultSha256": "707b3e3221cff623903cafbc9cb81aa6dbfd9f647356b853b787c36e7ce4f2e7",
    "hunks": [
     {
      "at": 2052,
@@ -344,8 +344,8 @@
   {
    "path": "src/vite/build/ccd-local-session-manager/0020-ccd.js",
    "kind": "edit",
-   "baseSha256": "e71a2104436258c4a303c3a739ba7834dba5a64fa55ebfa4bdb2a1b52626487b",
-   "resultSha256": "213b83e18c8fb5ddf0290042f38c9347a1893bde667bede196b08a3ec1c2d50b",
+   "baseSha256": "abcdb9330f5908e033de2cfcbb4cad7debe2a040178663d6f0fcb411c51204e9",
+   "resultSha256": "de7bd138b0f625325c34c37cc2e3ada51ba52672a903c082a593a0c5a522277c",
    "hunks": [
     {
      "at": 1621,
@@ -403,8 +403,8 @@
   {
    "path": "src/vite/build/ccd-local-session-manager/0041-ccd.js",
    "kind": "edit",
-   "baseSha256": "960aa6e8c7f96cb3a5ea5f05d1b6de2036493759b895aa3fe2a797ebad3828b3",
-   "resultSha256": "2e76970caa94c83d15876076f23b0239b4b680c81b2eef7c73acaa09b72bbddc",
+   "baseSha256": "9fa94a2edc9456f4b401bbe59cebf2ba55d302a59f0bd701b150210dcc2dcbeb",
+   "resultSha256": "d7b474ce9f21fd54d2792262f2bea40bafe9469556b78080939b921058189b7b",
    "hunks": [
     {
      "at": 309,
@@ -867,8 +867,8 @@
   {
    "path": "src/vite/build/ccd-local-session-manager/0042-local-session-manager.js",
    "kind": "edit",
-   "baseSha256": "cc99a9fb0b344e061d27b298f51cfcfbec16658990ad6a35256b23e639ef95bf",
-   "resultSha256": "0fc80b3493c6844a79dfc881407f2381486cdb115fd9b34e7c870c74f66a0c87",
+   "baseSha256": "add41e670bb44ae5675f90dc2b18296821c6b09a6660ffc7eceb02c80a33bcf0",
+   "resultSha256": "afe519079e16a41ea8d267978cea8b8c2b1a00cdcec9e59f4a0cb709371246d3",
    "hunks": [
     {
      "at": 729,
@@ -911,8 +911,8 @@
   {
    "path": "src/vite/build/ccd-local-session-manager/0052-ccd.js",
    "kind": "edit",
-   "baseSha256": "f0af5f882ac23d0a5944b15e54192db879b35681391e75d200df671c1cc88641",
-   "resultSha256": "a7b4a97b09ae63e9e4ad72a3753e49c132b1fbe5ce1e11432b815810c605e295",
+   "baseSha256": "017359dd5b60e6f5c34acca7b289cd1a6888fa7e9581e961a8a6ecf6c2be6702",
+   "resultSha256": "e5b7f1484fbfff8e9863f3ed8326c96a426c85c58526b5fe0ea46470f2090d0a",
    "hunks": [
     {
      "at": 452,
@@ -943,8 +943,8 @@
   {
    "path": "src/vite/build/ccd-local-session-manager/0056-ccd.js",
    "kind": "edit",
-   "baseSha256": "ace670b3a56342930e662d02dafe285f2de99bb3fb829c4e8e4df9ef393c5b76",
-   "resultSha256": "e8d3ff2c29d8c24e4f1dbbb3250949d0ac4fba0cafbd936ee46cbeffa9998e3b",
+   "baseSha256": "f48f142490c2371dbd4389e995b61fd9d4d34c1ae6c974e04c5896f765575211",
+   "resultSha256": "ad85250d705eb73fb8665471a3ceae29d70cbb022bd37aca2e0a547d2d18d5a2",
    "hunks": [
     {
      "at": 1131,
@@ -969,8 +969,8 @@
   {
    "path": "src/vite/build/ccd-local-session-manager/0062-local-session-manager.js",
    "kind": "edit",
-   "baseSha256": "38893e28925bf93e8f18ae284f70cc7cb9cc2907bc116ae340dd3fc9ef7e2f94",
-   "resultSha256": "a80aaf0a5b9863e0330f9346e81a1a580407f432d712d6916bd3dfb3fa6b7fbc",
+   "baseSha256": "e7ca85e2527718e0ead0ef7ae2c6574ed0bcdaf8df163695ce2f4c6da11913d4",
+   "resultSha256": "f837b4368003a870f92b47eee0010ae02871b8f0931e679e30dc4ca47a49fa42",
    "hunks": [
     {
      "at": 1372,
@@ -989,8 +989,8 @@
   {
    "path": "src/vite/build/ccd-local-session-manager/0084-local-session-manager.js",
    "kind": "edit",
-   "baseSha256": "b80d4e64498738ae56f5cf7b3040dc89a5dbd1411f0ba4ac463d944dca039008",
-   "resultSha256": "d4002fa9d82662f622d50f081aa68d85de19bc08d257a33f9dee393c6da74a07",
+   "baseSha256": "12476993f040966ea74357e724cb899d6abdb7956fc7ea5a4a56cddc4954c3dc",
+   "resultSha256": "27092c9d1f76ad290899324bafb3a4cd1db00e4089b17ba3cd50301375174ad4",
    "hunks": [
     {
      "at": 12625,
@@ -1084,8 +1084,8 @@
   {
    "path": "src/vite/build/ccd-local-sessions-api/0002-local-sessions-api-core.js",
    "kind": "edit",
-   "baseSha256": "97745056e9d30285fb5a516699aed700f3586b74e472f8575cc40f39f772b6f8",
-   "resultSha256": "c2cce5cefc216a75cb085bd4af553c0b837a504ad5338847dda89dc73c26ae54",
+   "baseSha256": "371573d7382f972a676567fcd8b8dd1d6f6b7f93837103bfb861772791e1b27b",
+   "resultSha256": "08a366311ec5f2c420ac9581947c943e856b829b7b8e6873200aefdf564056fd",
    "hunks": [
     {
      "at": 1798,
@@ -1340,8 +1340,8 @@
   {
    "path": "src/vite/build/ccd-session-runtime-core/0001-side-question.js",
    "kind": "edit",
-   "baseSha256": "c8c4b28ed747fd2935c959f7ce56e4331c627a2574e9e2aa0e7a37191b37f6c5",
-   "resultSha256": "b4cdedc37ccfb3705f5bf6c44c220e7d23d1b4d7d1db10a525af8891f7bc50b7",
+   "baseSha256": "eefe6f13db1f1a33795e1dc785cdba8eed406a5ad59e0823f7a73fe2975ed3b9",
+   "resultSha256": "cdc077b31424e202646136d7ba87063de70cef2c459064873c48cf8dab24f708",
    "hunks": [
     {
      "at": 1773,
@@ -1621,8 +1621,8 @@
   {
    "path": "src/vite/build/ccd-start-errors-turn-plan.js",
    "kind": "edit",
-   "baseSha256": "ff30698a57bf4c04d27a61582f303e6ac6ccab355e796e457edc144be751e867",
-   "resultSha256": "161581f61b8908038e1ca017aa6c378c038e93a21f5859d92bf57500f8bd2c17",
+   "baseSha256": "dda7e1956100ccb17d0ea05e5932b2eb6e8df44a2a942105bb517c1b252198e4",
+   "resultSha256": "d89935c375496d83dbfb36cb6869729d9049867e28cfd9197c96a5ceccb4761a",
    "hunks": [
     {
      "at": 194,
@@ -1793,8 +1793,8 @@
   {
    "path": "src/vite/build/claude-json-workspace-trust-config.js",
    "kind": "edit",
-   "baseSha256": "48137abf15b6008a50be3cfc374ebb9e174b4603d3be316c972169b02e1e7801",
-   "resultSha256": "5e35084c27f62caa9e4331342da6957218c6ffcece2778f90f61d27b336cd9e9",
+   "baseSha256": "d043c63ca9a281a7f1eb00e4516e6865148efee5b2f9b2df8de08f048786d855",
+   "resultSha256": "cf4d35f9013906baa82ee36e4391219ecefa7c987a4b3eb7bb1e67fa622d8c17",
    "hunks": [
     {
      "at": 1215,
@@ -1849,8 +1849,8 @@
   {
    "path": "src/vite/build/git-worktree-manager/0003-create-worktree.js",
    "kind": "edit",
-   "baseSha256": "3bf7b0d6f68c755249bb523e8d3ad8ffb193ab7453262ca9716eafb3a62ab979",
-   "resultSha256": "6443a9234f46bfc692e37231234dbdc084802137970a1cded9e3ea2384b90d07",
+   "baseSha256": "250968834e5813fc4548abc2f8b49d0f430df85260568723b79bfc97e37393ea",
+   "resultSha256": "857e48006f90b16a487047b15d38c08777579bb55b8e9b6804fdedf0311b5480",
    "hunks": [
     {
      "at": 1516,
@@ -2025,8 +2025,8 @@
   {
    "path": "src/vite/build/main/0267-build-permission-description.js",
    "kind": "edit",
-   "baseSha256": "86f0acdd86f493002abb241bc73edc45fd6f08ec73d290e9b1e11e24f13985e2",
-   "resultSha256": "080c2f052babff553a46f826dadd2e322d782d0462fa66e789812e75d1b81e75",
+   "baseSha256": "ee21e4e97a973bf50ca952825a6506ddf35347b73684a640e87b10f3031b4235",
+   "resultSha256": "75e4f10bf650fd89d9ec5fea4331b80f8c0c014c9b26d6741e0f46020143b36d",
    "hunks": [
     {
      "at": 176,
@@ -4318,8 +4318,8 @@
   {
    "path": "src/vite/build/main/0273-cli-bundle.js",
    "kind": "edit",
-   "baseSha256": "3e501966f65f3d9f81b5f592695c58dfa24a475e0b15151518a34b89375acf97",
-   "resultSha256": "3d6be45887529574ce46a521536db875cde1039da1fb53c65ea9880bc3f4f759",
+   "baseSha256": "f14b5aa9d81823d5255d4df6446ccaa56a3713085294b33c541847467ec7c53c",
+   "resultSha256": "2c6eb873c87fbf277951f7d357c64ef40eb61bb227ac8133532798f108fa7e12",
    "hunks": [
     {
      "at": 118,
@@ -4356,8 +4356,8 @@
   {
    "path": "src/vite/build/main/0315-custom-3p.js",
    "kind": "edit",
-   "baseSha256": "e49ca9ffc38e478f01752f537881d4644e75063f179e74acc81af5bf4578949a",
-   "resultSha256": "da1831d15f6c5dae4f5792862e4851d7ac62ef1696cf3dfe6edba37a78153573",
+   "baseSha256": "bbf0a3f0a117d938a819e7654a15ad4f794dab065f00d4d20c714ec47b27eaab",
+   "resultSha256": "b42264e976fe48aa4505e3ec9565f5aa4526cb5bc91b64cce49b32809ad70006",
    "hunks": [
     {
      "at": 862,
@@ -4385,8 +4385,8 @@
   {
    "path": "src/vite/build/main/0336-name-on-mapped-drive.js",
    "kind": "edit",
-   "baseSha256": "3b200a1cf2c8c3372ee9a8bba773aca5c4b6faaa9a96f2dd5a3e11095c2f9ccf",
-   "resultSha256": "532cb37503d6ac99456d79cc9f393f0c402cbb0e5bca6fee810215cbab47e126",
+   "baseSha256": "cbcaeaaa374451211d8197fe126fd41d7da10238309e84a8ddfd156163fe36f3",
+   "resultSha256": "a503d803bae3364b1ac37c1ec099e48061b98c337dc243c86bf6db249f1b5547",
    "hunks": [
     {
      "at": 268,
@@ -4447,8 +4447,8 @@
   {
    "path": "src/vite/build/main/0373-vm-diagnostics.js",
    "kind": "edit",
-   "baseSha256": "e7552f6b3b63688b7e00640768bcee14b8bc20f18f5b40b54b4edc027103eb7d",
-   "resultSha256": "c5b8248f7f664ba9ff3a4b4abca481d85180b9e0de956788d1efda7b7edbeb32",
+   "baseSha256": "e8c27760ef1aa621d0e0a6bd993fc634840d2e1e5da166e5c73a475c965ff827",
+   "resultSha256": "a297aff67a3bc0a5e9559f5b819f181e13693a265db17b6836d5229ca8db4564",
    "hunks": [
     {
      "at": 166,
@@ -4473,8 +4473,8 @@
   {
    "path": "src/vite/build/main/0399-get-mcp-config-with-init.js",
    "kind": "edit",
-   "baseSha256": "a2aeaeb5c82d125cb98222618d6648786906da3eee500def35dbaee98406077a",
-   "resultSha256": "b33ac544625fb0599c5be3a9e49ccc5d3bc526ed9598582e44ab73945503bf36",
+   "baseSha256": "fc685836cef62e3aaf438e6868cdb056da6daaf257c23dd969ef02d9931370d4",
+   "resultSha256": "21d39eb46a53efa72294c85e11216039a9671f634e4e879ad0481b1b3109f83c",
    "hunks": [
     {
      "at": 829,
@@ -4493,8 +4493,8 @@
   {
    "path": "src/vite/build/main/0422-violin-fret.js",
    "kind": "edit",
-   "baseSha256": "961ba67a00b8f018c2cda824458fbe812f34550cc6c885422abc26437f47aa96",
-   "resultSha256": "20c438d036e642a7cc4e29dc3cf6d8d141a8783f47e32003c6f4b419fc8b98c4",
+   "baseSha256": "13c399755744f68666688f2495bdc94fca00479239662f55d23c2d6dcbc8f376",
+   "resultSha256": "9c6bac2e0bbf6fda801709732404d0068c199074e7e3984e24da37337ec846a0",
    "hunks": [
     {
      "at": 1239,
@@ -4570,8 +4570,8 @@
   {
    "path": "src/vite/build/main/0426-main-view.js",
    "kind": "edit",
-   "baseSha256": "e78436b3a482c194ea8a393540133fe9ee3ca681562d510c208a8bd4e5dcc35c",
-   "resultSha256": "41e7310bf8fc8dbb32b530993752b8df6505d0e30c0ed4b294daaf4a16411032",
+   "baseSha256": "36a27b2a3f1a277e5a25bb9b20c756417bc2e76d9572fc80fcbff939810e7b42",
+   "resultSha256": "16f54e1ad5e0842e32378a0d99cc46adf68e9e4a85e8c0ed51eb6e536738fa44",
    "hunks": [
     {
      "at": 596,
@@ -4688,8 +4688,8 @@
   {
    "path": "src/vite/build/main/0434-skerry-burdock.js",
    "kind": "edit",
-   "baseSha256": "9deb41004a16cac60f8ee83f8a72fa52e0dcc4c8d4bdb39a2b2967f263d2869a",
-   "resultSha256": "4482be6dd3fd9e41718220bf1d920822a43bea8b3e6d6408aba6ff57aaedb7e4",
+   "baseSha256": "7030b52d8f63b5c6bb9305b8949533590f1ca5b6151029276d32c3c2e5049e1f",
+   "resultSha256": "c49205532f5eac1bfe52f03eaba59498db936c8de3dac9a40a88dee3310c9121",
    "hunks": [
     {
      "at": 96,
@@ -5109,10 +5109,105 @@
    ]
   },
   {
+   "path": "src/vite/build/main/0435-client-certificate.js",
+   "kind": "edit",
+   "baseSha256": "840864fc57372267939b24688cc25ae7c338700b0be58b5ba500472a7abc81ad",
+   "resultSha256": "4f7524325159675db1778920349a3ae93a597e52415c73ce32619efd0fb96d72",
+   "hunks": [
+    {
+     "at": 431,
+     "remove": 3,
+     "removeSha256": "018126f3ca74ff15aafb5bbb3e17597cab43be667793d8a2769d6afeb52871a3",
+     "add": [
+      [
+       "  // Local change: submenus count too (the Powertoys snippets and bookmarks change inside them).\n"
+      ],
+      [
+       "  let signatureOf = (items) =>\n"
+      ],
+      [
+       "    ",
+       [
+        432,
+        9,
+        117
+       ],
+       [
+        432,
+        47,
+        58
+       ],
+       "submenu ? signatureOf(menuItem.sub",
+       [
+        432,
+        4,
+        14
+       ],
+       ") : null]);\n"
+      ],
+      [
+       [
+        431,
+        0,
+        24
+       ],
+       "signatureOf(",
+       [
+        432,
+        4,
+        14
+       ],
+       "));\n"
+      ]
+     ]
+    },
+    {
+     "at": 532,
+     "remove": 0,
+     "add": [
+      [
+       "      // Local change: Powertoys puts its badge and tooltip back on the redrawn icon.\n"
+      ],
+      [
+       "      powertoysRefreshTray();\n"
+      ]
+     ]
+    },
+    {
+     "at": 543,
+     "remove": 0,
+     "add": [
+      [
+       "  // Local change: Powertoys puts its badge and tooltip on the new icon.\n"
+      ],
+      [
+       "  powertoysRefreshTray();\n"
+      ]
+     ]
+    },
+    {
+     "at": 544,
+     "remove": 1,
+     "removeSha256": "0c36b5fc33fea3d26bd058e7539dbe3b25b8a6c7a0d568b7031dec99363faf4b",
+     "add": [
+      [
+       "    // Local change: one click opens the first waiting session, else shows the app (Powertoys' trayClickShowsApp),\n"
+      ],
+      [
+       "    // else the quick-entry box.\n"
+      ],
+      [
+       "    powertoysTrayClicked();\n"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "path": "src/vite/build/main/_manifest.json",
    "kind": "edit",
-   "baseSha256": "7c7f6f9cd36ae40eb03b031ff42dd44278422cc79c91b0b5dff2a8bd279c4fba",
-   "resultSha256": "749db67c24955b67644c85bcaa9727f7549f319b7e4873b2ea9ee0186ccc8242",
+   "baseSha256": "63673c3fd31e1f56c6203fda0ab7f73876a3f4cafee3d77bf58f846796c02c4d",
+   "resultSha256": "f2a6fd3032efd7decd351459fa09249710988701ae79110951cee67f59cc244e",
    "hunks": [
     {
      "at": 233,
@@ -5531,8 +5626,8 @@
   {
    "path": "src/vite/build/main/app/0266-session-notifications.js",
    "kind": "edit",
-   "baseSha256": "a07be88183924f4f6bbc908ca5ca100175553d698f6cdcc62210b51c27175803",
-   "resultSha256": "02da6e2640792aa653236d16aad4b86fea0fde9de17f118f611c2629c7ad4eaf",
+   "baseSha256": "e993965793591021ca557e2200c830baec110de2fb82d278d5e6cd9a65e5a63f",
+   "resultSha256": "0d2bc0c23b48adb60c507e5c3c28fe38fd3e6ce9f6951f0f75108dd1a8e786d1",
    "hunks": [
     {
      "at": 1118,
@@ -6217,8 +6312,8 @@
   {
    "path": "src/vite/build/main/app/0409-help-menu-logs-handoff.js",
    "kind": "edit",
-   "baseSha256": "adf8710234239af0779e74b040086972ea27fa1a13a3cfbfc54a673a4d76f3e5",
-   "resultSha256": "793ac5a1116fa6a7bd9b2249b398bb8066d539baf9a5ce42f6a62cb6138a7bda",
+   "baseSha256": "b7bbd581126c0866bb34f30f166a5e8daeea08ecf881bd72f934ce5f60415034",
+   "resultSha256": "b9d652b5c076060d570321df89412ec4a89ee44ff833e76c5a0682ee0edcecb0",
    "hunks": [
     {
      "at": 1220,
@@ -6246,8 +6341,8 @@
   {
    "path": "src/vite/build/main/app/0433-main-window-squirrel.js",
    "kind": "edit",
-   "baseSha256": "1414149ff5a436a1a12d994f9ecc43714e29b5e16205093797ca335fecdc62e3",
-   "resultSha256": "7ff0428b86b187e2c98816f14f2f7753e5ce336d4fb302e3471faab7fcc7fe84",
+   "baseSha256": "f5df18f23b43969d8709626824c89ef8d3ab8b87027e1beeda233676676ba3b1",
+   "resultSha256": "17ffed33e9bfd2888b4292083e1747e999cc97f79a48772da0a6e4278d220c27",
    "hunks": [
     {
      "at": 1760,
@@ -6354,105 +6449,10 @@
    ]
   },
   {
-   "path": "src/vite/build/main/app/0435-app-main-tray.js",
-   "kind": "edit",
-   "baseSha256": "7dea2a5bb8b61d01c91d973b06a53c3a68ca9bdb82cd34ad31b4479da7b3a08f",
-   "resultSha256": "ff7ab0920056492463c44fd16da529e127f325ce2cf1b2c2fe368d19df3a8f8d",
-   "hunks": [
-    {
-     "at": 431,
-     "remove": 3,
-     "removeSha256": "018126f3ca74ff15aafb5bbb3e17597cab43be667793d8a2769d6afeb52871a3",
-     "add": [
-      [
-       "  // Local change: submenus count too (the Powertoys snippets and bookmarks change inside them).\n"
-      ],
-      [
-       "  let signatureOf = (items) =>\n"
-      ],
-      [
-       "    ",
-       [
-        432,
-        9,
-        117
-       ],
-       [
-        432,
-        47,
-        58
-       ],
-       "submenu ? signatureOf(menuItem.sub",
-       [
-        432,
-        4,
-        14
-       ],
-       ") : null]);\n"
-      ],
-      [
-       [
-        431,
-        0,
-        24
-       ],
-       "signatureOf(",
-       [
-        432,
-        4,
-        14
-       ],
-       "));\n"
-      ]
-     ]
-    },
-    {
-     "at": 532,
-     "remove": 0,
-     "add": [
-      [
-       "      // Local change: Powertoys puts its badge and tooltip back on the redrawn icon.\n"
-      ],
-      [
-       "      powertoysRefreshTray();\n"
-      ]
-     ]
-    },
-    {
-     "at": 543,
-     "remove": 0,
-     "add": [
-      [
-       "  // Local change: Powertoys puts its badge and tooltip on the new icon.\n"
-      ],
-      [
-       "  powertoysRefreshTray();\n"
-      ]
-     ]
-    },
-    {
-     "at": 544,
-     "remove": 1,
-     "removeSha256": "0c36b5fc33fea3d26bd058e7539dbe3b25b8a6c7a0d568b7031dec99363faf4b",
-     "add": [
-      [
-       "    // Local change: one click opens the first waiting session, else shows the app (Powertoys' trayClickShowsApp),\n"
-      ],
-      [
-       "    // else the quick-entry box.\n"
-      ],
-      [
-       "    powertoysTrayClicked();\n"
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "path": "src/vite/build/main/import/0432-import-sign-in.js",
    "kind": "edit",
-   "baseSha256": "4fffea3e4c1eefc7c26de6a18d43fb87f57cfdca7d472eccca625f15cbf9db00",
-   "resultSha256": "6af7e0112aac4425296f875cc52ca5044f4f6769763eceb22c765bc70f4beb00",
+   "baseSha256": "b47387f14cdfecd928516b750fa92ca4d47bf48b5a5922fbcfbe7c5debcb428b",
+   "resultSha256": "93c5be74370010363d58007890967e6aab93a763413ece562deb837e1940536c",
    "hunks": [
     {
      "at": 866,
@@ -6592,8 +6592,8 @@
   {
    "path": "src/vite/build/main/settings/0263-supported-features.js",
    "kind": "edit",
-   "baseSha256": "535e41ef89620335dee2d2e3d2982f0be42e5bf7a8d042011196f41bc56a7a12",
-   "resultSha256": "f89fb58a4a07cd4103c008e5797430bd8645fe93e564d28937b593366aa039c3",
+   "baseSha256": "d647c1d32807a477306fa6af9f29459e5b3a04c0d356d583efdda9d05541ed8d",
+   "resultSha256": "e39cd0ca9a7a6cac8fd4cb86e83773832c447eecc6de4b2c04c80efeca512a4c",
    "hunks": [
     {
      "at": 214,
@@ -6633,8 +6633,8 @@
   {
    "path": "src/vite/build/main/vm/0374-vm-heartbeat-keepalive.js",
    "kind": "edit",
-   "baseSha256": "534ae17f931e158b1eb1caccb34653fa694e6e3868903645ccf5f6917c509a4a",
-   "resultSha256": "53c1fd6ce03225db9a2171c12eceeb07b2b0fae7f7bd707a899a89102202ce1d",
+   "baseSha256": "fc3d337b1960149c734e6006d82bb978e64e7af43d3ae95ae78d81cf6a04fd44",
+   "resultSha256": "f79b7c267bef2f019a02720cfc76b8ca7ab7703f3932b713edc01dcbcea0a103",
    "hunks": [
     {
      "at": 177,
@@ -6665,8 +6665,8 @@
   {
    "path": "src/vite/build/main/windows/0282-session-handoff-activity.js",
    "kind": "edit",
-   "baseSha256": "4a45682e057c1248bd08de72eed555e3d17957586d88d325647ea708746da9dd",
-   "resultSha256": "217407be454b1e55b9265a5a578572e1300516dbb519be11f005dcde41cad68d",
+   "baseSha256": "2082a8ec40ba2162a516e22845b874dea0c39cdff34ccd617f9cf3cc2c63be14",
+   "resultSha256": "a1e03461334d71068fffe0f688beda31cfb7d2b255a467492f4627d304a847c9",
    "hunks": [
     {
      "at": 762,
@@ -6696,8 +6696,8 @@
   {
    "path": "src/vite/build/mainView/0003-window-manager-vm-bridges.js",
    "kind": "edit",
-   "baseSha256": "cfcb8ccf6c75151e68bb902a4213bec01e96db2ca0ee18a3fbe5f9b520881969",
-   "resultSha256": "4d3eb35f1dcdaf69154ac7673cc27fbd50df1c1117dac03f5592abed2cd91805",
+   "baseSha256": "309b52a1ae1a2abb79d3caf2ab27b184db8845088b8195ec2cc77f301af069be",
+   "resultSha256": "adf4c1b1cf6844e3e8592c5010717f32e43984f7d87c687e827ccaa68ea13b5f",
    "hunks": [
     {
      "at": 744,
@@ -6767,8 +6767,8 @@
   {
    "path": "src/vite/build/preview-launch-api/0001-create-launch-api.js",
    "kind": "edit",
-   "baseSha256": "957ad2975063c092fc54676924ddee4d1b9cc9890d1566271cef8a3923da4dfa",
-   "resultSha256": "36b5dc4732ee9923f4eb1b85526e2614801663c9bda3dd9797756688525aeaac",
+   "baseSha256": "a377c07c862123a5f20c9695dd358d0225940ffbf6be46dbb6db9a1f07ad4b0a",
+   "resultSha256": "44de4d2769c13fca11eb3828196339edde480139f087d9523a1a8d2d181aa8b9",
    "hunks": [
     {
      "at": 1362,

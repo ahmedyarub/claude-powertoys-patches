@@ -61,8 +61,8 @@ nothing of that file is in the patch. The patcher reconstructs the edited file f
 {
   "path": "src/vite/build/mainView/0003-window-manager-vm-bridges.js",
   "kind": "edit",
-  "baseSha256": "cfcb8ccf…",  // your copy must hash to this, or nothing is written
-  "resultSha256": "4d3eb35f…", // the patched file must hash to this
+  "baseSha256": "309b52a1…",  // your copy must hash to this, or nothing is written
+  "resultSha256": "adf4c1b1…", // the patched file must hash to this
   "hunks": [
     {
       "at": 744,                // 0-based line where the hunk goes
@@ -84,7 +84,7 @@ nothing of that file is in the patch. The patcher reconstructs the edited file f
 
 ## What the patches apply to
 
-The patches are for **Claude Desktop 20.3155.1 for Windows**, laid out as the paths in `patches.json` show.
+The patches are for **Claude Desktop 20.3155.2 for Windows**, laid out as the paths in `patches.json` show.
 Every edited file is checked by SHA-256, so the patches apply only to byte-identical files and refuse anything
 else.
 
@@ -429,7 +429,7 @@ Each hook is marked `Local change` in the patched code.
 | `main/import/0432-import-sign-in.js` | +3 −1 | "Open at login" starts this build (it has no Squirrel stub). |
 | `main/app/0433-main-window-squirrel.js` | +11 −7 | Extra windows reuse the code window's setup; the most recent conversation opens at launch. |
 | `main/0434-skerry-burdock.js` | +102 −1 | Starts Powertoys during launch, right after the tray. When a Store copy of Claude holds the single-instance lock, closes it and takes the lock. While an in-app update rebuilds the app, a start from Start, the taskbar or a notification says so and quits, so the build can replace the app folder. |
-| `main/app/0435-app-main-tray.js` | +11 −4 | The tray menu refreshes when its submenus (snippets, bookmarks) change; the Powertoys badge and tooltip stay on the icon when it is redrawn or recreated; one click opens the first waiting session, else shows the app. |
+| `main/0435-client-certificate.js` | +11 −4 | The tray menu refreshes when its submenus (snippets, bookmarks) change; the Powertoys badge and tooltip stay on the icon when it is redrawn or recreated; one click opens the first waiting session, else shows the app. |
 | `main/app/0409-help-menu-logs-handoff.js` | +3 | The Powertoys menu, and the tray's waiting sessions, snippets, bookmarks and switches. |
 | `ccd-host-core/0007-part.js` | +2 | Lets Powertoys send the sidebar's own commands (Mark everything as read marks each session read through them) and read their results. |
 | `main/0273-cli-bundle.js` | +6 | Calls the network watchdog when the network service dies. |
@@ -441,7 +441,7 @@ Each hook is marked `Local change` in the patched code.
 | `mainView/0003-window-manager-vm-bridges.js` | +1 −1 | A large paste saved by Powertoys reports its file path, so the composer attaches it. |
 | `main/_manifest.json`, `mainView/_manifest.json` | | List the new files, so they are part of the app. |
 | `ccd-host-core/_manifest.json`, `git-worktree-manager/_manifest.json`, `index.pre/_manifest.json`, `preview-launch-api/_manifest.json` | +1 −1 each | The statement count of the fragment that holds a hook. |
-| `../../package.json`, `../../package-lock.json` | +1 −1, +4 −4 | Electron 45.8.2, which Claude Desktop 20.3155.1 needs. |
+| `../../package.json`, `../../package-lock.json` | +1 −1, +4 −4 | Electron 45.8.2, which Claude Desktop 20.3155.2 needs. |
 
 ## How the package was checked
 
